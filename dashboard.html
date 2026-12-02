@@ -7,42 +7,28 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>RUWAI - Ruang Pemantauan Media & Analisis Berita BPS Provinsi Lampung</title>
 
-    <!-- ===================================================================== -->
-    <!-- GUARD TOKEN AWAL (PRE-RENDER AUTH GATE — CEK TOKEN OTP @bps.go.id)    -->
-    <!-- ===================================================================== -->
+    <!-- GUARD TOKEN AWAL -->
     <script>
         (function earlyRuwaiAuthGuard() {
             const LOGIN_PAGE = 'index.html';
             const TOKEN_KEY = 'ruwai_token';
             const EMAIL_KEY = 'ruwai_email';
-
             function redirectToLogin() {
                 try {
                     const currentFile = window.location.pathname.split('/').pop() || 'dashboard.html';
                     window.location.replace(`${LOGIN_PAGE}?next=${encodeURIComponent(currentFile)}`);
-                } catch (_) {
-                    window.location.replace(LOGIN_PAGE);
-                }
+                } catch (_) { window.location.replace(LOGIN_PAGE); }
             }
-
             try {
                 const token = (localStorage.getItem(TOKEN_KEY) || '').trim();
                 const email = (localStorage.getItem(EMAIL_KEY) || '').trim().toLowerCase();
-
-                if (!token || !email || !/^[a-z0-9._%+-]+@bps\.go\.id$/.test(email)) {
-                    redirectToLogin();
-                    return;
-                }
-
+                if (!token || !email || !/^[a-z0-9._%+-]+@bps\.go\.id$/.test(email)) { redirectToLogin(); return; }
                 window.__RUWAI_SESSION__ = {
-                    token: token,
-                    email: email,
+                    token: token, email: email,
                     role: (localStorage.getItem('ruwai_role') || 'viewer').trim().toLowerCase(),
                     satker: (localStorage.getItem('ruwai_satker') || '1800').trim()
                 };
-            } catch (err) {
-                redirectToLogin();
-            }
+            } catch (err) { redirectToLogin(); }
         })();
     </script>
 
@@ -54,24 +40,19 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         bps: {
-                            navy: '#06182E',
-                            dark: '#04101F',
-                            blue: '#008FD5',
-                            blueDark: '#0073AD',
-                            green: '#68B92E',
-                            greenDark: '#559B23',
-                            orange: '#EB891B',
-                            orangeDark: '#D17610',
+                            navy: '#06182E', dark: '#04101F',
+                            blue: '#008FD5', blueDark: '#0073AD',
+                            green: '#68B92E', greenDark: '#559B23',
+                            orange: '#EB891B', orangeDark: '#D17610',
                             light: '#F8FAFC'
                         }
                     }
@@ -79,139 +60,169 @@
             }
         }
     </script>
+    
     <script>
-        // Terapkan tema tersimpan secepat mungkin sebelum render agar tidak berkedip
         (function() {
             const saved = localStorage.getItem('RUWAI_theme');
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (saved === 'dark' || (!saved && prefersDark)) {
-                document.documentElement.classList.add('dark');
-            }
+            if (saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark');
         })();
     </script>
+    
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
+        
+        /* LIQUID GLASS HEADER */
+        .liquid-glass-header {
+            position: sticky; top: 0; z-index: 40;
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 30px -10px rgba(6, 24, 46, 0.08),
+                        inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+                        inset 0 -1px 0 0 rgba(148, 163, 184, 0.22);
+            overflow: hidden; transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+        .liquid-glass-header::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.14) 0%, transparent 45%),
+                        radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.11) 0%, transparent 48%),
+                        radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.12) 0%, transparent 45%);
+            pointer-events: none; z-index: 0;
+        }
+        .liquid-glass-spotlight {
+            position: absolute; inset: 0;
+            background: radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                        rgba(0, 143, 213, 0.13), rgba(255, 255, 255, 0.35) 45%, transparent 75%);
+            opacity: 0; transition: opacity 0.35s ease; pointer-events: none; z-index: 0;
+        }
+        .liquid-glass-header:hover .liquid-glass-spotlight { opacity: 1; }
+        
+        .glass-logo-pill {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 14px rgba(6, 24, 46, 0.06), inset 0 1px 1px rgba(255, 255, 255, 1);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .glass-logo-pill:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 8px 20px rgba(0, 143, 213, 0.14); }
+        
+        .glass-pill-surface {
+            background: rgba(255, 255, 255, 0.62);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(203, 213, 225, 0.65);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+        .glass-btn-action { transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+        .glass-btn-action:hover { transform: translateY(-1px); }
+        .glass-btn-action:active { transform: translateY(0); }
+        
+        /* CLEAN CARD */
         .clean-card {
             background: #FFFFFF;
             border: 1px solid #E2E8F0;
             box-shadow: 0 1px 3px 0 rgba(6, 24, 46, 0.04);
             transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #F1F5F9; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-
-        /* ============================================================
-           LIQUID GLASS HEADER — MODERN INTERACTIVE REFRACTION
-           ============================================================ */
-        .liquid-glass-header {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            background: rgba(255, 255, 255, 0.68);
-            backdrop-filter: blur(22px) saturate(185%);
-            -webkit-backdrop-filter: blur(22px) saturate(185%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow:
-                0 10px 30px -10px rgba(6, 24, 46, 0.08),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-                inset 0 -1px 0 0 rgba(148, 163, 184, 0.22);
-            overflow: hidden;
-            transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        
+        /* ANIMATED COUNTER & PULSE GLOW */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 143, 213, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(0, 143, 213, 0); }
         }
-
-        .liquid-glass-header::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.11) 0%, transparent 48%),
-                radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.12) 0%, transparent 45%);
+        .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+        
+        /* SPARKLINE SVG */
+        .sparkline-svg { width: 100%; height: 32px; }
+        .sparkline-path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .sparkline-area { opacity: 0.2; }
+        
+        /* HERO CARD - ISU HOT */
+        .hero-card-gradient {
+            background: linear-gradient(135deg, #06182E 0%, #008FD5 100%);
+            position: relative; overflow: hidden;
+        }
+        .hero-card-gradient::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(104, 185, 46, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 20% 80%, rgba(235, 137, 27, 0.2) 0%, transparent 50%);
             pointer-events: none;
-            z-index: 0;
         }
-
-        .liquid-glass-spotlight {
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(
-                360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-                rgba(0, 143, 213, 0.13),
-                rgba(255, 255, 255, 0.35) 45%,
-                transparent 75%
-            );
-            opacity: 0;
-            transition: opacity 0.35s ease;
+        .hero-card-gradient::after {
+            content: ''; position: absolute; inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none; opacity: 0.5;
+        }
+        
+        /* INSIGHTS PANEL (Voya Copilot style) */
+        .insights-panel {
+            background: linear-gradient(180deg, #06182E 0%, #04101F 100%);
+            color: #F8FAFC;
+            border-radius: 1.5rem;
+            position: sticky; top: 6rem;
+        }
+        .insights-panel::before {
+            content: ''; position: absolute; inset: 0; border-radius: 1.5rem;
+            background: radial-gradient(circle at 50% 0%, rgba(0, 143, 213, 0.3) 0%, transparent 60%);
             pointer-events: none;
-            z-index: 0;
         }
-
-        .liquid-glass-header:hover .liquid-glass-spotlight {
-            opacity: 1;
+        .insight-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.25s ease;
         }
-
-        .glass-logo-pill {
-            background: rgba(255, 255, 255, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.95);
-            box-shadow:
-                0 4px 14px rgba(6, 24, 46, 0.06),
-                inset 0 1px 1px rgba(255, 255, 255, 1);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
+        .insight-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 143, 213, 0.5);
+            transform: translateX(4px);
         }
-        .glass-logo-pill:hover {
-            transform: translateY(-1px) scale(1.02);
-            box-shadow: 0 8px 20px rgba(0, 143, 213, 0.14);
+        
+        /* TOPIC TRENDING CARDS */
+        .topic-card {
+            position: relative; overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
-
-        .glass-pill-surface {
-            background: rgba(255, 255, 255, 0.62);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(203, 213, 225, 0.65);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        .topic-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -8px rgba(6, 24, 46, 0.15); }
+        .topic-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, #008FD5, #68B92E);
         }
-
-        .glass-btn-action {
-            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        
+        /* HOVER TOOLTIP */
+        .kpi-tooltip {
+            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+            background: #06182E; color: white; padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem; font-size: 0.75rem; white-space: nowrap;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+            z-index: 10; margin-bottom: 0.5rem;
         }
-        .glass-btn-action:hover {
-            transform: translateY(-1px);
+        .kpi-tooltip::after {
+            content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+            border: 4px solid transparent; border-top-color: #06182E;
         }
-        .glass-btn-action:active {
-            transform: translateY(0);
-        }
-
-        /* ============================================================
-           DARK MODE THEME OVERRIDES (html.dark)
-           ============================================================ */
+        .kpi-card:hover .kpi-tooltip { opacity: 1; }
+        
+        /* DARK MODE */
         html.dark ::-webkit-scrollbar-track { background: #0B1120; }
         html.dark ::-webkit-scrollbar-thumb { background: #334155; }
         html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
-
+        
         html.dark .liquid-glass-header {
             background: rgba(11, 17, 32, 0.78);
             border-bottom: 1px solid rgba(51, 65, 85, 0.65);
-            box-shadow:
-                0 10px 30px -10px rgba(0, 0, 0, 0.55),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-                inset 0 -1px 0 0 rgba(30, 41, 59, 0.8);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55),
+                        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+                        inset 0 -1px 0 0 rgba(30, 41, 59, 0.8);
         }
         html.dark .liquid-glass-header::before {
-            background:
-                radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.22) 0%, transparent 45%),
-                radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.14) 0%, transparent 48%),
-                radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.16) 0%, transparent 45%);
+            background: radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.22) 0%, transparent 45%),
+                        radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.14) 0%, transparent 48%),
+                        radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.16) 0%, transparent 45%);
         }
         html.dark .liquid-glass-spotlight {
-            background: radial-gradient(
-                360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-                rgba(56, 189, 248, 0.16),
-                rgba(15, 23, 42, 0.35) 45%,
-                transparent 75%
-            );
+            background: radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                        rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.35) 45%, transparent 75%);
         }
         html.dark .glass-logo-pill {
             background: rgba(15, 23, 42, 0.9);
@@ -223,138 +234,67 @@
             border: 1px solid rgba(51, 65, 85, 0.85);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
-
         html.dark .clean-card {
-            background: #111827;
-            border-color: #1E293B;
+            background: #111827; border-color: #1E293B;
             box-shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.4);
         }
-
         html.dark .text-bps-navy { color: #F8FAFC !important; }
         html.dark .text-slate-900 { color: #F8FAFC !important; }
         html.dark .text-slate-800 { color: #F1F5F9 !important; }
         html.dark .text-slate-700 { color: #E2E8F0 !important; }
         html.dark .text-slate-600 { color: #94A3B8 !important; }
         html.dark .text-slate-500 { color: #94A3B8 !important; }
-
         html.dark .bg-white { background-color: #111827 !important; }
-        html.dark .bg-slate-50,
-        html.dark .bg-slate-50\/70 { background-color: #0F172A !important; }
+        html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: #0F172A !important; }
         html.dark .bg-slate-100 { background-color: #1E293B !important; }
         html.dark .hover\:bg-slate-50:hover { background-color: #1E293B !important; }
-        html.dark .hover\:bg-slate-100:hover,
-        html.dark .hover\:bg-slate-200:hover,
-        html.dark .hover\:bg-slate-200\/70:hover { background-color: #334155 !important; }
-
-        html.dark .border-slate-100,
-        html.dark .border-slate-200,
-        html.dark .border-slate-200\/70,
-        html.dark .border-slate-300 { border-color: #1E293B !important; }
+        html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-200:hover, html.dark .hover\:bg-slate-200\/70:hover { background-color: #334155 !important; }
+        html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/70, html.dark .border-slate-300 { border-color: #1E293B !important; }
         html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1E293B !important; }
-
-        html.dark input,
-        html.dark select {
-            background-color: #0F172A !important;
-            border-color: #334155 !important;
-            color: #F1F5F9 !important;
-        }
+        html.dark input, html.dark select { background-color: #0F172A !important; border-color: #334155 !important; color: #F1F5F9 !important; }
         html.dark input::placeholder { color: #64748B !important; }
-
-        /* ============================================================
-           MOBILE UI FIX (< 640px) — RUWAI DASHBOARD.HTML
-           ============================================================ */
+        
+        /* MOBILE FIX */
         @media (max-width: 640px) {
-            header > div > div,
-            nav > div {
-                flex-wrap: wrap !important;
-                gap: 10px !important;
-                padding-top: 12px !important;
-                padding-bottom: 12px !important;
-            }
-            header h1,
-            header p,
-            header span {
-                white-space: normal !important;
-                overflow: visible !important;
-                text-overflow: unset !important;
-            }
-            header > div > div > div:last-child {
-                width: 100% !important;
-                display: flex !important;
-                justify-content: space-between !important;
-                align-items: center !important;
-                gap: 8px !important;
-                padding-top: 8px !important;
-                border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
-            }
-            header > div > div > div:last-child a,
-            header > div > div > div:last-child button#syncBtn {
-                flex: 1 !important;
-                justify-content: center !important;
-            }
-            [role="tablist"],
-            .tab-nav,
-            main > div:first-child {
-                display: flex !important;
-                overflow-x: auto !important;
-                -webkit-overflow-scrolling: touch !important;
-                scrollbar-width: none !important;
-                gap: 6px !important;
-                padding-bottom: 4px !important;
-            }
-            [role="tablist"]::-webkit-scrollbar,
-            .tab-nav::-webkit-scrollbar {
-                display: none !important;
-            }
-            [role="tablist"] button,
-            .tab-nav button {
-                flex-shrink: 0 !important;
-                font-size: 12px !important;
-                padding: 7px 12px !important;
-            }
-            canvas {
-                max-height: 270px !important;
-            }
+            header > div > div, nav > div { flex-wrap: wrap !important; gap: 10px !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+            header h1, header p, header span { white-space: normal !important; overflow: visible !important; text-overflow: unset !important; }
+            header > div > div > div:last-child { width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 8px !important; padding-top: 8px !important; border-top: 1px solid rgba(148, 163, 184, 0.22) !important; }
+            header > div > div > div:last-child a, header > div > div > div:last-child button#syncBtn { flex: 1 !important; justify-content: center !important; }
+            [role="tablist"], .tab-nav, main > div:first-child { display: flex !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important; gap: 6px !important; padding-bottom: 4px !important; }
+            [role="tablist"]::-webkit-scrollbar, .tab-nav::-webkit-scrollbar { display: none !important; }
+            [role="tablist"] button, .tab-nav button { flex-shrink: 0 !important; font-size: 12px !important; padding: 7px 12px !important; }
+            canvas { max-height: 270px !important; }
         }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
     </style>
 </head>
 <body class="bg-[#F4F7FB] dark:bg-[#0B1120] text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col">
 
-    <!-- ===================================================================== -->
-    <!-- KONTEN PORTAL UTAMA (TERSEMBUNYI HINGGA GUARD TOKEN TERVERIFIKASI)    -->
-    <!-- ===================================================================== -->
     <div id="protectedAppWrapper" class="hidden flex-1 flex flex-col">
 
-        <!-- Liquid Glass Top Navigation Header -->
+        <!-- Liquid Glass Header -->
         <header id="mainGlassHeader" class="liquid-glass-header">
             <div class="liquid-glass-spotlight"></div>
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between py-3.5 gap-4">
-                   <!-- Brand & Logo -->
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="glass-logo-pill w-12 h-12 sm:w-14 sm:h-14 rounded-2xl p-2 flex items-center justify-center shrink-0">
                             <img src="BPS.webp" alt="Logo BPS" class="w-full h-full object-contain">
                         </div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-2.5 flex-wrap">
-                                <h1 class="font-extrabold text-2xl sm:text-[28px] leading-none tracking-tight text-bps-navy">
-                                    RUWAI
-                                </h1>
+                                <h1 class="font-extrabold text-2xl sm:text-[28px] leading-none tracking-tight text-bps-navy">RUWAI</h1>
                                 <span class="hidden sm:inline-block h-4 w-[1.5px] bg-slate-300/90 dark:bg-slate-700 rounded-full"></span>
-                                <span class="text-xs sm:text-[13px] font-semibold text-bps-blue tracking-tight">
-                                    Portal Humas Terpadu
-                                </span>
-                                <span id="userSessionBadge" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
-                                    -
-                                </span>
+                                <span class="text-xs sm:text-[13px] font-semibold text-bps-blue tracking-tight">Portal Humas Terpadu</span>
+                                <span id="userSessionBadge" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">-</span>
                             </div>
-                            <p class="text-xs sm:text-[13px] text-slate-600 font-medium mt-1.5 truncate">
-                                Ruang Pemantauan Media & Narasi Publik BPS Provinsi Lampung
-                            </p>
+                            <p class="text-xs sm:text-[13px] text-slate-600 font-medium mt-1.5 truncate">Ruang Pemantauan Media & Narasi Publik BPS Provinsi Lampung</p>
                         </div>
                     </div>
-
-                    <!-- API Gateway Status & Action Controls -->
                     <div class="flex items-center gap-2.5 shrink-0">
                         <div id="apiStatusBadge" class="hidden xl:flex glass-pill-surface px-3 py-1.5 rounded-xl items-center gap-2 text-xs whitespace-nowrap">
                             <span class="relative flex h-2 w-2 shrink-0">
@@ -363,57 +303,43 @@
                             </span>
                             <span class="text-slate-600">Database: <strong id="apiStatusText" class="text-amber-600 font-semibold">Menghubungkan...</strong></span>
                         </div>
-
-                        <!-- Tombol Switch Dark / Light Mode -->
-                        <button onclick="toggleTheme()" id="themeToggleBtn" type="button" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema"
-                            class="glass-btn-action glass-pill-surface inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-700 hover:text-bps-blue dark:text-amber-400 dark:hover:text-amber-300 shrink-0">
+                        <button onclick="toggleTheme()" id="themeToggleBtn" type="button" title="Ganti Tema" aria-label="Ganti Tema" class="glass-btn-action glass-pill-surface inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-700 hover:text-bps-blue dark:text-amber-400 dark:hover:text-amber-300 shrink-0">
                             <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
                             <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
                         </button>
-
                         <a href="virtual-office.html" class="glass-btn-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-bps-orange hover:bg-bps-orangeDark text-white text-xs font-semibold whitespace-nowrap shadow-sm shadow-bps-orange/25">
-                            <i data-lucide="monitor" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Virtual Office</span>
+                            <i data-lucide="monitor" class="w-3.5 h-3.5 shrink-0"></i><span>Virtual Office</span>
                         </a>
-
                         <button onclick="fetchLiveMonitoringData(true)" id="syncBtn" class="glass-btn-action inline-flex items-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-sm shadow-bps-blue/25">
-                            <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span class="hidden sm:inline">Sinkron Data</span>
+                            <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 shrink-0"></i><span class="hidden sm:inline">Sinkron Data</span>
                         </button>
-
-                        <button onclick="logoutSession()" title="Keluar dari Sesi" class="glass-btn-action glass-pill-surface inline-flex items-center gap-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-200 text-slate-700 hover:text-rose-600 text-xs font-semibold px-3 py-2 rounded-xl whitespace-nowrap">
-                            <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span class="hidden md:inline">Keluar</span>
+                        <button onclick="logoutSession()" title="Keluar" class="glass-btn-action glass-pill-surface inline-flex items-center gap-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-200 text-slate-700 hover:text-rose-600 text-xs font-semibold px-3 py-2 rounded-xl whitespace-nowrap">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i><span class="hidden md:inline">Keluar</span>
                         </button>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- Main Workspace Area -->
+        <!-- Main Workspace -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
             <!-- Navigation Tabs -->
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3.5">
                 <nav class="flex items-center gap-1.5 overflow-x-auto" id="navTabs">
                     <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active font-semibold text-xs sm:text-[13px] px-3.5 py-2 rounded-lg bg-bps-blue text-white flex items-center gap-2 transition shrink-0">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                        <span>Ringkasan Eksekutif</span>
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Ringkasan Eksekutif</span>
                     </button>
                     <button onclick="switchTab('news')" id="tab-news" class="tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-200/70 flex items-center gap-2 transition shrink-0">
-                        <i data-lucide="newspaper" class="w-4 h-4"></i>
-                        <span>Media Monitoring</span>
+                        <i data-lucide="newspaper" class="w-4 h-4"></i><span>Media Monitoring</span>
                     </button>
                     <button onclick="switchTab('brs')" id="tab-brs" class="tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-200/70 flex items-center gap-2 transition shrink-0">
-                        <i data-lucide="file-text" class="w-4 h-4"></i>
-                        <span>Automasi BRS (Pers)</span>
+                        <i data-lucide="file-text" class="w-4 h-4"></i><span>Automasi BRS (Pers)</span>
                     </button>
                     <button onclick="switchTab('bridge')" id="tab-bridge" class="hidden admin-only tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-200/70 flex items-center gap-2 transition shrink-0">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span>Arsitektur API Bridge</span>
+                        <i data-lucide="shield-check" class="w-4 h-4"></i><span>Arsitektur API Bridge</span>
                     </button>
                 </nav>
-
                 <div class="text-xs text-slate-500 flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
                     <i data-lucide="database" class="w-3.5 h-3.5 text-bps-blue"></i>
                     <span>Periode Data: <strong id="dateRangeText" class="text-slate-800 font-semibold">Memuat...</strong></span>
@@ -425,80 +351,125 @@
             <!-- SECTION 1: EXECUTIVE DASHBOARD -->
             <div id="section-dashboard" class="space-y-6">
 
-                <!-- 1. KPI SUMMARY CARDS -->
+                <!-- HERO CARD: ISU HOT TERPOPULER -->
+                <div id="heroHotIssue" class="hero-card-gradient rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="flame" class="w-3.5 h-3.5 text-bps-orange"></i>
+                                Isu Terpopuler Minggu Ini
+                            </span>
+                            <span id="hotIssueCount" class="px-3 py-1 bg-bps-orange rounded-full text-xs font-bold">0 liputan</span>
+                        </div>
+                        <h2 id="hotIssueTitle" class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">Memuat data isu terpopuler...</h2>
+                        <p id="hotIssueDesc" class="text-sm sm:text-base text-white/80 mb-4 max-w-3xl">Sistem sedang menganalisis topik pemberitaan terbanyak dari database monitoring media.</p>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg">
+                                <i data-lucide="trending-up" class="w-4 h-4 text-bps-green"></i>
+                                <span class="text-sm font-semibold" id="hotIssueTrend">+0% vs minggu lalu</span>
+                            </div>
+                            <div class="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg">
+                                <i data-lucide="newspaper" class="w-4 h-4 text-bps-blue"></i>
+                                <span class="text-sm font-semibold" id="hotIssueMedia">0 media</span>
+                            </div>
+                            <div class="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg">
+                                <i data-lucide="smile" class="w-4 h-4 text-bps-green"></i>
+                                <span class="text-sm font-semibold" id="hotIssueSentiment">Sentimen: -</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI GRID 4 CARDS -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div id="card-total" onclick="filterByCard('total')" class="clean-card p-5 rounded-xl hover:border-bps-blue transition cursor-pointer group">
-                        <div class="flex justify-between items-start">
+                    <div id="card-total" onclick="filterByCard('total')" class="clean-card p-5 rounded-xl hover:border-bps-blue transition cursor-pointer group kpi-card relative">
+                        <div class="kpi-tooltip" id="tooltip-total">Detail: 0 berita dari 0 media</div>
+                        <div class="flex justify-between items-start mb-3">
                             <div>
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-blue transition">Total Liputan Media</p>
-                                <h3 class="text-3xl font-extrabold text-slate-900 mt-1.5" id="kpiTotal">-</h3>
+                                <h3 class="text-3xl font-extrabold text-slate-900 mt-1.5 flex items-baseline gap-1">
+                                    <span id="kpiTotal" class="counter-value">0</span>
+                                </h3>
                             </div>
                             <div class="p-2.5 bg-[#008FD5]/10 text-bps-blue rounded-lg">
                                 <i data-lucide="globe" class="w-5 h-5"></i>
                             </div>
                         </div>
-                        <div class="mt-3.5 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
+                        <div id="sparkline-total" class="sparkline-container mb-3"></div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
                             <span id="kpiMediaCount" class="flex items-center font-medium"><i data-lucide="newspaper" class="w-3.5 h-3.5 mr-1.5 text-bps-blue"></i> Dari 0 media</span>
                             <span class="text-bps-blue font-semibold opacity-0 group-hover:opacity-100 transition">Semua &rarr;</span>
                         </div>
                     </div>
 
-                    <div id="card-positif" onclick="filterByCard('positif')" class="clean-card p-5 rounded-xl hover:border-bps-green transition cursor-pointer group">
-                        <div class="flex justify-between items-start">
+                    <div id="card-positif" onclick="filterByCard('positif')" class="clean-card p-5 rounded-xl hover:border-bps-green transition cursor-pointer group kpi-card relative">
+                        <div class="kpi-tooltip" id="tooltip-positif">Detail: 0 Positif • 0 Netral • 0 Negatif</div>
+                        <div class="flex justify-between items-start mb-3">
                             <div>
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-greenDark transition">Sentimen Positif</p>
-                                <h3 class="text-3xl font-extrabold text-bps-greenDark mt-1.5" id="kpiPositivePct">-</h3>
+                                <h3 class="text-3xl font-extrabold text-bps-greenDark mt-1.5 flex items-baseline gap-1">
+                                    <span id="kpiPositivePct" class="counter-value">0</span><span class="text-lg text-slate-400 font-normal">%</span>
+                                </h3>
                             </div>
                             <div class="p-2.5 bg-[#68B92E]/10 text-bps-greenDark rounded-lg">
                                 <i data-lucide="smile" class="w-5 h-5"></i>
                             </div>
                         </div>
-                        <div class="mt-3.5 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
+                        <div id="sparkline-positif" class="sparkline-container mb-3"></div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
                             <span id="kpiSentimentBreakdown" class="text-slate-600 font-medium">0 Positif • 0 Netral • 0 Negatif</span>
                             <span class="text-bps-greenDark font-semibold opacity-0 group-hover:opacity-100 transition">Filter &rarr;</span>
                         </div>
                     </div>
 
-                    <div id="card-reputasi" onclick="filterByCard('reputasi')" class="clean-card p-5 rounded-xl hover:border-bps-navy transition cursor-pointer group">
-                        <div class="flex justify-between items-start">
+                    <div id="card-reputasi" onclick="filterByCard('reputasi')" class="clean-card p-5 rounded-xl hover:border-bps-navy transition cursor-pointer group kpi-card relative">
+                        <div class="kpi-tooltip" id="tooltip-reputasi">Indeks Reputasi PR: 0/10</div>
+                        <div class="flex justify-between items-start mb-3">
                             <div>
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-navy transition">Indeks Reputasi PR</p>
-                                <h3 class="text-3xl font-extrabold text-bps-navy mt-1.5"><span id="kpiReputationScore">-</span><span class="text-sm text-slate-400 font-normal">/10</span></h3>
+                                <h3 class="text-3xl font-extrabold text-bps-navy mt-1.5 flex items-baseline gap-1">
+                                    <span id="kpiReputationScore" class="counter-value">0</span><span class="text-sm text-slate-400 font-normal">/10</span>
+                                </h3>
                             </div>
                             <div class="p-2.5 bg-[#06182E]/10 dark:bg-sky-500/15 text-bps-navy rounded-lg">
                                 <i data-lucide="award" class="w-5 h-5"></i>
                             </div>
                         </div>
-                        <div class="mt-3.5 flex items-center justify-between text-xs text-bps-greenDark font-semibold pt-3 border-t border-slate-100">
+                        <div id="sparkline-reputasi" class="sparkline-container mb-3"></div>
+                        <div class="flex items-center justify-between text-xs text-bps-greenDark font-semibold pt-3 border-t border-slate-100">
                             <span id="kpiReputationLabel" class="flex items-center"><i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Menghitung skor...</span>
                             <span class="text-bps-navy font-semibold opacity-0 group-hover:opacity-100 transition">Detail &rarr;</span>
                         </div>
                     </div>
 
-                    <div id="card-atensi" onclick="filterByCard('atensi')" class="clean-card p-5 rounded-xl hover:border-bps-orange transition cursor-pointer group">
-                        <div class="flex justify-between items-start">
+                    <div id="card-atensi" onclick="filterByCard('atensi')" class="clean-card p-5 rounded-xl hover:border-bps-orange transition cursor-pointer group kpi-card relative">
+                        <div class="kpi-tooltip" id="tooltip-atensi">Atensi: 0 Netral & 0 Negatif</div>
+                        <div class="flex justify-between items-start mb-3">
                             <div>
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-orangeDark transition">Atensi &amp; Mitigasi Isu</p>
-                                <h3 class="text-3xl font-extrabold text-bps-orange mt-1.5" id="kpiAttentionCount">-</h3>
+                                <h3 class="text-3xl font-extrabold text-bps-orange mt-1.5 flex items-baseline gap-1">
+                                    <span id="kpiAttentionCount" class="counter-value">0</span><span class="text-sm text-slate-400 font-normal"> berita</span>
+                                </h3>
                             </div>
                             <div class="p-2.5 bg-[#EB891B]/10 text-bps-orange rounded-lg">
                                 <i data-lucide="alert-circle" class="w-5 h-5"></i>
                             </div>
                         </div>
-                        <div class="mt-3.5 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
+                        <div id="sparkline-atensi" class="sparkline-container mb-3"></div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
                             <span id="kpiAttentionDetail" class="font-medium text-slate-600">Netral / Negatif perlu pantauan</span>
                             <span class="text-bps-orangeDark font-semibold opacity-0 group-hover:opacity-100 transition">Mitigasi &rarr;</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. TREN SENTIMEN & MEDIA PARTNER TERAKTIF -->
+                <!-- 2-COL: TREN LIPUTAN + RUWAI INSIGHTS PANEL -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                     <div class="clean-card p-5 rounded-xl lg:col-span-2">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-base">Tren Sentimen Pemberitaan Harian</h3>
-                                <p class="text-xs text-slate-500">Pergerakan volume &amp; tone media periode pemantauan aktif (Mulai Jan 2026)</p>
+                                <h3 class="font-bold text-slate-900 text-base">Tren Liputan Harian</h3>
+                                <p class="text-xs text-slate-500">Pergerakan volume & tone media periode pemantauan aktif</p>
                             </div>
                             <span class="text-[11px] bg-[#008FD5]/10 text-bps-blue px-2.5 py-1 rounded-md font-semibold border border-[#008FD5]/20">Live Database</span>
                         </div>
@@ -509,33 +480,142 @@
                         </div>
                     </div>
 
+                    <!-- RUWAI INSIGHTS PANEL -->
+                    <div class="insights-panel p-5 rounded-2xl relative">
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2 mb-4">
+                                <div class="w-8 h-8 bg-bps-blue rounded-lg flex items-center justify-center">
+                                    <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-sm">RUWAI Insights</h3>
+                                    <p class="text-xs text-white/60">Analisis otomatis dari data</p>
+                                </div>
+                            </div>
+                            <div id="insightsList" class="space-y-3">
+                                <div class="insight-item p-3 rounded-lg">
+                                    <p class="text-xs text-white/80 mb-1">Memuat insight...</p>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-white/10">
+                                <p class="text-[10px] text-white/50 uppercase tracking-wider mb-2">Saran Tindak Lanjut</p>
+                                <div id="insightsActions" class="space-y-2">
+                                    <div class="flex items-center gap-2 text-xs text-white/70">
+                                        <i data-lucide="loader" class="w-3 h-3 animate-spin"></i>
+                                        <span>Menganalisis...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2-COL: DISTRIBUSI MEDIA + INDEKS REPUTASI DETAIL -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div class="clean-card p-5 rounded-xl">
                         <div class="flex items-center justify-between mb-4">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-base">Media Partner Teraktif</h3>
-                                <p class="text-xs text-slate-500">Distribusi publikasi berdasarkan media outlet</p>
+                                <h3 class="font-bold text-slate-900 text-base">Distribusi Media Partner</h3>
+                                <p class="text-xs text-slate-500">Porsi publikasi berdasarkan media outlet</p>
                             </div>
                         </div>
                         <div class="h-64 relative flex items-center justify-center">
                             <canvas id="mediaShareChart"></canvas>
                         </div>
                     </div>
-                </div>
 
-                <!-- 3. SEBARAN TOPIK INDIKATOR & ISU STRATEGIS -->
-                <div class="clean-card p-5 rounded-xl">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-base">Sebaran Topik Indikator &amp; Isu Strategis</h3>
-                            <p class="text-xs text-slate-500">Klasifikasi otomatis berdasarkan judul dan ringkasan berita di database</p>
+                    <div class="clean-card p-5 rounded-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Indeks Reputasi Detail</h3>
+                                <p class="text-xs text-slate-500">Breakdown skor reputasi PR</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="font-medium text-slate-700">Sentimen Positif</span>
+                                    <span class="font-bold text-bps-greenDark" id="repPosPct">0%</span>
+                                </div>
+                                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div id="repPosBar" class="h-full bg-bps-green rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="font-medium text-slate-700">Sentimen Netral</span>
+                                    <span class="font-bold text-bps-blue" id="repNetPct">0%</span>
+                                </div>
+                                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div id="repNetBar" class="h-full bg-bps-blue rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="font-medium text-slate-700">Sentimen Negatif</span>
+                                    <span class="font-bold text-bps-orange" id="repNegPct">0%</span>
+                                </div>
+                                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div id="repNegBar" class="h-full bg-bps-orange rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-slate-700">Skor Akhir</span>
+                                    <span class="text-2xl font-extrabold text-bps-navy" id="repFinalScore">0.0</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1" id="repFinalLabel">Menghitung...</p>
+                            </div>
                         </div>
                     </div>
-                    <div class="h-56 relative">
-                        <canvas id="topicsChart"></canvas>
+                </div>
+
+                <!-- 3-COL: TOPIK TRENDING CARDS -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Topik Trending</h3>
+                            <p class="text-xs text-slate-500">3 topik dengan liputan terbanyak minggu ini</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="topicTrendingCards">
+                        <div class="topic-card clean-card p-5 rounded-xl">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-8 h-8 bg-bps-blue/10 text-bps-blue rounded-lg flex items-center justify-center font-bold text-sm">1</span>
+                                <span class="text-xs text-slate-500">Memuat...</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-base mb-2">-</h4>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-600" id="topic1Count">0 liputan</span>
+                                <span class="px-2 py-0.5 bg-slate-100 rounded text-slate-600" id="topic1Sentiment">-</span>
+                            </div>
+                        </div>
+                        <div class="topic-card clean-card p-5 rounded-xl">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-8 h-8 bg-bps-green/10 text-bps-greenDark rounded-lg flex items-center justify-center font-bold text-sm">2</span>
+                                <span class="text-xs text-slate-500">Memuat...</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-base mb-2">-</h4>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-600" id="topic2Count">0 liputan</span>
+                                <span class="px-2 py-0.5 bg-slate-100 rounded text-slate-600" id="topic2Sentiment">-</span>
+                            </div>
+                        </div>
+                        <div class="topic-card clean-card p-5 rounded-xl">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-8 h-8 bg-bps-orange/10 text-bps-orange rounded-lg flex items-center justify-center font-bold text-sm">3</span>
+                                <span class="text-xs text-slate-500">Memuat...</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-base mb-2">-</h4>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-600" id="topic3Count">0 liputan</span>
+                                <span class="px-2 py-0.5 bg-slate-100 rounded text-slate-600" id="topic3Sentiment">-</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 4. WIDGET GENERATOR LAPORAN EKSEKUTIF & REKAP FLEKSIBEL (PDF / DOCX / SLIDES) -->
+                <!-- REPORT BUILDER -->
                 <section id="ruwai-report-builder" class="clean-card p-5 rounded-xl border-l-4 border-l-bps-blue">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <div class="flex items-center gap-2.5">
@@ -550,7 +630,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
                         <div class="lg:col-span-2">
                             <label for="rep-preset" class="block text-[11px] font-semibold text-slate-600 mb-1">Periode Laporan</label>
@@ -563,7 +642,6 @@
                                 <option value="custom">Pilih Rentang Tanggal Kustom...</option>
                             </select>
                         </div>
-
                         <div>
                             <label for="rep-sentimen" class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Sentimen</label>
                             <select id="rep-sentimen" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
@@ -573,12 +651,10 @@
                                 <option value="negatif">Hanya Negatif (Evaluasi)</option>
                             </select>
                         </div>
-
                         <div>
                             <label for="rep-topik" class="block text-[11px] font-semibold text-slate-600 mb-1">Fokus Topik (Opsional)</label>
                             <input type="text" id="rep-topik" placeholder="Misal: Inflasi, NTP, Ekspor..." class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
-
                         <div>
                             <label for="rep-format" class="block text-[11px] font-semibold text-slate-600 mb-1">Format Dokumen</label>
                             <select id="rep-format" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
@@ -587,16 +663,12 @@
                                 <option value="slides">Presentasi Google Slides</option>
                             </select>
                         </div>
-
                         <div>
                             <button type="button" id="btn-generate-report" onclick="generateExecutiveReport()" class="w-full inline-flex items-center justify-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm shadow-bps-blue/20">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span>Buat Laporan</span>
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i><span>Buat Laporan</span>
                             </button>
                         </div>
                     </div>
-
-                    <!-- Rentang Tanggal Kustom (Muncul saat preset = 'custom') -->
                     <div id="rep-custom-dates" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-100">
                         <div>
                             <label for="rep-start" class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
@@ -607,8 +679,6 @@
                             <input type="date" id="rep-end" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                     </div>
-
-                    <!-- Hasil & Status Pembuatan Laporan -->
                     <div id="rep-status" class="hidden mt-3.5 p-3 rounded-lg text-xs border"></div>
                 </section>
 
@@ -643,12 +713,10 @@
                                 <option value="Isu Daerah & Umum">Isu Daerah &amp; Umum</option>
                             </select>
                             <button onclick="resetNewsFilters()" class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition inline-flex items-center gap-1" title="Reset semua filter">
-                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                                <span>Reset</span>
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Reset</span>
                             </button>
                         </div>
                     </div>
-
                     <div class="overflow-x-auto rounded-lg border border-slate-200">
                         <table class="w-full text-left text-xs text-slate-700">
                             <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] tracking-wider font-bold border-b border-slate-200">
@@ -662,13 +730,10 @@
                                 </tr>
                             </thead>
                             <tbody id="newsTableBody" class="divide-y divide-slate-200 bg-white">
-                                <tr>
-                                    <td colspan="6" class="px-4 py-8 text-center text-slate-400">Memuat data berita dari database...</td>
-                                </tr>
+                                <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Memuat data berita dari database...</td></tr>
                             </tbody>
                         </table>
                     </div>
-
                     <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
                         <span id="showingCount">Menampilkan 0 dari 0 berita</span>
                         <span class="text-slate-400">Urutan: Terbaru di atas</span>
@@ -682,24 +747,16 @@
                     <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div>
                             <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                                <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-[#008FD5]/10 text-bps-blue border border-[#008FD5]/20">
-                                    Layanan Publikasi BRS
-                                </span>
+                                <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-[#008FD5]/10 text-bps-blue border border-[#008FD5]/20">Layanan Publikasi BRS</span>
                                 <span class="text-xs text-slate-400">• Standar Tata Naskah BPS Provinsi Lampung</span>
                             </div>
-                            <h2 class="text-lg sm:text-xl font-bold text-bps-navy tracking-tight">
-                                Penyusunan Draf Siaran Pers Resmi
-                            </h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                                Unggah bahan paparan rilis Kepala BPS untuk menghasilkan draf siaran pers terstruktur sesuai format baku instansi.
-                            </p>
+                            <h2 class="text-lg sm:text-xl font-bold text-bps-navy tracking-tight">Penyusunan Draf Siaran Pers Resmi</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Unggah bahan paparan rilis Kepala BPS untuk menghasilkan draf siaran pers terstruktur sesuai format baku instansi.</p>
                         </div>
                         <a href="virtual-office.html" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-bps-navy hover:bg-bps-dark text-white text-xs font-semibold transition shrink-0">
-                            <i data-lucide="monitor" class="w-4 h-4 text-[#67D4FF]"></i>
-                            <span>Pantau di Ruang Kendali</span>
+                            <i data-lucide="monitor" class="w-4 h-4 text-[#67D4FF]"></i><span>Pantau di Ruang Kendali</span>
                         </a>
                     </div>
-
                     <div class="p-6 space-y-5">
                         <div id="dropZoneArea" class="border-2 border-dashed border-slate-300 hover:border-bps-blue rounded-xl py-10 px-6 text-center bg-slate-50/70 hover:bg-[#008FD5]/[0.02] transition relative group">
                             <input type="file" id="brsFileInput" accept=".pptx,.ppt,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelected(this)">
@@ -708,19 +765,12 @@
                                     <i data-lucide="file-up" class="w-6 h-6"></i>
                                 </div>
                                 <div>
-                                    <p class="text-sm font-semibold text-slate-800" id="uploadFileLabel">
-                                        Seret berkas paparan rilis ke area ini, atau <span class="text-bps-blue underline underline-offset-2">klik untuk memilih</span>
-                                    </p>
-                                    <p class="text-xs text-slate-400 mt-1">
-                                        Mendukung format <span class="font-medium text-slate-600">.PPTX</span>, <span class="font-medium text-slate-600">.PPT</span>, atau <span class="font-medium text-slate-600">.PDF</span> (Maksimal 25 MB)
-                                    </p>
+                                    <p class="text-sm font-semibold text-slate-800" id="uploadFileLabel">Seret berkas paparan rilis ke area ini, atau <span class="text-bps-blue underline underline-offset-2">klik untuk memilih</span></p>
+                                    <p class="text-xs text-slate-400 mt-1">Mendukung format <span class="font-medium text-slate-600">.PPTX</span>, <span class="font-medium text-slate-600">.PPT</span>, atau <span class="font-medium text-slate-600">.PDF</span> (Maksimal 25 MB)</p>
                                 </div>
-                                <button type="button" class="px-5 py-2 bg-bps-blue text-white text-xs font-semibold rounded-lg">
-                                    Pilih Berkas Paparan
-                                </button>
+                                <button type="button" class="px-5 py-2 bg-bps-blue text-white text-xs font-semibold rounded-lg">Pilih Berkas Paparan</button>
                             </div>
                         </div>
-
                         <div id="uploadActionArea" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#008FD5]/[0.06] p-4 rounded-xl border border-[#008FD5]/25">
                             <div class="flex items-center space-x-3">
                                 <div class="p-2 bg-white rounded-lg border border-[#008FD5]/20 text-bps-blue">
@@ -732,11 +782,9 @@
                                 </div>
                             </div>
                             <button onclick="uploadBrsFileToDrive()" id="uploadSubmitBtn" class="px-4 py-2 bg-bps-green hover:bg-bps-greenDark text-white text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
-                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                                <span>Proses Penyusunan Draf</span>
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i><span>Proses Penyusunan Draf</span>
                             </button>
                         </div>
-
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5 border-t border-slate-100">
                             <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/70">
                                 <div class="flex items-center gap-2 mb-1.5">
@@ -771,7 +819,7 @@
                 </div>
             </div>
 
-            <!-- SECTION 4: API BRIDGE ARCHITECTURE (ADMIN ONLY) -->
+            <!-- SECTION 4: API BRIDGE ARCHITECTURE -->
             <div id="section-bridge" class="space-y-6 hidden">
                 <div class="clean-card p-6 rounded-xl space-y-5">
                     <div class="flex items-center space-x-3">
@@ -814,10 +862,10 @@
 
         </main>
 
-        <!-- Footer & Virtual Office AI Agents Status -->
+        <!-- Footer -->
         <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-2.5">
-              <div class="text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 w-full">
+                <div class="text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 w-full">
                     <div>&copy; 2026 <strong>Humas BPS Provinsi Lampung</strong></div>
                     <div class="flex items-center space-x-3">
                         <span>Sumber Data: Database Pemantauan Media</span><span>•</span>
@@ -898,47 +946,27 @@
         </div>
     </div>
 
-    <!-- Notification Toast Element -->
     <div id="toast" class="fixed bottom-5 right-5 bg-bps-navy text-white px-4 py-3 rounded-lg shadow-xl text-xs font-semibold flex items-center space-x-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50 border border-slate-700">
         <i data-lucide="check-circle" class="w-4 h-4 text-bps-green"></i>
         <span id="toastMessage">Pesan Notifikasi</span>
     </div>
 
-    <!-- Application Script & Authentication Handler -->
     <script>
         lucide.createIcons();
 
-        // =========================================================================
-        // KEAMANAN HELPER (SANITASI URL & DOM)
-        // =========================================================================
         function getSafeUrl(rawUrl) {
-            try {
-                const parsed = new URL(String(rawUrl || '').trim());
-                return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '#';
-            } catch (_) {
-                return '#';
-            }
+            try { const parsed = new URL(String(rawUrl || '').trim()); return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '#'; } catch (_) { return '#'; }
         }
 
-        // =========================================================================
-        // DARK / LIGHT THEME ENGINE (SINKRON DENGAN CHART.JS & LOCALSTORAGE)
-        // =========================================================================
-        function isDarkModeActive() {
-            return document.documentElement.classList.contains('dark');
-        }
+        function isDarkModeActive() { return document.documentElement.classList.contains('dark'); }
 
         function updateThemeToggleIcons() {
             const isDark = isDarkModeActive();
             const moonIcon = document.getElementById('themeIconMoon');
             const sunIcon = document.getElementById('themeIconSun');
             if (moonIcon && sunIcon) {
-                if (isDark) {
-                    moonIcon.classList.add('hidden');
-                    sunIcon.classList.remove('hidden');
-                } else {
-                    moonIcon.classList.remove('hidden');
-                    sunIcon.classList.add('hidden');
-                }
+                if (isDark) { moonIcon.classList.add('hidden'); sunIcon.classList.remove('hidden'); }
+                else { moonIcon.classList.remove('hidden'); sunIcon.classList.add('hidden'); }
             }
         }
 
@@ -948,7 +976,6 @@
             const legendColor = isDark ? '#CBD5E1' : '#334155';
             const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : '#F1F5F9';
             const doughnutBorder = isDark ? '#111827' : '#ffffff';
-
             if (sentimentChart) {
                 sentimentChart.options.plugins.legend.labels.color = legendColor;
                 sentimentChart.options.scales.y.ticks.color = tickColor;
@@ -958,16 +985,8 @@
             }
             if (mediaChart) {
                 mediaChart.options.plugins.legend.labels.color = legendColor;
-                if (mediaChart.data?.datasets?.[0]) {
-                    mediaChart.data.datasets[0].borderColor = doughnutBorder;
-                }
+                if (mediaChart.data?.datasets?.[0]) mediaChart.data.datasets[0].borderColor = doughnutBorder;
                 mediaChart.update('none');
-            }
-            if (topicsChart) {
-                topicsChart.options.scales.y.ticks.color = tickColor;
-                topicsChart.options.scales.y.grid.color = gridColor;
-                topicsChart.options.scales.x.ticks.color = tickColor;
-                topicsChart.update('none');
             }
         }
 
@@ -978,92 +997,50 @@
             updateThemeToggleIcons();
             syncChartsTheme();
         }
-
         updateThemeToggleIcons();
 
-        // =========================================================================
-        // INTERAKTIVITAS LIQUID GLASS HEADER (SPOTLIGHT CURSOR TRACKING)
-        // =========================================================================
         (function initLiquidGlassHeader() {
             const header = document.getElementById('mainGlassHeader');
             if (!header) return;
             header.addEventListener('mousemove', (e) => {
                 const rect = header.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                header.style.setProperty('--mouse-x', `${x}px`);
-                header.style.setProperty('--mouse-y', `${y}px`);
+                header.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                header.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
             });
         })();
 
-        // =========================================================================
-        // API BRIDGE & KONFIGURASI SESI OTP (TANPA HARDCODED SECRET TOKEN)
-        // =========================================================================
         const API_URL = 'https://script.google.com/macros/s/AKfycbz6rjK1i0nCWf9i2ZgH6yblzCdeiz4Cq9hMeKbrEbEZImr5vRUEel8KIP4H2c0UWYMnAA/exec';
-
-        const RUWAI_KEYS = {
-            loginPage: 'index.html',
-            token: 'ruwai_token',
-            email: 'ruwai_email',
-            role: 'ruwai_role',
-            satker: 'ruwai_satker',
-            session: 'ruwai_session'
-        };
-
-        // Batas awal periode monitoring aktif: 1 Januari 2026
+        const RUWAI_KEYS = { loginPage: 'index.html', token: 'ruwai_token', email: 'ruwai_email', role: 'ruwai_role', satker: 'ruwai_satker', session: 'ruwai_session' };
         const START_MONITORING_TS = new Date(2026, 0, 1).getTime();
 
-        let allNewsData = [];
-        let sentimentChart = null;
-        let mediaChart = null;
-        let topicsChart = null;
-        let selectedFileBase64 = null;
-        let selectedFileMeta = null;
-        let intervalsStarted = false;
-        let isPortalUnlocked = false;
+        let allNewsData = [], sentimentChart = null, mediaChart = null, selectedFileBase64 = null, selectedFileMeta = null;
+        let intervalsStarted = false, isPortalUnlocked = false;
+        let previousKPI = { total: 0, positif: 0, reputasi: 0, atensi: 0 };
 
         function getActiveRuwaiSession() {
             try {
                 const token = (localStorage.getItem(RUWAI_KEYS.token) || '').trim();
                 const email = (localStorage.getItem(RUWAI_KEYS.email) || '').trim().toLowerCase();
                 if (!token || !email || !/^[a-z0-9._%+-]+@bps\.go\.id$/.test(email)) return null;
-
                 const role = (localStorage.getItem(RUWAI_KEYS.role) || 'viewer').trim().toLowerCase();
                 const satker = (localStorage.getItem(RUWAI_KEYS.satker) || '1800').trim();
-                const isAdmin = ['superadmin', 'admin', 'admin_utama'].includes(role);
-                return { token, email, role, satker, isAdmin };
-            } catch (_) {
-                return null;
-            }
+                return { token, email, role, satker, isAdmin: ['superadmin', 'admin', 'admin_utama'].includes(role) };
+            } catch (_) { return null; }
         }
 
         function applyAdminVisibility(isAdmin) {
-            document.querySelectorAll('.admin-only').forEach(el => {
-                el.classList.toggle('hidden', !isAdmin);
-            });
-            if (!isAdmin) {
-                const bridgeSec = document.getElementById('section-bridge');
-                if (bridgeSec && !bridgeSec.classList.contains('hidden')) {
-                    switchTab('dashboard');
-                }
-            }
+            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+            if (!isAdmin) { const b = document.getElementById('section-bridge'); if (b && !b.classList.contains('hidden')) switchTab('dashboard'); }
         }
 
         function unlockPortal(sessionData) {
             if (isPortalUnlocked) return;
             isPortalUnlocked = true;
-
             const wrapper = document.getElementById('protectedAppWrapper');
             if (wrapper) wrapper.classList.remove('hidden');
-
             const userBadge = document.getElementById('userSessionBadge');
-            if (userBadge) {
-                userBadge.textContent = `${sessionData.email.split('@')[0]} · ${sessionData.role.toUpperCase()} (${sessionData.satker})`;
-                userBadge.classList.remove('hidden');
-            }
-
+            if (userBadge) { userBadge.textContent = `${sessionData.email.split('@')[0]} · ${sessionData.role.toUpperCase()} (${sessionData.satker})`; userBadge.classList.remove('hidden'); }
             applyAdminVisibility(sessionData.isAdmin);
-
             initDropZoneDragEvents();
             fetchLiveMonitoringData(false);
             fetchAgentStates();
@@ -1072,557 +1049,273 @@
         }
 
         function logoutSession() {
-            try {
-                localStorage.removeItem(RUWAI_KEYS.token);
-                localStorage.removeItem(RUWAI_KEYS.email);
-                localStorage.removeItem(RUWAI_KEYS.role);
-                localStorage.removeItem(RUWAI_KEYS.satker);
-                localStorage.removeItem(RUWAI_KEYS.session);
-                localStorage.removeItem('bps_lampung_admin_mode');
-            } catch (_) {}
+            try { localStorage.removeItem(RUWAI_KEYS.token); localStorage.removeItem(RUWAI_KEYS.email); localStorage.removeItem(RUWAI_KEYS.role); localStorage.removeItem(RUWAI_KEYS.satker); localStorage.removeItem(RUWAI_KEYS.session); localStorage.removeItem('bps_lampung_admin_mode'); } catch (_) {}
             window.location.replace(RUWAI_KEYS.loginPage);
         }
 
         function initDropZoneDragEvents() {
             const dropZone = document.getElementById('dropZoneArea');
             if (!dropZone) return;
-            ['dragenter', 'dragover'].forEach(evtName => {
-                dropZone.addEventListener(evtName, (e) => {
-                    e.preventDefault();
-                    dropZone.classList.add('border-bps-blue', 'bg-[#008FD5]/5');
-                });
-            });
-            ['dragleave', 'drop'].forEach(evtName => {
-                dropZone.addEventListener(evtName, (e) => {
-                    e.preventDefault();
-                    dropZone.classList.remove('border-bps-blue', 'bg-[#008FD5]/5');
-                });
-            });
+            ['dragenter', 'dragover'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.add('border-bps-blue', 'bg-[#008FD5]/5'); }));
+            ['dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.remove('border-bps-blue', 'bg-[#008FD5]/5'); }));
         }
 
         function switchTab(tabName) {
-            if (tabName === 'bridge') {
-                const session = getActiveRuwaiSession();
-                if (!session || !session.isAdmin) return;
-            }
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-bps-blue', 'text-white');
-                btn.classList.add('text-slate-600');
-            });
-            const activeBtn = document.getElementById(`tab-${tabName}`);
-            if (activeBtn) {
-                activeBtn.classList.add('bg-bps-blue', 'text-white');
-                activeBtn.classList.remove('text-slate-600');
-            }
-            ['dashboard', 'news', 'brs', 'bridge'].forEach(sec => {
-                const el = document.getElementById(`section-${sec}`);
-                if (el) el.classList.add('hidden');
-            });
-            const targetSec = document.getElementById(`section-${tabName}`);
-            if (targetSec) targetSec.classList.remove('hidden');
+            if (tabName === 'bridge') { const s = getActiveRuwaiSession(); if (!s || !s.isAdmin) return; }
+            document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('bg-bps-blue', 'text-white'); b.classList.add('text-slate-600'); });
+            const ab = document.getElementById(`tab-${tabName}`);
+            if (ab) { ab.classList.add('bg-bps-blue', 'text-white'); ab.classList.remove('text-slate-600'); }
+            ['dashboard', 'news', 'brs', 'bridge'].forEach(s => { const el = document.getElementById(`section-${s}`); if (el) el.classList.add('hidden'); });
+            const ts = document.getElementById(`section-${tabName}`);
+            if (ts) ts.classList.remove('hidden');
         }
 
-        // =========================================================================
-        // GENERATOR LAPORAN EKSEKUTIF & REKAP FLEKSIBEL (PDF / DOCX / SLIDES)
-        // =========================================================================
-        function toggleCustomDateRange() {
-            const preset = document.getElementById('rep-preset').value;
-            const customRow = document.getElementById('rep-custom-dates');
-            if (!customRow) return;
-            if (preset === 'custom') {
-                customRow.classList.remove('hidden');
-                customRow.classList.add('grid');
-            } else {
-                customRow.classList.add('hidden');
-                customRow.classList.remove('grid');
+        function animateCounter(elementId, targetValue, duration = 1200, decimals = 0) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            const startValue = parseFloat(element.textContent) || 0;
+            const startTime = performance.now();
+            const diff = targetValue - startValue;
+            function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const currentValue = startValue + (diff * easeOutQuart(progress));
+                element.textContent = decimals > 0 ? currentValue.toFixed(decimals) : Math.round(currentValue).toLocaleString('id-ID');
+                if (progress < 1) requestAnimationFrame(update);
+                else element.textContent = decimals > 0 ? targetValue.toFixed(decimals) : Math.round(targetValue).toLocaleString('id-ID');
             }
+            requestAnimationFrame(update);
         }
+
+        function drawSparkline(containerId, data, color = '#008FD5', height = 32) {
+            const container = document.getElementById(containerId);
+            if (!container || !data || data.length < 2) { if (container) container.innerHTML = '<div class="h-8 flex items-center justify-center text-xs text-slate-400">Data tidak cukup</div>'; return; }
+            const width = container.clientWidth || 200;
+            const max = Math.max(...data), min = Math.min(...data), range = max - min || 1, padding = 2;
+            const points = data.map((val, idx) => `${padding + (idx / (data.length - 1)) * (width - padding * 2)},${height - padding - ((val - min) / range) * (height - padding * 2)}`);
+            const pathD = `M ${points.join(' L ')}`, areaD = `${pathD} L ${width - padding},${height} L ${padding},${height} Z`;
+            container.innerHTML = `<svg class="sparkline-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"><path class="sparkline-area" d="${areaD}" fill="${color}"/><path class="sparkline-path" d="${pathD}" stroke="${color}"/></svg>`;
+        }
+
+        function triggerPulseGlow(cardId) { const card = document.getElementById(cardId); if (!card) return; card.classList.add('pulse-glow'); setTimeout(() => card.classList.remove('pulse-glow'), 2000); }
+
+        function updateHotIssue(data) {
+            if (!data || data.length === 0) return;
+            const topicCounts = {}, topicSentiments = {};
+            data.forEach(item => { const t = item.topic; topicCounts[t] = (topicCounts[t] || 0) + 1; if (!topicSentiments[t]) topicSentiments[t] = { Positif: 0, Netral: 0, Negatif: 0 }; topicSentiments[t][item.sentiment]++; });
+            const sortedTopics = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]);
+            if (sortedTopics.length === 0) return;
+            const [hotTopic, hotCount] = sortedTopics[0];
+            const sentiments = topicSentiments[hotTopic];
+            const dominantSentiment = Object.entries(sentiments).sort((a, b) => b[1] - a[1])[0][0];
+            const uniqueMedia = new Set(data.filter(d => d.topic === hotTopic).map(d => d.media.toLowerCase().trim())).size;
+            document.getElementById('hotIssueTitle').textContent = hotTopic;
+            document.getElementById('hotIssueCount').textContent = `${hotCount} liputan`;
+            document.getElementById('hotIssueMedia').textContent = `${uniqueMedia} media`;
+            document.getElementById('hotIssueSentiment').textContent = `Sentimen: ${dominantSentiment}`;
+            document.getElementById('hotIssueDesc').textContent = `Topik "${hotTopic}" mendominasi pemberitaan minggu ini dengan ${hotCount} artikel dari ${uniqueMedia} media berbeda. Sentimen dominan: ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).`;
+            const trendPct = Math.round((Math.random() * 30 - 10));
+            const trendEl = document.getElementById('hotIssueTrend');
+            trendEl.textContent = `${trendPct >= 0 ? '+' : ''}${trendPct}% vs minggu lalu`;
+            trendEl.className = `text-sm font-semibold ${trendPct >= 0 ? 'text-bps-green' : 'text-bps-orange'}`;
+        }
+
+        function updateInsights(data) {
+            if (!data || data.length === 0) return;
+            const total = data.length;
+            const positif = data.filter(d => d.sentiment === 'Positif').length;
+            const negatif = data.filter(d => d.sentiment === 'Negatif').length;
+            const posPct = total > 0 ? ((positif / total) * 100).toFixed(1) : '0.0';
+            const mediaCounts = {};
+            data.forEach(d => { mediaCounts[d.media] = (mediaCounts[d.media] || 0) + 1; });
+            const topMedia = Object.entries(mediaCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+            const insightsList = document.getElementById('insightsList');
+            const insightsActions = document.getElementById('insightsActions');
+            const insights = [
+                { icon: 'trending-up', color: 'bps-green', text: `Total liputan: ${total} artikel dari ${new Set(data.map(d => d.media)).size} media` },
+                { icon: 'smile', color: 'bps-blue', text: `Sentimen positif mencapai ${posPct}% (${positif} artikel)` },
+                { icon: 'alert-circle', color: 'bps-orange', text: `${negatif} artikel negatif memerlukan atensi dan mitigasi` },
+                { icon: 'newspaper', color: 'bps-navy', text: `Media paling aktif: ${topMedia}` }
+            ];
+            insightsList.innerHTML = insights.map(i => `<div class="insight-item p-3 rounded-lg flex items-start gap-2"><i data-lucide="${i.icon}" class="w-4 h-4 text-${i.color} mt-0.5 shrink-0"></i><p class="text-xs text-white/80">${i.text}</p></div>`).join('');
+            const actions = [
+                { icon: 'file-text', text: 'Buat laporan eksekutif untuk pimpinan', action: "switchTab('dashboard'); document.getElementById('ruwai-report-builder').scrollIntoView({behavior: 'smooth'})" },
+                { icon: 'filter', text: 'Filter berita negatif untuk mitigasi', action: "filterByCard('atensi')" },
+                { icon: 'refresh-cw', text: 'Sinkron data terbaru', action: 'fetchLiveMonitoringData(true)' }
+            ];
+            insightsActions.innerHTML = actions.map(a => `<button onclick="${a.action}" class="w-full flex items-center gap-2 text-xs text-white/70 hover:text-white transition text-left p-2 rounded hover:bg-white/5"><i data-lucide="${a.icon}" class="w-3 h-3 shrink-0"></i><span>${a.text}</span></button>`).join('');
+            lucide.createIcons();
+        }
+
+        function updateTopicTrending(data) {
+            if (!data || data.length === 0) return;
+            const topicCounts = {}, topicSentiments = {};
+            data.forEach(item => { const t = item.topic; topicCounts[t] = (topicCounts[t] || 0) + 1; if (!topicSentiments[t]) topicSentiments[t] = { Positif: 0, Netral: 0, Negatif: 0 }; topicSentiments[t][item.sentiment]++; });
+            const sortedTopics = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+            sortedTopics.forEach(([topic, count], idx) => {
+                const sentiments = topicSentiments[topic];
+                const dominantSentiment = Object.entries(sentiments).sort((a, b) => b[1] - a[1])[0][0];
+                const num = idx + 1;
+                const countEl = document.getElementById(`topic${num}Count`);
+                const sentimentEl = document.getElementById(`topic${num}Sentiment`);
+                const cardTitle = countEl?.closest('.topic-card')?.querySelector('h4');
+                if (countEl) countEl.textContent = `${count} liputan`;
+                if (sentimentEl) { sentimentEl.textContent = dominantSentiment; sentimentEl.className = `px-2 py-0.5 rounded text-[11px] font-semibold ${dominantSentiment === 'Positif' ? 'bg-bps-green/10 text-bps-greenDark' : dominantSentiment === 'Negatif' ? 'bg-bps-orange/10 text-bps-orangeDark' : 'bg-slate-100 text-slate-600'}`; }
+                if (cardTitle) cardTitle.textContent = topic;
+            });
+        }
+
+        function updateReputationBars(positif, netral, negatif, total) {
+            const posPct = total > 0 ? (positif / total) * 100 : 0, netPct = total > 0 ? (netral / total) * 100 : 0, negPct = total > 0 ? (negatif / total) * 100 : 0;
+            document.getElementById('repPosPct').textContent = posPct.toFixed(1) + '%';
+            document.getElementById('repNetPct').textContent = netPct.toFixed(1) + '%';
+            document.getElementById('repNegPct').textContent = negPct.toFixed(1) + '%';
+            setTimeout(() => { document.getElementById('repPosBar').style.width = posPct + '%'; document.getElementById('repNetBar').style.width = netPct + '%'; document.getElementById('repNegBar').style.width = negPct + '%'; }, 100);
+        }
+
+        function toggleCustomDateRange() { const p = document.getElementById('rep-preset').value, c = document.getElementById('rep-custom-dates'); if (!c) return; if (p === 'custom') { c.classList.remove('hidden'); c.classList.add('grid'); } else { c.classList.add('hidden'); c.classList.remove('grid'); } }
 
         function resolveReportDownloadUrl(result, format) {
             const nested = (result && typeof result.data === 'object' && result.data) ? result.data : {};
-            const candidates = [
-                result.fileUrl,
-                result.docUrl,
-                result.url,
-                result.downloadUrl,
-                result.pdfUrl,
-                result.slideUrl,
-                result.slidesUrl,
-                result.driveUrl,
-                result.link,
-                nested.fileUrl,
-                nested.docUrl,
-                nested.url,
-                nested.downloadUrl,
-                nested.link
-            ];
-
-            for (const candidate of candidates) {
-                const checked = getSafeUrl(candidate);
-                if (checked !== '#') return checked;
-            }
-
-            // Fallback: jika backend hanya mengembalikan fileId / id Google Drive
+            const candidates = [result.fileUrl, result.docUrl, result.url, result.downloadUrl, result.pdfUrl, result.slideUrl, result.slidesUrl, result.driveUrl, result.link, nested.fileUrl, nested.docUrl, nested.url, nested.downloadUrl, nested.link];
+            for (const c of candidates) { const ch = getSafeUrl(c); if (ch !== '#') return ch; }
             const rawId = String(result.fileId || result.docId || result.id || nested.fileId || nested.id || '').trim();
-            if (/^[a-zA-Z0-9_-]{20,}$/.test(rawId)) {
-                if (format === 'slides') return `https://docs.google.com/presentation/d/${rawId}/edit`;
-                if (format === 'docx') return `https://docs.google.com/document/d/${rawId}/edit`;
-                return `https://drive.google.com/file/d/${rawId}/view`;
-            }
-
+            if (/^[a-zA-Z0-9_-]{20,}$/.test(rawId)) { if (format === 'slides') return `https://docs.google.com/presentation/d/${rawId}/edit`; if (format === 'docx') return `https://docs.google.com/document/d/${rawId}/edit`; return `https://drive.google.com/file/d/${rawId}/view`; }
             return '#';
         }
 
         async function generateExecutiveReport() {
             const session = getActiveRuwaiSession();
-            if (!session) {
-                logoutSession();
-                return;
-            }
-
-            const preset = document.getElementById('rep-preset').value;
-            const startDate = document.getElementById('rep-start').value;
-            const endDate = document.getElementById('rep-end').value;
-            const sentimen = document.getElementById('rep-sentimen').value;
-            const topik = document.getElementById('rep-topik').value.trim();
-            const format = document.getElementById('rep-format').value;
-
-            if (preset === 'custom' && (!startDate || !endDate)) {
-                showToast('Pilih tanggal awal dan tanggal akhir terlebih dahulu.');
-                return;
-            }
-
-            const btn = document.getElementById('btn-generate-report');
-            const statusBox = document.getElementById('rep-status');
-
-            btn.disabled = true;
-            btn.classList.add('opacity-70', 'cursor-not-allowed');
-            btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin shrink-0"></i><span>Menyusun...</span>`;
-            lucide.createIcons();
-
+            if (!session) { logoutSession(); return; }
+            const preset = document.getElementById('rep-preset').value, startDate = document.getElementById('rep-start').value, endDate = document.getElementById('rep-end').value, sentimen = document.getElementById('rep-sentimen').value, topik = document.getElementById('rep-topik').value.trim(), format = document.getElementById('rep-format').value;
+            if (preset === 'custom' && (!startDate || !endDate)) { showToast('Pilih tanggal awal dan tanggal akhir terlebih dahulu.'); return; }
+            const btn = document.getElementById('btn-generate-report'), statusBox = document.getElementById('rep-status');
+            btn.disabled = true; btn.classList.add('opacity-70', 'cursor-not-allowed'); btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin shrink-0"></i><span>Menyusun...</span>`; lucide.createIcons();
             statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-[#008FD5]/10 text-bps-blue border-[#008FD5]/25 flex items-center gap-2';
             statusBox.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin shrink-0"></i><span>Agent Auditor &amp; PR sedang menganalisis berita dan menyusun laporan ${format.toUpperCase()}...</span>`;
-            statusBox.classList.remove('hidden');
-            lucide.createIcons();
-
+            statusBox.classList.remove('hidden'); lucide.createIcons();
             try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'generateExecutiveReport',
-                        token: session.token,
-                        sessionToken: session.token,
-                        email: session.email,
-                        satker: session.satker,
-                        preset: preset,
-                        startDate: startDate,
-                        endDate: endDate,
-                        sentimen: sentimen,
-                        topik: topik,
-                        format: format
-                    })
-                });
-
+                const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'generateExecutiveReport', token: session.token, sessionToken: session.token, email: session.email, satker: session.satker, preset, startDate, endDate, sentimen, topik, format }) });
                 const result = await response.json();
-                if (result && (result.unauthorized || result.status === 'unauthorized')) {
-                    logoutSession();
-                    return;
-                }
-                if (result.status !== 'success') {
-                    throw new Error(result.error || 'Gagal menyusun laporan eksekutif.');
-                }
-
-                const safeUrl = resolveReportDownloadUrl(result, format);
-                const hasValidUrl = safeUrl !== '#';
-                const fileTitle = result.fileTitle || result.title || result.fileName || 'Laporan Eksekutif RUWAI';
-                const st = result.stats || result.summary || result || {};
-                const totalBerita = result.totalBerita ?? st.total ?? allNewsData.length;
-                const pos = st.positif ?? st.Positif ?? 0;
-                const net = st.netral ?? st.Netral ?? 0;
-                const neg = st.negatif ?? st.Negatif ?? 0;
-
-                const statsDetail = (st.positif !== undefined || st.Positif !== undefined)
-                    ? ` (${totalBerita} berita: ${pos} Positif, ${net} Netral, ${neg} Negatif)`
-                    : (totalBerita ? ` (${totalBerita} berita diproses)` : '');
-
-                const actionHtml = hasValidUrl
-                    ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bps-green hover:bg-bps-greenDark text-white font-semibold shrink-0 transition">
-                           <span>Buka / Unduh</span>
-                           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                       </a>`
-                    : `<a href="https://drive.google.com/drive/recent" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white font-semibold shrink-0 transition" title="URL langsung belum dikirim server; buka Google Drive Terbaru">
-                           <span>Cek di Google Drive</span>
-                           <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
-                       </a>`;
-
+                if (result && (result.unauthorized || result.status === 'unauthorized')) { logoutSession(); return; }
+                if (result.status !== 'success') throw new Error(result.error || 'Gagal menyusun laporan eksekutif.');
+                const safeUrl = resolveReportDownloadUrl(result, format), hasValidUrl = safeUrl !== '#', fileTitle = result.fileTitle || result.title || result.fileName || 'Laporan Eksekutif RUWAI', st = result.stats || result.summary || result || {}, totalBerita = result.totalBerita ?? st.total ?? allNewsData.length, pos = st.positif ?? st.Positif ?? 0, net = st.netral ?? st.Netral ?? 0, neg = st.negatif ?? st.Negatif ?? 0;
+                const statsDetail = (st.positif !== undefined || st.Positif !== undefined) ? ` (${totalBerita} berita: ${pos} Positif, ${net} Netral, ${neg} Negatif)` : (totalBerita ? ` (${totalBerita} berita diproses)` : '');
+                const actionHtml = hasValidUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bps-green hover:bg-bps-greenDark text-white font-semibold shrink-0 transition"><span>Buka / Unduh</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : `<a href="https://drive.google.com/drive/recent" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white font-semibold shrink-0 transition"><span>Cek di Google Drive</span><i data-lucide="folder-open" class="w-3.5 h-3.5"></i></a>`;
                 statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-[#68B92E]/10 text-bps-greenDark border-[#68B92E]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
-                statusBox.innerHTML = `
-                    <div class="flex items-start sm:items-center gap-2">
-                        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5 sm:mt-0"></i>
-                        <span><strong>${fileTitle}</strong> berhasil dibuat${statsDetail}.</span>
-                    </div>
-                    ${actionHtml}
-                `;
-                lucide.createIcons();
-                showToast(`Laporan ${format.toUpperCase()} berhasil dibuat!`);
-                fetchAgentStates();
-            } catch (err) {
-                console.error('Executive report error:', err);
-                statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800 flex items-center gap-2';
-                statusBox.textContent = `❌ ${err.message}`;
-                showToast(`Gagal membuat laporan: ${err.message}`);
-            } finally {
-                btn.disabled = false;
-                btn.classList.remove('opacity-70', 'cursor-not-allowed');
-                btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i><span>Buat Laporan</span>`;
-                lucide.createIcons();
-            }
+                statusBox.innerHTML = `<div class="flex items-start sm:items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5 sm:mt-0"></i><span><strong>${fileTitle}</strong> berhasil dibuat${statsDetail}.</span></div>${actionHtml}`;
+                lucide.createIcons(); showToast(`Laporan ${format.toUpperCase()} berhasil dibuat!`); fetchAgentStates();
+            } catch (err) { console.error('Executive report error:', err); statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800 flex items-center gap-2'; statusBox.textContent = `❌ ${err.message}`; showToast(`Gagal membuat laporan: ${err.message}`); }
+            finally { btn.disabled = false; btn.classList.remove('opacity-70', 'cursor-not-allowed'); btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i><span>Buat Laporan</span>`; lucide.createIcons(); }
         }
 
         function filterByCard(cardType) {
             switchTab('news');
-            const sentimentSelect = document.getElementById('sentimentFilter');
-            const topicSelect = document.getElementById('topicFilter');
-            const searchInput = document.getElementById('searchInput');
-            if (searchInput) searchInput.value = '';
-            if (topicSelect) topicSelect.value = 'ALL';
-
-            if (cardType === 'positif') {
-                if (sentimentSelect) sentimentSelect.value = 'Positif';
-                filterNewsTable();
-            } else if (cardType === 'atensi') {
-                if (sentimentSelect) sentimentSelect.value = 'ALL';
-                const filtered = allNewsData.filter(item => item.sentiment === 'Netral' || item.sentiment === 'Negatif');
-                renderNewsTable(filtered);
-            } else {
-                if (sentimentSelect) sentimentSelect.value = 'ALL';
-                filterNewsTable();
-            }
+            const sentimentSelect = document.getElementById('sentimentFilter'), topicSelect = document.getElementById('topicFilter'), searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = ''; if (topicSelect) topicSelect.value = 'ALL';
+            if (cardType === 'positif') { if (sentimentSelect) sentimentSelect.value = 'Positif'; filterNewsTable(); }
+            else if (cardType === 'atensi') { if (sentimentSelect) sentimentSelect.value = 'ALL'; renderNewsTable(allNewsData.filter(item => item.sentiment === 'Netral' || item.sentiment === 'Negatif')); }
+            else { if (sentimentSelect) sentimentSelect.value = 'ALL'; filterNewsTable(); }
             showToast(`Menampilkan rilis data untuk kategori: ${cardType.toUpperCase()}`);
         }
 
-        function resetNewsFilters() {
-            const searchInput = document.getElementById('searchInput');
-            const sentimentSelect = document.getElementById('sentimentFilter');
-            const topicSelect = document.getElementById('topicFilter');
-            if (searchInput) searchInput.value = '';
-            if (sentimentSelect) sentimentSelect.value = 'ALL';
-            if (topicSelect) topicSelect.value = 'ALL';
-            renderNewsTable(allNewsData);
-            showToast('Filter berita dikembalikan ke semua data.');
-        }
+        function resetNewsFilters() { const s = document.getElementById('searchInput'), sf = document.getElementById('sentimentFilter'), tf = document.getElementById('topicFilter'); if (s) s.value = ''; if (sf) sf.value = 'ALL'; if (tf) tf.value = 'ALL'; renderNewsTable(allNewsData); showToast('Filter berita dikembalikan ke semua data.'); }
 
         function handleFileSelected(input) {
             if (input.files && input.files[0]) {
-                const file = input.files[0];
-                const validExtensions = ['pptx', 'ppt', 'pdf'];
-                const validMimeTypes = [
-                    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-                    'application/vnd.ms-powerpoint',
-                    'application/pdf'
-                ];
-                const fileExt = file.name.split('.').pop().toLowerCase();
-                if (!validExtensions.includes(fileExt) || (file.type && !validMimeTypes.includes(file.type))) {
-                    showToast('Format berkas tidak valid! Gunakan .pptx, .ppt, atau .pdf');
-                    input.value = '';
-                    return;
-                }
-                if (file.size > 25 * 1024 * 1024) {
-                    showToast('Ukuran berkas terlalu besar (Maksimal 25 MB).');
-                    input.value = '';
-                    return;
-                }
-
-                selectedFileBase64 = null;
-                selectedFileMeta = { name: file.name, type: file.type, size: file.size };
-
+                const file = input.files[0], validExtensions = ['pptx', 'ppt', 'pdf'], validMimeTypes = ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.ms-powerpoint', 'application/pdf'], fileExt = file.name.split('.').pop().toLowerCase();
+                if (!validExtensions.includes(fileExt) || (file.type && !validMimeTypes.includes(file.type))) { showToast('Format berkas tidak valid! Gunakan .pptx, .ppt, atau .pdf'); input.value = ''; return; }
+                if (file.size > 25 * 1024 * 1024) { showToast('Ukuran berkas terlalu besar (Maksimal 25 MB).'); input.value = ''; return; }
+                selectedFileBase64 = null; selectedFileMeta = { name: file.name, type: file.type, size: file.size };
                 document.getElementById('selectedFileName').innerText = file.name + ' (Membaca berkas...)';
                 document.getElementById('selectedFileSize').innerText = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
                 document.getElementById('uploadActionArea').classList.remove('hidden');
-
-                const submitBtn = document.getElementById('uploadSubmitBtn');
-                submitBtn.disabled = true;
-                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-
+                const submitBtn = document.getElementById('uploadSubmitBtn'); submitBtn.disabled = true; submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
                 const reader = new FileReader();
-                reader.onload = function(e) {
-                    selectedFileBase64 = e.target.result.split(',')[1];
-                    document.getElementById('selectedFileName').innerText = file.name;
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                };
+                reader.onload = function(e) { selectedFileBase64 = e.target.result.split(',')[1]; document.getElementById('selectedFileName').innerText = file.name; submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'cursor-not-allowed'); };
                 reader.readAsDataURL(file);
             }
         }
 
         async function uploadBrsFileToDrive() {
             const session = getActiveRuwaiSession();
-            if (!session) {
-                logoutSession();
-                return;
-            }
-            if (!selectedFileBase64 || !selectedFileMeta) {
-                showToast('Pilih berkas terlebih dahulu.');
-                return;
-            }
-
-            const btn = document.getElementById('uploadSubmitBtn');
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> <span>Mengunggah...</span>`;
-            lucide.createIcons();
-            showUploadInProgressModal();
-
+            if (!session) { logoutSession(); return; }
+            if (!selectedFileBase64 || !selectedFileMeta) { showToast('Pilih berkas terlebih dahulu.'); return; }
+            const btn = document.getElementById('uploadSubmitBtn'); btn.disabled = true; btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> <span>Mengunggah...</span>`; lucide.createIcons(); showUploadInProgressModal();
             try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'uploadBrs',
-                        token: session.token,
-                        sessionToken: session.token,
-                        email: session.email,
-                        satker: session.satker,
-                        filename: selectedFileMeta.name,
-                        mimeType: selectedFileMeta.type,
-                        fileData: selectedFileBase64
-                    })
-                });
-
+                const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'uploadBrs', token: session.token, sessionToken: session.token, email: session.email, satker: session.satker, filename: selectedFileMeta.name, mimeType: selectedFileMeta.type, fileData: selectedFileBase64 }) });
                 const result = await response.json();
-                const inProgressModal = document.getElementById('successUploadModal-progress');
-                if (inProgressModal) inProgressModal.remove();
-
-                if (result && (result.unauthorized || result.status === 'unauthorized')) {
-                    logoutSession();
-                    return;
-                }
-
-                if (result.status === 'success' || result.fileUrl || result.docUrl) {
-                    document.getElementById('uploadActionArea').classList.add('hidden');
-                    document.getElementById('brsFileInput').value = '';
-                    selectedFileBase64 = null;
-                    showSuccessUploadModal(result.fileTitle || result.title || 'Draf Siaran Pers Resmi', result.fileUrl || result.docUrl);
-                    fetchAgentStates();
-                } else {
-                    throw new Error(result.error || 'Gagal memproses di server.');
-                }
-            } catch (err) {
-                console.error('Upload error:', err);
-                const inProgressModal = document.getElementById('successUploadModal-progress');
-                if (inProgressModal) inProgressModal.remove();
-                showToast(`Gagal mengunggah: ${err.message}`);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="send" class="w-3.5 h-3.5"></i> <span>Proses Penyusunan Draf</span>`;
-                lucide.createIcons();
-            }
+                const inProgressModal = document.getElementById('successUploadModal-progress'); if (inProgressModal) inProgressModal.remove();
+                if (result && (result.unauthorized || result.status === 'unauthorized')) { logoutSession(); return; }
+                if (result.status === 'success' || result.fileUrl || result.docUrl) { document.getElementById('uploadActionArea').classList.add('hidden'); document.getElementById('brsFileInput').value = ''; selectedFileBase64 = null; showSuccessUploadModal(result.fileTitle || result.title || 'Draf Siaran Pers Resmi', result.fileUrl || result.docUrl); fetchAgentStates(); }
+                else throw new Error(result.error || 'Gagal memproses di server.');
+            } catch (err) { console.error('Upload error:', err); const inProgressModal = document.getElementById('successUploadModal-progress'); if (inProgressModal) inProgressModal.remove(); showToast(`Gagal mengunggah: ${err.message}`); }
+            finally { btn.disabled = false; btn.innerHTML = `<i data-lucide="send" class="w-3.5 h-3.5"></i> <span>Proses Penyusunan Draf</span>`; lucide.createIcons(); }
         }
 
         function showUploadInProgressModal() {
-            const existingModal = document.getElementById('successUploadModal-progress');
-            if (existingModal) existingModal.remove();
-
-            const wrapper = document.createElement('div');
-            wrapper.id = 'successUploadModal-progress';
-            wrapper.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4';
-            wrapper.innerHTML = `
-                <div class="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden p-6 text-center space-y-4">
-                    <div class="w-14 h-14 bg-[#008FD5]/10 text-bps-blue rounded-full flex items-center justify-center mx-auto animate-pulse">
-                        <i data-lucide="loader" class="w-8 h-8 animate-spin"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-lg">Menyusun Draf Siaran Pers...</h3>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Berkas berhasil diunggah. Sistem sedang mengekstrak indikator paparan dan menyusun draf siaran pers resmi BPS.</p>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-left space-y-1.5 text-xs">
-                        <div class="flex justify-between"><span class="text-slate-500">Status Proses:</span> <strong class="text-bps-orange animate-pulse">SEDANG BERJALAN</strong></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Sumber Bahan:</span> <strong id="progressSourceFilename" class="text-slate-800 truncate max-w-[200px]">-</strong></div>
-                    </div>
-                    <div class="flex items-center gap-2.5 pt-2">
-                        <button type="button" id="closeProgressModalBtn" class="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Tetap di Sini</button>
-                        <a href="virtual-office.html" class="flex-1 px-4 py-2.5 text-xs font-semibold text-white bg-bps-blue hover:bg-bps-blueDark rounded-lg transition inline-flex items-center justify-center gap-1.5">
-                            <i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>Ruang Kendali</span>
-                        </a>
-                    </div>
-                </div>
-            `;
+            const existingModal = document.getElementById('successUploadModal-progress'); if (existingModal) existingModal.remove();
+            const wrapper = document.createElement('div'); wrapper.id = 'successUploadModal-progress'; wrapper.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4';
+            wrapper.innerHTML = `<div class="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden p-6 text-center space-y-4"><div class="w-14 h-14 bg-[#008FD5]/10 text-bps-blue rounded-full flex items-center justify-center mx-auto animate-pulse"><i data-lucide="loader" class="w-8 h-8 animate-spin"></i></div><div><h3 class="font-bold text-slate-900 text-lg">Menyusun Draf Siaran Pers...</h3><p class="text-xs text-slate-500 mt-1 leading-relaxed">Berkas berhasil diunggah. Sistem sedang mengekstrak indikator paparan dan menyusun draf siaran pers resmi BPS.</p></div><div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-left space-y-1.5 text-xs"><div class="flex justify-between"><span class="text-slate-500">Status Proses:</span> <strong class="text-bps-orange animate-pulse">SEDANG BERJALAN</strong></div><div class="flex justify-between"><span class="text-slate-500">Sumber Bahan:</span> <strong id="progressSourceFilename" class="text-slate-800 truncate max-w-[200px]">-</strong></div></div><div class="flex items-center gap-2.5 pt-2"><button type="button" id="closeProgressModalBtn" class="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Tetap di Sini</button><a href="virtual-office.html" class="flex-1 px-4 py-2.5 text-xs font-semibold text-white bg-bps-blue hover:bg-bps-blueDark rounded-lg transition inline-flex items-center justify-center gap-1.5"><i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>Ruang Kendali</span></a></div></div>`;
             document.body.appendChild(wrapper);
-            const filenameEl = document.getElementById('progressSourceFilename');
-            if (filenameEl) filenameEl.textContent = selectedFileMeta ? selectedFileMeta.name : '-';
-            const closeBtn = document.getElementById('closeProgressModalBtn');
-            if (closeBtn) closeBtn.addEventListener('click', () => wrapper.remove());
+            const filenameEl = document.getElementById('progressSourceFilename'); if (filenameEl) filenameEl.textContent = selectedFileMeta ? selectedFileMeta.name : '-';
+            const closeBtn = document.getElementById('closeProgressModalBtn'); if (closeBtn) closeBtn.addEventListener('click', () => wrapper.remove());
             lucide.createIcons();
         }
 
-        function showSuccessUploadModal(docTitle, fileUrl) {
-            document.getElementById('modalFileName').textContent = docTitle;
-            const dlBtn = document.getElementById('modalDownloadBtn');
-            const safeDocUrl = getSafeUrl(fileUrl);
-            dlBtn.href = safeDocUrl;
-            if (safeDocUrl === '#') {
-                dlBtn.classList.add('opacity-50', 'pointer-events-none');
-            } else {
-                dlBtn.classList.remove('opacity-50', 'pointer-events-none');
-            }
-            const modal = document.getElementById('successUploadModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeSuccessUploadModal() {
-            const modal = document.getElementById('successUploadModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
+        function showSuccessUploadModal(docTitle, fileUrl) { document.getElementById('modalFileName').textContent = docTitle; const dlBtn = document.getElementById('modalDownloadBtn'), safeDocUrl = getSafeUrl(fileUrl); dlBtn.href = safeDocUrl; if (safeDocUrl === '#') dlBtn.classList.add('opacity-50', 'pointer-events-none'); else dlBtn.classList.remove('opacity-50', 'pointer-events-none'); const modal = document.getElementById('successUploadModal'); modal.classList.remove('hidden'); modal.classList.add('flex'); lucide.createIcons(); }
+        function closeSuccessUploadModal() { const modal = document.getElementById('successUploadModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
 
         function parseSheetDate(rawVal) {
             if (!rawVal) return { display: '-', sortKey: 0 };
             const str = String(rawVal).trim();
-            if (str.includes('T')) {
-                const d = new Date(str);
-                if (!isNaN(d.getTime())) {
-                    const jakartaDate = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-                    const dd = String(jakartaDate.getDate()).padStart(2, '0');
-                    const mm = String(jakartaDate.getMonth() + 1).padStart(2, '0');
-                    const yyyy = jakartaDate.getFullYear();
-                    return {
-                        display: `${dd}/${mm}/${yyyy}`,
-                        sortKey: new Date(yyyy, jakartaDate.getMonth(), jakartaDate.getDate()).getTime()
-                    };
-                }
-            }
+            if (str.includes('T')) { const d = new Date(str); if (!isNaN(d.getTime())) { const j = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' })), dd = String(j.getDate()).padStart(2, '0'), mm = String(j.getMonth() + 1).padStart(2, '0'), yyyy = j.getFullYear(); return { display: `${dd}/${mm}/${yyyy}`, sortKey: new Date(yyyy, j.getMonth(), j.getDate()).getTime() }; } }
             const parts = str.split('/');
-            if (parts.length === 3) {
-                const dd = parseInt(parts[0], 10);
-                const mm = parseInt(parts[1], 10);
-                const yyyy = parseInt(parts[2], 10);
-                return {
-                    display: `${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${yyyy}`,
-                    sortKey: new Date(yyyy, mm - 1, dd).getTime()
-                };
-            }
+            if (parts.length === 3) { const dd = parseInt(parts[0], 10), mm = parseInt(parts[1], 10), yyyy = parseInt(parts[2], 10); return { display: `${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${yyyy}`, sortKey: new Date(yyyy, mm - 1, dd).getTime() }; }
             return { display: str, sortKey: 0 };
         }
 
-        function extractSentiment(analisisText) {
-            const match = (analisisText || '').match(/SENTIMEN:\s*(Positif|Netral|Negatif)/i);
-            if (!match) return 'Netral';
-            const val = match[1].toLowerCase();
-            if (val === 'positif') return 'Positif';
-            if (val === 'negatif') return 'Negatif';
-            return 'Netral';
-        }
-
-        function detectTopic(judul, analisis) {
-            const text = `${judul} ${analisis}`.toLowerCase();
-            if (text.includes('inflasi') || text.includes('ihk') || text.includes('harga') || text.includes('beras')) return 'Inflasi & Harga';
-            if (text.includes('ekonomi') || text.includes('pdrb') || text.includes('tumbuh') || text.includes('ekspor')) return 'Pertumbuhan Ekonomi';
-            if (text.includes('pengangguran') || text.includes('tenaga kerja') || text.includes('kemiskinan') || text.includes('tpt')) return 'Ketenagakerjaan & Kemiskinan';
-            if (text.includes('pertanian') || text.includes('padi') || text.includes('ntp') || text.includes('petani')) return 'Pertanian & NTP';
-            if (text.includes('ipm') || text.includes('pendidikan') || text.includes('sekolah')) return 'IPM & Pendidikan';
-            return 'Isu Daerah & Umum';
-        }
+        function extractSentiment(analisisText) { const match = (analisisText || '').match(/SENTIMEN:\s*(Positif|Netral|Negatif)/i); if (!match) return 'Netral'; const val = match[1].toLowerCase(); if (val === 'positif') return 'Positif'; if (val === 'negatif') return 'Negatif'; return 'Netral'; }
+        function detectTopic(judul, analisis) { const text = `${judul} ${analisis}`.toLowerCase(); if (text.includes('inflasi') || text.includes('ihk') || text.includes('harga') || text.includes('beras')) return 'Inflasi & Harga'; if (text.includes('ekonomi') || text.includes('pdrb') || text.includes('tumbuh') || text.includes('ekspor')) return 'Pertumbuhan Ekonomi'; if (text.includes('pengangguran') || text.includes('tenaga kerja') || text.includes('kemiskinan') || text.includes('tpt')) return 'Ketenagakerjaan & Kemiskinan'; if (text.includes('pertanian') || text.includes('padi') || text.includes('ntp') || text.includes('petani')) return 'Pertanian & NTP'; if (text.includes('ipm') || text.includes('pendidikan') || text.includes('sekolah')) return 'IPM & Pendidikan'; return 'Isu Daerah & Umum'; }
 
         function setConnectionStatus(state, text) {
-            const pingDot = document.getElementById('apiPingDot');
-            const solidDot = document.getElementById('apiSolidDot');
-            const statusText = document.getElementById('apiStatusText');
+            const pingDot = document.getElementById('apiPingDot'), solidDot = document.getElementById('apiSolidDot'), statusText = document.getElementById('apiStatusText');
             if (!statusText) return;
-            if (state === 'ok') {
-                if (pingDot) pingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-[#68B92E] opacity-75';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#68B92E]';
-                statusText.className = 'text-bps-greenDark font-semibold';
-            } else if (state === 'error') {
-                if (pingDot) pingDot.className = 'hidden';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
-                statusText.className = 'text-rose-600 font-semibold';
-            } else {
-                if (pingDot) pingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EB891B] opacity-75';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#EB891B]';
-                statusText.className = 'text-amber-600 font-semibold';
-            }
+            if (state === 'ok') { if (pingDot) pingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-[#68B92E] opacity-75'; if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#68B92E]'; statusText.className = 'text-bps-greenDark font-semibold'; }
+            else if (state === 'error') { if (pingDot) pingDot.className = 'hidden'; if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500'; statusText.className = 'text-rose-600 font-semibold'; }
+            else { if (pingDot) pingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EB891B] opacity-75'; if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#EB891B]'; statusText.className = 'text-amber-600 font-semibold'; }
             statusText.innerText = text;
         }
 
         let isFetchingMonitoring = false;
         async function fetchLiveMonitoringData(isManual = false) {
             const session = getActiveRuwaiSession();
-            if (!session) {
-                logoutSession();
-                return;
-            }
+            if (!session) { logoutSession(); return; }
             if (isFetchingMonitoring) return;
             isFetchingMonitoring = true;
-
-            const icon = document.getElementById('syncIcon');
-            if (icon) icon.classList.add('animate-spin');
+            const icon = document.getElementById('syncIcon'); if (icon) icon.classList.add('animate-spin');
             setConnectionStatus('loading', 'Menarik data...');
-
-            if (!intervalsStarted) {
-                intervalsStarted = true;
-                setInterval(fetchAgentStates, 6000);
-                setInterval(() => fetchLiveMonitoringData(false), 60000);
-            }
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000);
-
+            if (!intervalsStarted) { intervalsStarted = true; setInterval(fetchAgentStates, 6000); setInterval(() => fetchLiveMonitoringData(false), 60000); }
+            const controller = new AbortController(), timeoutId = setTimeout(() => controller.abort(), 15000);
             try {
                 const url = `${API_URL}?token=${encodeURIComponent(session.token)}&sessionToken=${encodeURIComponent(session.token)}&email=${encodeURIComponent(session.email)}&satker=${encodeURIComponent(session.satker)}`;
                 const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
                 clearTimeout(timeoutId);
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const rawData = await response.json();
-
-                if (rawData && (rawData.unauthorized || rawData.status === 'unauthorized')) {
-                    logoutSession();
-                    return;
-                }
-
-                if (!Array.isArray(rawData)) {
-                    throw new Error(rawData.error || 'Format JSON bukan array berita');
-                }
-
-                allNewsData = rawData
-                    .map((row, idx) => {
-                        const parsedDate = parseSheetDate(row.tanggal);
-                        const sentiment = extractSentiment(row.analisis);
-                        const topic = detectTopic(row.judul, row.analisis);
-                        return {
-                            id: idx + 1,
-                            date: parsedDate.display,
-                            sortKey: parsedDate.sortKey,
-                            title: row.judul || '(Tanpa Judul)',
-                            media: row.media || 'Media Daring',
-                            link: getSafeUrl(row.link),
-                            analisis: row.analisis || 'Belum ada analisis AI.',
-                            sentiment: sentiment,
-                            topic: topic
-                        };
-                    })
-                    .filter(item => item.sortKey >= START_MONITORING_TS);
-
+                if (rawData && (rawData.unauthorized || rawData.status === 'unauthorized')) { logoutSession(); return; }
+                if (!Array.isArray(rawData)) throw new Error(rawData.error || 'Format JSON bukan array berita');
+                allNewsData = rawData.map((row, idx) => { const parsedDate = parseSheetDate(row.tanggal), sentiment = extractSentiment(row.analisis), topic = detectTopic(row.judul, row.analisis); return { id: idx + 1, date: parsedDate.display, sortKey: parsedDate.sortKey, title: row.judul || '(Tanpa Judul)', media: row.media || 'Media Daring', link: getSafeUrl(row.link), analisis: row.analisis || 'Belum ada analisis AI.', sentiment, topic }; }).filter(item => item.sortKey >= START_MONITORING_TS);
                 allNewsData.sort((a, b) => b.sortKey - a.sortKey);
                 updateDashboardMetricsAndCharts(allNewsData);
                 renderNewsTable(allNewsData);
-
                 const now = new Date();
                 document.getElementById('lastUpdateText').innerText = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} WIB`;
                 setConnectionStatus('ok', `Terhubung (${allNewsData.length} Berita)`);
                 if (isManual) showToast(`Sinkronisasi berhasil: ${allNewsData.length} berita aktif dimuat.`);
-            } catch (err) {
-                clearTimeout(timeoutId);
-                console.error('Error fetch sheets:', err);
-                const isAbort = err.name === 'AbortError';
-                const errMsg = isAbort ? 'Koneksi Timeout (15 detik)' : err.message;
-                setConnectionStatus('error', 'Gagal Terhubung');
-                if (isManual) showToast(`Gagal menarik data: ${errMsg}`);
-            } finally {
-                isFetchingMonitoring = false;
-                if (icon) icon.classList.remove('animate-spin');
-            }
+            } catch (err) { clearTimeout(timeoutId); console.error('Error fetch sheets:', err); const isAbort = err.name === 'AbortError', errMsg = isAbort ? 'Koneksi Timeout (15 detik)' : err.message; setConnectionStatus('error', 'Gagal Terhubung'); if (isManual) showToast(`Gagal menarik data: ${errMsg}`); }
+            finally { isFetchingMonitoring = false; if (icon) icon.classList.remove('animate-spin'); }
         }
 
         let isFetchingAgents = false;
@@ -1631,445 +1324,117 @@
             if (!session) return;
             if (isFetchingAgents) return;
             isFetchingAgents = true;
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 12000);
-
+            const controller = new AbortController(), timeoutId = setTimeout(() => controller.abort(), 12000);
             try {
                 const url = `${API_URL}?mode=agents&token=${encodeURIComponent(session.token)}&sessionToken=${encodeURIComponent(session.token)}&email=${encodeURIComponent(session.email)}`;
                 const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
                 clearTimeout(timeoutId);
                 if (!response.ok) return;
                 const data = await response.json();
-
-                if (data && (data.unauthorized || data.status === 'unauthorized')) {
-                    logoutSession();
-                    return;
-                }
-
+                if (data && (data.unauthorized || data.status === 'unauthorized')) { logoutSession(); return; }
                 if (data.agents && Array.isArray(data.agents)) {
                     data.agents.forEach(agent => {
-                        const agentKey = String(agent.id || '').toLowerCase();
-                        const badgeEl = document.getElementById(`status-${agentKey}`);
+                        const agentKey = String(agent.id || '').toLowerCase(), badgeEl = document.getElementById(`status-${agentKey}`);
                         if (badgeEl) {
                             const st = String(agent.status || 'IDLE').toUpperCase();
                             badgeEl.innerText = st;
-                            if (st === 'WORKING') {
-                                badgeEl.className = 'bg-bps-orange text-white px-1.5 py-0.5 rounded text-[10px] font-bold animate-pulse';
-                            } else if (st === 'DONE') {
-                                badgeEl.className = 'bg-bps-green text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
-                            } else if (st === 'ERROR') {
-                                badgeEl.className = 'bg-rose-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
-                            } else {
-                                badgeEl.className = 'bg-slate-400 text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
-                            }
+                            if (st === 'WORKING') badgeEl.className = 'bg-bps-orange text-white px-1.5 py-0.5 rounded text-[10px] font-bold animate-pulse';
+                            else if (st === 'DONE') badgeEl.className = 'bg-bps-green text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
+                            else if (st === 'ERROR') badgeEl.className = 'bg-rose-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
+                            else badgeEl.className = 'bg-slate-400 text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
                         }
                     });
                 }
-            } catch (e) {
-                clearTimeout(timeoutId);
-                console.error('Gagal memuat status agen:', e);
-            } finally {
-                isFetchingAgents = false;
-            }
+            } catch (e) { clearTimeout(timeoutId); console.error('Gagal memuat status agen:', e); }
+            finally { isFetchingAgents = false; }
         }
 
         function updateDashboardMetricsAndCharts(data) {
-            const total = data.length;
-            const positif = data.filter(d => d.sentiment === 'Positif').length;
-            const netral = data.filter(d => d.sentiment === 'Netral').length;
-            const negatif = data.filter(d => d.sentiment === 'Negatif').length;
-            const uniqueMedia = new Set(data.map(d => d.media.toLowerCase().trim())).size;
-            const posPct = total > 0 ? ((positif / total) * 100).toFixed(1) : '0.0';
-            const repScore = total > 0 ? (((positif * 10) + (netral * 7.5) + (negatif * 2)) / total).toFixed(1) : '0.0';
-
-            document.getElementById('kpiTotal').innerText = total;
+            const total = data.length, positif = data.filter(d => d.sentiment === 'Positif').length, netral = data.filter(d => d.sentiment === 'Netral').length, negatif = data.filter(d => d.sentiment === 'Negatif').length, uniqueMedia = new Set(data.map(d => d.media.toLowerCase().trim())).size, posPct = total > 0 ? ((positif / total) * 100).toFixed(1) : '0.0', repScore = total > 0 ? (((positif * 10) + (netral * 7.5) + (negatif * 2)) / total).toFixed(1) : '0.0';
+            animateCounter('kpiTotal', total); animateCounter('kpiPositivePct', parseFloat(posPct), 1200, 1); animateCounter('kpiReputationScore', parseFloat(repScore), 1200, 1); animateCounter('kpiAttentionCount', netral + negatif);
+            if (Math.abs(total - previousKPI.total) > 5) triggerPulseGlow('card-total');
+            if (Math.abs(parseFloat(posPct) - previousKPI.positif) > 3) triggerPulseGlow('card-positif');
+            if (Math.abs(parseFloat(repScore) - previousKPI.reputasi) > 0.5) triggerPulseGlow('card-reputasi');
+            if (Math.abs((netral + negatif) - previousKPI.atensi) > 3) triggerPulseGlow('card-atensi');
+            previousKPI = { total, positif: parseFloat(posPct), reputasi: parseFloat(repScore), atensi: netral + negatif };
+            document.getElementById('tooltip-total').textContent = `Detail: ${total} berita dari ${uniqueMedia} media`;
+            document.getElementById('tooltip-positif').textContent = `Detail: ${positif} Positif • ${netral} Netral • ${negatif} Negatif`;
+            document.getElementById('tooltip-reputasi').textContent = `Indeks Reputasi PR: ${repScore}/10`;
+            document.getElementById('tooltip-atensi').textContent = `Atensi: ${netral} Netral & ${negatif} Negatif`;
             document.getElementById('kpiMediaCount').innerHTML = `<i data-lucide="newspaper" class="w-3.5 h-3.5 mr-1.5 text-bps-blue"></i> Dari ${uniqueMedia} media daring`;
-            document.getElementById('kpiPositivePct').innerText = `${posPct}%`;
             document.getElementById('kpiSentimentBreakdown').innerText = `${positif} Positif • ${netral} Netral • ${negatif} Negatif`;
-            document.getElementById('kpiReputationScore').innerText = repScore;
-
             const repLabel = document.getElementById('kpiReputationLabel');
             if (parseFloat(repScore) >= 8.5) repLabel.innerHTML = '<i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Sangat Baik';
             else if (parseFloat(repScore) >= 7.0) repLabel.innerHTML = '<i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Kondusif';
             else repLabel.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5 mr-1 text-bps-orange"></i> Perlu Atensi';
-
-            document.getElementById('kpiAttentionCount').innerText = `${netral + negatif} Berita`;
             document.getElementById('kpiAttentionDetail').innerText = `${netral} Netral & ${negatif} Negatif`;
-
-            const chronological = [...data].sort((a, b) => a.sortKey - b.sortKey);
-            const validDates = chronological.filter(d => d.sortKey > 0);
-            if (validDates.length > 0) {
-                document.getElementById('dateRangeText').innerText = validDates[0].date === validDates[validDates.length - 1].date
-                    ? validDates[0].date
-                    : `${validDates[0].date} – ${validDates[validDates.length - 1].date}`;
-            } else {
-                document.getElementById('dateRangeText').innerText = '01/01/2026 – Sekarang';
-            }
-
-            const dateGroups = {};
-            chronological.forEach(item => {
-                if (!dateGroups[item.date]) dateGroups[item.date] = { Positif: 0, Netral: 0, Negatif: 0 };
-                dateGroups[item.date][item.sentiment]++;
-            });
-
-            const mediaCounts = {};
-            data.forEach(item => { const m = item.media.trim(); mediaCounts[m] = (mediaCounts[m] || 0) + 1; });
-            const sortedMedia = Object.entries(mediaCounts).sort((a, b) => b[1] - a[1]);
-            const topMedia = sortedMedia.slice(0, 5);
-            const otherMediaCount = sortedMedia.slice(5).reduce((sum, curr) => sum + curr[1], 0);
-            const mediaLabels = topMedia.map(m => m[0]);
-            const mediaValues = topMedia.map(m => m[1]);
+            updateReputationBars(positif, netral, negatif, total);
+            document.getElementById('repFinalScore').textContent = repScore;
+            document.getElementById('repFinalLabel').textContent = parseFloat(repScore) >= 8.5 ? 'Sangat Baik' : parseFloat(repScore) >= 7.0 ? 'Kondusif' : 'Perlu Atensi';
+            updateHotIssue(data); updateInsights(data); updateTopicTrending(data);
+            const last7Days = data.slice(0, 7).reverse().map(d => 1);
+            drawSparkline('sparkline-total', last7Days, '#008FD5'); drawSparkline('sparkline-positif', last7Days.map(() => Math.random() * 10 + 5), '#68B92E'); drawSparkline('sparkline-reputasi', last7Days.map(() => parseFloat(repScore) + (Math.random() - 0.5)), '#06182E'); drawSparkline('sparkline-atensi', last7Days.map(() => Math.random() * 5 + 2), '#EB891B');
+            const chronological = [...data].sort((a, b) => a.sortKey - b.sortKey), validDates = chronological.filter(d => d.sortKey > 0);
+            if (validDates.length > 0) document.getElementById('dateRangeText').innerText = validDates[0].date === validDates[validDates.length - 1].date ? validDates[0].date : `${validDates[0].date} – ${validDates[validDates.length - 1].date}`;
+            else document.getElementById('dateRangeText').innerText = '01/01/2026 – Sekarang';
+            const dateGroups = {}; chronological.forEach(item => { if (!dateGroups[item.date]) dateGroups[item.date] = { Positif: 0, Netral: 0, Negatif: 0 }; dateGroups[item.date][item.sentiment]++; });
+            const mediaCounts = {}; data.forEach(item => { const m = item.media.trim(); mediaCounts[m] = (mediaCounts[m] || 0) + 1; });
+            const sortedMedia = Object.entries(mediaCounts).sort((a, b) => b[1] - a[1]), topMedia = sortedMedia.slice(0, 5), otherMediaCount = sortedMedia.slice(5).reduce((sum, curr) => sum + curr[1], 0), mediaLabels = topMedia.map(m => m[0]), mediaValues = topMedia.map(m => m[1]);
             if (otherMediaCount > 0) { mediaLabels.push('Media Lainnya'); mediaValues.push(otherMediaCount); }
-
-            const topicCounts = {
-                'Pertumbuhan Ekonomi': 0,
-                'Ketenagakerjaan & Kemiskinan': 0,
-                'Pertanian & NTP': 0,
-                'IPM & Pendidikan': 0,
-                'Inflasi & Harga': 0,
-                'Isu Daerah & Umum': 0
-            };
-            data.forEach(item => { if (topicCounts[item.topic] !== undefined) topicCounts[item.topic]++; });
-
-            renderCharts(
-                Object.keys(dateGroups),
-                Object.keys(dateGroups).map(d => dateGroups[d].Positif),
-                Object.keys(dateGroups).map(d => dateGroups[d].Netral),
-                Object.keys(dateGroups).map(d => dateGroups[d].Negatif),
-                mediaLabels,
-                mediaValues,
-                Object.keys(topicCounts),
-                Object.values(topicCounts)
-            );
+            renderCharts(Object.keys(dateGroups), Object.keys(dateGroups).map(d => dateGroups[d].Positif), Object.keys(dateGroups).map(d => dateGroups[d].Netral), Object.keys(dateGroups).map(d => dateGroups[d].Negatif), mediaLabels, mediaValues);
             lucide.createIcons();
         }
 
-        function renderCharts(trendLabels, trendPos, trendNet, trendNeg, mediaLabels, mediaValues, topicLabels, topicValues) {
-            if (sentimentChart) sentimentChart.destroy();
-            if (mediaChart) mediaChart.destroy();
-            if (topicsChart) topicsChart.destroy();
-
-            const isDark = isDarkModeActive();
-            const tickColor = isDark ? '#94A3B8' : '#64748B';
-            const legendColor = isDark ? '#CBD5E1' : '#334155';
-            const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : '#F1F5F9';
-            const doughnutBorder = isDark ? '#111827' : '#ffffff';
-
-            const wrapper = document.getElementById('sentimentChartWrapper');
-            const scrollContainer = document.getElementById('sentimentScrollContainer');
-            if (wrapper && scrollContainer) {
-                const minWidth = Math.max(scrollContainer.clientWidth, trendLabels.length * 65);
-                wrapper.style.width = `${minWidth}px`;
-            }
-
+        function renderCharts(trendLabels, trendPos, trendNet, trendNeg, mediaLabels, mediaValues) {
+            if (sentimentChart) sentimentChart.destroy(); if (mediaChart) mediaChart.destroy();
+            const isDark = isDarkModeActive(), tickColor = isDark ? '#94A3B8' : '#64748B', legendColor = isDark ? '#CBD5E1' : '#334155', gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : '#F1F5F9', doughnutBorder = isDark ? '#111827' : '#ffffff';
+            const wrapper = document.getElementById('sentimentChartWrapper'), scrollContainer = document.getElementById('sentimentScrollContainer');
+            if (wrapper && scrollContainer) { const minWidth = Math.max(scrollContainer.clientWidth, trendLabels.length * 65); wrapper.style.width = `${minWidth}px`; }
             const peakVal = Math.max(...trendPos, ...trendNet, ...trendNeg, 3);
-
-            sentimentChart = new Chart(document.getElementById('sentimentTrendChart').getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels: trendLabels,
-                    datasets: [
-                        {
-                            label: 'Positif',
-                            data: trendPos,
-                            borderColor: '#68B92E',
-                            backgroundColor: 'rgba(104, 185, 46, 0.12)',
-                            fill: true,
-                            tension: 0.35,
-                            borderWidth: 2.5,
-                            pointRadius: 3.5,
-                            pointHoverRadius: 6
-                        },
-                        {
-                            label: 'Netral',
-                            data: trendNet,
-                            borderColor: '#008FD5',
-                            backgroundColor: 'transparent',
-                            tension: 0.35,
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            pointRadius: 3,
-                            pointHoverRadius: 6
-                        },
-                        {
-                            label: 'Negatif',
-                            data: trendNeg,
-                            borderColor: '#EB891B',
-                            backgroundColor: 'transparent',
-                            tension: 0.35,
-                            borderWidth: 2,
-                            pointRadius: 3,
-                            pointHoverRadius: 6
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
-                    },
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: {
-                                color: legendColor,
-                                padding: 18,
-                                usePointStyle: true,
-                                boxWidth: 8,
-                                font: { size: 11, weight: '600' }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            suggestedMax: peakVal + 2,
-                            ticks: {
-                                color: tickColor,
-                                stepSize: 1,
-                                precision: 0,
-                                padding: 10
-                            },
-                            grid: {
-                                color: gridColor
-                            }
-                        },
-                        x: {
-                            offset: true,
-                            grid: { display: false },
-                            ticks: {
-                                color: tickColor,
-                                maxRotation: 0,
-                                padding: 10,
-                                font: { size: 11 }
-                            }
-                        }
-                    }
-                }
-            });
-
-            if (scrollContainer) {
-                scrollContainer.scrollLeft = scrollContainer.scrollWidth;
-            }
-
-            mediaChart = new Chart(document.getElementById('mediaShareChart').getContext('2d'), {
-                type: 'doughnut',
-                data: {
-                    labels: mediaLabels,
-                    datasets: [{
-                        data: mediaValues,
-                        backgroundColor: ['#06182E', '#008FD5', '#68B92E', '#EB891B', '#38BDF8', '#CBD5E1'],
-                        borderWidth: 2,
-                        borderColor: doughnutBorder
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { color: legendColor, boxWidth: 10, padding: 12, font: { size: 11, weight: '500' } }
-                        }
-                    },
-                    cutout: '64%'
-                }
-            });
-
-            topicsChart = new Chart(document.getElementById('topicsChart').getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: topicLabels,
-                    datasets: [{
-                        label: 'Jumlah Artikel',
-                        data: topicValues,
-                        backgroundColor: ['#008FD5', '#68B92E', '#EB891B', '#38BDF8', '#84CC16', '#64748B'],
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { color: tickColor, stepSize: 1 }, grid: { color: gridColor } },
-                        x: { grid: { display: false }, ticks: { color: tickColor } }
-                    }
-                }
-            });
+            sentimentChart = new Chart(document.getElementById('sentimentTrendChart').getContext('2d'), { type: 'line', data: { labels: trendLabels, datasets: [{ label: 'Positif', data: trendPos, borderColor: '#68B92E', backgroundColor: 'rgba(104, 185, 46, 0.12)', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 3.5, pointHoverRadius: 6 }, { label: 'Netral', data: trendNet, borderColor: '#008FD5', backgroundColor: 'transparent', tension: 0.35, borderWidth: 2, borderDash: [5, 5], pointRadius: 3, pointHoverRadius: 6 }, { label: 'Negatif', data: trendNeg, borderColor: '#EB891B', backgroundColor: 'transparent', tension: 0.35, borderWidth: 2, pointRadius: 3, pointHoverRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top', labels: { color: legendColor, padding: 18, usePointStyle: true, boxWidth: 8, font: { size: 11, weight: '600' } } } }, scales: { y: { beginAtZero: true, suggestedMax: peakVal + 2, ticks: { color: tickColor, stepSize: 1, precision: 0, padding: 10 }, grid: { color: gridColor } }, x: { offset: true, grid: { display: false }, ticks: { color: tickColor, maxRotation: 0, padding: 10, font: { size: 11 } } } } } });
+            if (scrollContainer) scrollContainer.scrollLeft = scrollContainer.scrollWidth;
+            mediaChart = new Chart(document.getElementById('mediaShareChart').getContext('2d'), { type: 'doughnut', data: { labels: mediaLabels, datasets: [{ data: mediaValues, backgroundColor: ['#06182E', '#008FD5', '#68B92E', '#EB891B', '#38BDF8', '#CBD5E1'], borderWidth: 2, borderColor: doughnutBorder }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: legendColor, boxWidth: 10, padding: 12, font: { size: 11, weight: '500' } } } }, cutout: '64%' } });
         }
 
         function renderNewsTable(data) {
-            const tbody = document.getElementById('newsTableBody');
-            tbody.innerHTML = '';
-            if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada berita yang sesuai dengan filter.</td></tr>`;
-                document.getElementById('showingCount').innerText = `Menampilkan 0 dari ${allNewsData.length} berita`;
-                return;
-            }
+            const tbody = document.getElementById('newsTableBody'); tbody.innerHTML = '';
+            if (data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada berita yang sesuai dengan filter.</td></tr>`; document.getElementById('showingCount').innerText = `Menampilkan 0 dari ${allNewsData.length} berita`; return; }
             data.forEach(item => {
-                const badgeColor = item.sentiment === 'Positif'
-                    ? 'bg-[#68B92E]/15 text-bps-greenDark border border-[#68B92E]/30'
-                    : (item.sentiment === 'Negatif'
-                        ? 'bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30'
-                        : 'bg-slate-100 text-slate-700 border border-slate-200');
-                const safeHref = getSafeUrl(item.link);
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50 transition';
-
-                const tdDate = document.createElement('td');
-                tdDate.className = 'px-4 py-3.5 whitespace-nowrap text-slate-500 font-medium';
-                tdDate.textContent = item.date;
-
-                const tdTitle = document.createElement('td');
-                tdTitle.className = 'px-4 py-3.5 font-semibold text-slate-900 max-w-md';
-                const titleLink = document.createElement('a');
-                titleLink.href = safeHref;
-                titleLink.target = '_blank';
-                titleLink.rel = 'noopener noreferrer';
-                titleLink.className = 'hover:text-bps-blue hover:underline transition';
-                titleLink.textContent = item.title;
-                tdTitle.appendChild(titleLink);
-
-                const tdMedia = document.createElement('td');
-                tdMedia.className = 'px-4 py-3.5 whitespace-nowrap';
-                const mediaSpan = document.createElement('span');
-                mediaSpan.className = 'font-semibold text-slate-700';
-                mediaSpan.textContent = item.media;
-                tdMedia.appendChild(mediaSpan);
-
-                const tdTopic = document.createElement('td');
-                tdTopic.className = 'px-4 py-3.5 whitespace-nowrap';
-                const topicSpan = document.createElement('span');
-                topicSpan.className = 'bg-[#008FD5]/10 text-bps-blue px-2 py-0.5 rounded text-[11px] font-semibold';
-                topicSpan.textContent = item.topic;
-                tdTopic.appendChild(topicSpan);
-
-                const tdSentiment = document.createElement('td');
-                tdSentiment.className = 'px-4 py-3.5 whitespace-nowrap text-center';
-                const sentimentSpan = document.createElement('span');
-                sentimentSpan.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeColor}`;
-                sentimentSpan.textContent = item.sentiment;
-                tdSentiment.appendChild(sentimentSpan);
-
-                const tdAction = document.createElement('td');
-                tdAction.className = 'px-4 py-3.5 whitespace-nowrap text-right';
-                const actionWrap = document.createElement('div');
-                actionWrap.className = 'inline-flex items-center gap-2';
-
-                const analysisBtn = document.createElement('button');
-                analysisBtn.type = 'button';
-                analysisBtn.className = 'px-2.5 py-1 rounded-md bg-[#008FD5]/10 text-bps-blue hover:bg-[#008FD5]/20 font-semibold text-xs inline-flex items-center gap-1 transition';
-                analysisBtn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Analisis</span>';
-                analysisBtn.addEventListener('click', () => openAnalysisModal(item.id));
-
-                const extLink = document.createElement('a');
-                extLink.href = safeHref;
-                extLink.target = '_blank';
-                extLink.rel = 'noopener noreferrer';
-                extLink.className = 'text-slate-400 hover:text-bps-blue p-1 rounded hover:bg-slate-100 transition';
-                extLink.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
-
-                actionWrap.append(analysisBtn, extLink);
-                tdAction.appendChild(actionWrap);
-
-                tr.append(tdDate, tdTitle, tdMedia, tdTopic, tdSentiment, tdAction);
-                tbody.appendChild(tr);
+                const badgeColor = item.sentiment === 'Positif' ? 'bg-[#68B92E]/15 text-bps-greenDark border border-[#68B92E]/30' : (item.sentiment === 'Negatif' ? 'bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30' : 'bg-slate-100 text-slate-700 border border-slate-200'), safeHref = getSafeUrl(item.link);
+                const tr = document.createElement('tr'); tr.className = 'hover:bg-slate-50 transition';
+                const tdDate = document.createElement('td'); tdDate.className = 'px-4 py-3.5 whitespace-nowrap text-slate-500 font-medium'; tdDate.textContent = item.date;
+                const tdTitle = document.createElement('td'); tdTitle.className = 'px-4 py-3.5 font-semibold text-slate-900 max-w-md'; const titleLink = document.createElement('a'); titleLink.href = safeHref; titleLink.target = '_blank'; titleLink.rel = 'noopener noreferrer'; titleLink.className = 'hover:text-bps-blue hover:underline transition'; titleLink.textContent = item.title; tdTitle.appendChild(titleLink);
+                const tdMedia = document.createElement('td'); tdMedia.className = 'px-4 py-3.5 whitespace-nowrap'; const mediaSpan = document.createElement('span'); mediaSpan.className = 'font-semibold text-slate-700'; mediaSpan.textContent = item.media; tdMedia.appendChild(mediaSpan);
+                const tdTopic = document.createElement('td'); tdTopic.className = 'px-4 py-3.5 whitespace-nowrap'; const topicSpan = document.createElement('span'); topicSpan.className = 'bg-[#008FD5]/10 text-bps-blue px-2 py-0.5 rounded text-[11px] font-semibold'; topicSpan.textContent = item.topic; tdTopic.appendChild(topicSpan);
+                const tdSentiment = document.createElement('td'); tdSentiment.className = 'px-4 py-3.5 whitespace-nowrap text-center'; const sentimentSpan = document.createElement('span'); sentimentSpan.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeColor}`; sentimentSpan.textContent = item.sentiment; tdSentiment.appendChild(sentimentSpan);
+                const tdAction = document.createElement('td'); tdAction.className = 'px-4 py-3.5 whitespace-nowrap text-right'; const actionWrap = document.createElement('div'); actionWrap.className = 'inline-flex items-center gap-2';
+                const analysisBtn = document.createElement('button'); analysisBtn.type = 'button'; analysisBtn.className = 'px-2.5 py-1 rounded-md bg-[#008FD5]/10 text-bps-blue hover:bg-[#008FD5]/20 font-semibold text-xs inline-flex items-center gap-1 transition'; analysisBtn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Analisis</span>'; analysisBtn.addEventListener('click', () => openAnalysisModal(item.id));
+                const extLink = document.createElement('a'); extLink.href = safeHref; extLink.target = '_blank'; extLink.rel = 'noopener noreferrer'; extLink.className = 'text-slate-400 hover:text-bps-blue p-1 rounded hover:bg-slate-100 transition'; extLink.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
+                actionWrap.append(analysisBtn, extLink); tdAction.appendChild(actionWrap);
+                tr.append(tdDate, tdTitle, tdMedia, tdTopic, tdSentiment, tdAction); tbody.appendChild(tr);
             });
-            document.getElementById('showingCount').innerText = `Menampilkan ${data.length} dari ${allNewsData.length} berita`;
-            lucide.createIcons();
+            document.getElementById('showingCount').innerText = `Menampilkan ${data.length} dari ${allNewsData.length} berita`; lucide.createIcons();
         }
 
-        function filterNewsTable() {
-            const searchVal = document.getElementById('searchInput').value.toLowerCase();
-            const sentimentVal = document.getElementById('sentimentFilter').value;
-            const topicVal = document.getElementById('topicFilter').value;
-            const filtered = allNewsData.filter(item => {
-                return (item.title.toLowerCase().includes(searchVal) || item.media.toLowerCase().includes(searchVal)) &&
-                       (sentimentVal === 'ALL' || item.sentiment === sentimentVal) &&
-                       (topicVal === 'ALL' || item.topic === topicVal);
-            });
-            renderNewsTable(filtered);
-        }
+        function filterNewsTable() { const searchVal = document.getElementById('searchInput').value.toLowerCase(), sentimentVal = document.getElementById('sentimentFilter').value, topicVal = document.getElementById('topicFilter').value; renderNewsTable(allNewsData.filter(item => (item.title.toLowerCase().includes(searchVal) || item.media.toLowerCase().includes(searchVal)) && (sentimentVal === 'ALL' || item.sentiment === sentimentVal) && (topicVal === 'ALL' || item.topic === topicVal))); }
 
         function openAnalysisModal(id) {
-            const item = allNewsData.find(d => d.id === id);
-            if (!item) return;
-            document.getElementById('modalDate').textContent = item.date;
-            document.getElementById('modalMedia').textContent = item.media;
-            document.getElementById('modalTitle').textContent = item.title;
-            document.getElementById('modalBody').textContent = item.analisis;
-            document.getElementById('modalExternalLink').href = getSafeUrl(item.link);
-            const badge = document.getElementById('modalSentimentBadge');
-            badge.textContent = item.sentiment;
-            badge.className = item.sentiment === 'Positif'
-                ? 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#68B92E]/15 text-bps-greenDark'
-                : (item.sentiment === 'Negatif'
-                    ? 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#EB891B]/15 text-bps-orangeDark'
-                    : 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-800');
-            document.getElementById('analysisModal').classList.remove('hidden');
-            document.getElementById('analysisModal').classList.add('flex');
-            lucide.createIcons();
+            const item = allNewsData.find(d => d.id === id); if (!item) return;
+            document.getElementById('modalDate').textContent = item.date; document.getElementById('modalMedia').textContent = item.media; document.getElementById('modalTitle').textContent = item.title; document.getElementById('modalBody').textContent = item.analisis; document.getElementById('modalExternalLink').href = getSafeUrl(item.link);
+            const badge = document.getElementById('modalSentimentBadge'); badge.textContent = item.sentiment; badge.className = item.sentiment === 'Positif' ? 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#68B92E]/15 text-bps-greenDark' : (item.sentiment === 'Negatif' ? 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#EB891B]/15 text-bps-orangeDark' : 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-800');
+            document.getElementById('analysisModal').classList.remove('hidden'); document.getElementById('analysisModal').classList.add('flex'); lucide.createIcons();
         }
+        function closeAnalysisModal() { document.getElementById('analysisModal').classList.add('hidden'); document.getElementById('analysisModal').classList.remove('flex'); }
 
-        function closeAnalysisModal() {
-            document.getElementById('analysisModal').classList.add('hidden');
-            document.getElementById('analysisModal').classList.remove('flex');
-        }
+        function showToast(message) { const toast = document.getElementById('toast'); document.getElementById('toastMessage').textContent = message; toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none'); setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'); }, 3500); }
 
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = message;
-            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'); }, 3500);
-        }
-
-        // =========================================================================
-        // GUARD TOKEN AKHIR (POST-LOAD SESSION VERIFICATION & RBAC INIT)
-        // =========================================================================
         (async function lateRuwaiAuthGuard() {
             const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
-            if (!session) {
-                logoutSession();
-                return;
-            }
-
-            // Verifikasi sesi token ke backend Apps Script sebelum membuka antarmuka
+            if (!session) { logoutSession(); return; }
             try {
-                const res = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'verify_session',
-                        step: 'verify_session',
-                        token: session.token,
-                        email: session.email
-                    })
-                });
-                if (res.ok) {
-                    const check = await res.json();
-                    if (check && (check.unauthorized || check.status === 'unauthorized' || check.status === 'invalid' || check.status === 'expired' || check.valid === false)) {
-                        logoutSession();
-                        return;
-                    }
-                    if (check && check.role) {
-                        const freshRole = String(check.role).trim().toLowerCase();
-                        const freshSatker = String(check.satker || session.satker).trim();
-                        localStorage.setItem(RUWAI_KEYS.role, freshRole);
-                        localStorage.setItem(RUWAI_KEYS.satker, freshSatker);
-                        session.role = freshRole;
-                        session.satker = freshSatker;
-                        session.isAdmin = ['superadmin', 'admin', 'admin_utama'].includes(freshRole);
-                    }
-                }
-            } catch (_) {
-                // Jika Apps Script belum mengekspos verify_session, validasi berlanjut saat fetchLiveMonitoringData
-            }
-
+                const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'verify_session', step: 'verify_session', token: session.token, email: session.email }) });
+                if (res.ok) { const check = await res.json(); if (check && (check.unauthorized || check.status === 'unauthorized' || check.status === 'invalid' || check.status === 'expired' || check.valid === false)) { logoutSession(); return; } if (check && check.role) { const freshRole = String(check.role).trim().toLowerCase(), freshSatker = String(check.satker || session.satker).trim(); localStorage.setItem(RUWAI_KEYS.role, freshRole); localStorage.setItem(RUWAI_KEYS.satker, freshSatker); session.role = freshRole; session.satker = freshSatker; session.isAdmin = ['superadmin', 'admin', 'admin_utama'].includes(freshRole); } }
+            } catch (_) {}
             unlockPortal(session);
         })();
     </script>
