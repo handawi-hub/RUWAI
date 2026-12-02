@@ -425,83 +425,7 @@
             <!-- SECTION 1: EXECUTIVE DASHBOARD -->
             <div id="section-dashboard" class="space-y-6">
 
-                <!-- WIDGET GENERATOR LAPORAN EKSEKUTIF & REKAP FLEKSIBEL (PDF / DOCX / SLIDES) -->
-                <section id="ruwai-report-builder" class="clean-card p-5 rounded-xl border-l-4 border-l-bps-blue">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                        <div class="flex items-center gap-2.5">
-                            <div class="p-2 bg-[#008FD5]/10 text-bps-blue rounded-lg shrink-0">
-                                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Penyusun Laporan Media Monitoring</h3>
-                                   </div>
-                                <p class="text-xs text-slate-500">Rekap ringkas masa rilis maupun bulanan, siap disajikan kepada pimpinan.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-                        <div class="lg:col-span-2">
-                            <label for="rep-preset" class="block text-[11px] font-semibold text-slate-600 mb-1">Periode Laporan</label>
-                            <select id="rep-preset" onchange="toggleCustomDateRange()" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
-                                <option value="siaga_rilis" selected>Masa Siaga Rilis (Tgl 1 – Hari Ini)</option>
-                                <option value="hari_ini">Hari Ini Saja</option>
-                                <option value="7_hari">7 Hari Terakhir</option>
-                                <option value="bulan_ini">Bulan Berjalan</option>
-                                <option value="bulan_lalu">Bulan Lalu (Rekap Penuh)</option>
-                                <option value="custom">Pilih Rentang Tanggal Kustom...</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="rep-sentimen" class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Sentimen</label>
-                            <select id="rep-sentimen" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
-                                <option value="semua">Semua Sentimen</option>
-                                <option value="positif">Hanya Positif</option>
-                                <option value="netral">Hanya Netral</option>
-                                <option value="negatif">Hanya Negatif (Evaluasi)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="rep-topik" class="block text-[11px] font-semibold text-slate-600 mb-1">Fokus Topik (Opsional)</label>
-                            <input type="text" id="rep-topik" placeholder="Misal: Inflasi, NTP, Ekspor..." class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
-                        </div>
-
-                        <div>
-                            <label for="rep-format" class="block text-[11px] font-semibold text-slate-600 mb-1">Format Dokumen</label>
-                            <select id="rep-format" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
-                                <option value="pdf">PDF Eksekutif (Siap Kirim)</option>
-                                <option value="docx">Microsoft Word (.DOCX)</option>
-                                <option value="slides">Presentasi Google Slides</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <button type="button" id="btn-generate-report" onclick="generateExecutiveReport()" class="w-full inline-flex items-center justify-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm shadow-bps-blue/20">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span>Buat Laporan</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Rentang Tanggal Kustom (Muncul saat preset = 'custom') -->
-                    <div id="rep-custom-dates" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-100">
-                        <div>
-                            <label for="rep-start" class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
-                            <input type="date" id="rep-start" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
-                        </div>
-                        <div>
-                            <label for="rep-end" class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
-                            <input type="date" id="rep-end" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
-                        </div>
-                    </div>
-
-                    <!-- Hasil & Status Pembuatan Laporan -->
-                    <div id="rep-status" class="hidden mt-3.5 p-3 rounded-lg text-xs border"></div>
-                </section>
-
+                <!-- 1. KPI SUMMARY CARDS -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div id="card-total" onclick="filterByCard('total')" class="clean-card p-5 rounded-xl hover:border-bps-blue transition cursor-pointer group">
                         <div class="flex justify-between items-start">
@@ -568,6 +492,7 @@
                     </div>
                 </div>
 
+                <!-- 2. TREN SENTIMEN & MEDIA PARTNER TERAKTIF -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                     <div class="clean-card p-5 rounded-xl lg:col-span-2">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -597,6 +522,7 @@
                     </div>
                 </div>
 
+                <!-- 3. SEBARAN TOPIK INDIKATOR & ISU STRATEGIS -->
                 <div class="clean-card p-5 rounded-xl">
                     <div class="flex items-center justify-between mb-4">
                         <div>
@@ -608,6 +534,84 @@
                         <canvas id="topicsChart"></canvas>
                     </div>
                 </div>
+
+                <!-- 4. WIDGET GENERATOR LAPORAN EKSEKUTIF & REKAP FLEKSIBEL (PDF / DOCX / SLIDES) -->
+                <section id="ruwai-report-builder" class="clean-card p-5 rounded-xl border-l-4 border-l-bps-blue">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 bg-[#008FD5]/10 text-bps-blue rounded-lg shrink-0">
+                                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Penyusun Laporan Media Monitoring</h3>
+                                </div>
+                                <p class="text-xs text-slate-500">Rekap ringkas masa rilis maupun bulanan, siap disajikan kepada pimpinan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                        <div class="lg:col-span-2">
+                            <label for="rep-preset" class="block text-[11px] font-semibold text-slate-600 mb-1">Periode Laporan</label>
+                            <select id="rep-preset" onchange="toggleCustomDateRange()" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
+                                <option value="siaga_rilis" selected>Masa Siaga Rilis (Tgl 1 – Hari Ini)</option>
+                                <option value="hari_ini">Hari Ini Saja</option>
+                                <option value="7_hari">7 Hari Terakhir</option>
+                                <option value="bulan_ini">Bulan Berjalan</option>
+                                <option value="bulan_lalu">Bulan Lalu (Rekap Penuh)</option>
+                                <option value="custom">Pilih Rentang Tanggal Kustom...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="rep-sentimen" class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Sentimen</label>
+                            <select id="rep-sentimen" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
+                                <option value="semua">Semua Sentimen</option>
+                                <option value="positif">Hanya Positif</option>
+                                <option value="netral">Hanya Netral</option>
+                                <option value="negatif">Hanya Negatif (Evaluasi)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="rep-topik" class="block text-[11px] font-semibold text-slate-600 mb-1">Fokus Topik (Opsional)</label>
+                            <input type="text" id="rep-topik" placeholder="Misal: Inflasi, NTP, Ekspor..." class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
+                        </div>
+
+                        <div>
+                            <label for="rep-format" class="block text-[11px] font-semibold text-slate-600 mb-1">Format Dokumen</label>
+                            <select id="rep-format" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
+                                <option value="pdf">PDF Eksekutif (Siap Kirim)</option>
+                                <option value="docx">Microsoft Word (.DOCX)</option>
+                                <option value="slides">Presentasi Google Slides</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <button type="button" id="btn-generate-report" onclick="generateExecutiveReport()" class="w-full inline-flex items-center justify-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm shadow-bps-blue/20">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Buat Laporan</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rentang Tanggal Kustom (Muncul saat preset = 'custom') -->
+                    <div id="rep-custom-dates" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-100">
+                        <div>
+                            <label for="rep-start" class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+                            <input type="date" id="rep-start" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
+                        </div>
+                        <div>
+                            <label for="rep-end" class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+                            <input type="date" id="rep-end" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
+                        </div>
+                    </div>
+
+                    <!-- Hasil & Status Pembuatan Laporan -->
+                    <div id="rep-status" class="hidden mt-3.5 p-3 rounded-lg text-xs border"></div>
+                </section>
+
             </div>
 
             <!-- SECTION 2: NEWS MONITORING TABLE -->
