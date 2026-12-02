@@ -1,2077 +1,992 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self';">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>RUWAI - Ruang Pemantauan Media & Analisis Berita BPS Provinsi Lampung</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPS Dashboard - Statistik Indonesia</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --bps-blue: #0066B3;
+    --bps-green: #6AB04C;
+    --bps-orange: #E67E22;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --text-light: #64748B;
+    --border: #E2E8F0;
+  }
 
-    <!-- ===================================================================== -->
-    <!-- GUARD TOKEN AWAL (PRE-RENDER AUTH GATE — CEK TOKEN OTP @bps.go.id)    -->
-    <!-- ===================================================================== -->
-    <script>
-        (function earlyRuwaiAuthGuard() {
-            const LOGIN_PAGE = 'index.html';
-            const TOKEN_KEY = 'ruwai_token';
-            const EMAIL_KEY = 'ruwai_email';
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px;
+  }
 
-            function redirectToLogin() {
-                try {
-                    const currentFile = window.location.pathname.split('/').pop() || 'dashboard.html';
-                    window.location.replace(`${LOGIN_PAGE}?next=${encodeURIComponent(currentFile)}`);
-                } catch (_) {
-                    window.location.replace(LOGIN_PAGE);
-                }
-            }
+  .dashboard {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+  }
 
-            try {
-                const token = (localStorage.getItem(TOKEN_KEY) || '').trim();
-                const email = (localStorage.getItem(EMAIL_KEY) || '').trim().toLowerCase();
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
 
-                if (!token || !email || !/^[a-z0-9._%+-]+@bps\.go\.id$/.test(email)) {
-                    redirectToLogin();
-                    return;
-                }
+  /* Header */
+  .header {
+    background: var(--card);
+    padding: 16px 24px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
 
-                window.__RUWAI_SESSION__ = {
-                    token: token,
-                    email: email,
-                    role: (localStorage.getItem('ruwai_role') || 'viewer').trim().toLowerCase(),
-                    satker: (localStorage.getItem('ruwai_satker') || '1800').trim()
-                };
-            } catch (err) {
-                redirectToLogin();
-            }
-        })();
-    </script>
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--bps-blue);
+  }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        bps: {
-                            navy: '#06182E',
-                            dark: '#04101F',
-                            blue: '#008FD5',
-                            blueDark: '#0073AD',
-                            green: '#68B92E',
-                            greenDark: '#559B23',
-                            orange: '#EB891B',
-                            orangeDark: '#D17610',
-                            light: '#F8FAFC'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <script>
-        // Terapkan tema tersimpan secepat mungkin sebelum render agar tidak berkedip
-        (function() {
-            const saved = localStorage.getItem('RUWAI_theme');
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (saved === 'dark' || (!saved && prefersDark)) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-    </script>
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
-        .clean-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            box-shadow: 0 1px 3px 0 rgba(6, 24, 46, 0.04);
-            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #F1F5F9; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--bps-blue), var(--bps-green));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 900;
+  }
 
-        /* ============================================================
-           LIQUID GLASS HEADER — MODERN INTERACTIVE REFRACTION
-           ============================================================ */
-        .liquid-glass-header {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            background: rgba(255, 255, 255, 0.68);
-            backdrop-filter: blur(22px) saturate(185%);
-            -webkit-backdrop-filter: blur(22px) saturate(185%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow:
-                0 10px 30px -10px rgba(6, 24, 46, 0.08),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-                inset 0 -1px 0 0 rgba(148, 163, 184, 0.22);
-            overflow: hidden;
-            transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-        }
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--bg);
+    padding: 6px;
+    border-radius: 12px;
+  }
 
-        .liquid-glass-header::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.11) 0%, transparent 48%),
-                radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.12) 0%, transparent 45%);
-            pointer-events: none;
-            z-index: 0;
-        }
+  .nav-tab {
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+  }
 
-        .liquid-glass-spotlight {
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(
-                360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-                rgba(0, 143, 213, 0.13),
-                rgba(255, 255, 255, 0.35) 45%,
-                transparent 75%
-            );
-            opacity: 0;
-            transition: opacity 0.35s ease;
-            pointer-events: none;
-            z-index: 0;
-        }
+  .nav-tab.active {
+    background: var(--bps-blue);
+    color: white;
+  }
 
-        .liquid-glass-header:hover .liquid-glass-spotlight {
-            opacity: 1;
-        }
+  .nav-tab:hover:not(.active) {
+    background: white;
+  }
 
-        .glass-logo-pill {
-            background: rgba(255, 255, 255, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.95);
-            box-shadow:
-                0 4px 14px rgba(6, 24, 46, 0.06),
-                inset 0 1px 1px rgba(255, 255, 255, 1);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
-        }
-        .glass-logo-pill:hover {
-            transform: translateY(-1px) scale(1.02);
-            box-shadow: 0 8px 20px rgba(0, 143, 213, 0.14);
-        }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
 
-        .glass-pill-surface {
-            background: rgba(255, 255, 255, 0.62);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(203, 213, 225, 0.65);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-        }
+  .search-box {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 200px;
+  }
 
-        .glass-btn-action {
-            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .glass-btn-action:hover {
-            transform: translateY(-1px);
-        }
-        .glass-btn-action:active {
-            transform: translateY(0);
-        }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--bps-orange), var(--bps-green));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+  }
 
-        /* ============================================================
-           DARK MODE THEME OVERRIDES (html.dark)
-           ============================================================ */
-        html.dark ::-webkit-scrollbar-track { background: #0B1120; }
-        html.dark ::-webkit-scrollbar-thumb { background: #334155; }
-        html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  /* Hot News Hero */
+  .hot-news {
+    background: linear-gradient(135deg, var(--bps-blue) 0%, #004A80 100%);
+    color: white;
+    padding: 24px;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
 
-        html.dark .liquid-glass-header {
-            background: rgba(11, 17, 32, 0.78);
-            border-bottom: 1px solid rgba(51, 65, 85, 0.65);
-            box-shadow:
-                0 10px 30px -10px rgba(0, 0, 0, 0.55),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-                inset 0 -1px 0 0 rgba(30, 41, 59, 0.8);
-        }
-        html.dark .liquid-glass-header::before {
-            background:
-                radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.22) 0%, transparent 45%),
-                radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.14) 0%, transparent 48%),
-                radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.16) 0%, transparent 45%);
-        }
-        html.dark .liquid-glass-spotlight {
-            background: radial-gradient(
-                360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-                rgba(56, 189, 248, 0.16),
-                rgba(15, 23, 42, 0.35) 45%,
-                transparent 75%
-            );
-        }
-        html.dark .glass-logo-pill {
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(51, 65, 85, 0.85);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.08);
-        }
-        html.dark .glass-pill-surface {
-            background: rgba(30, 41, 59, 0.75);
-            border: 1px solid rgba(51, 65, 85, 0.85);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-        }
+  .hot-news:hover {
+    transform: translateY(-4px);
+  }
 
-        html.dark .clean-card {
-            background: #111827;
-            border-color: #1E293B;
-            box-shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.4);
-        }
+  .hot-news::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(230,126,34,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+  }
 
-        html.dark .text-bps-navy { color: #F8FAFC !important; }
-        html.dark .text-slate-900 { color: #F8FAFC !important; }
-        html.dark .text-slate-800 { color: #F1F5F9 !important; }
-        html.dark .text-slate-700 { color: #E2E8F0 !important; }
-        html.dark .text-slate-600 { color: #94A3B8 !important; }
-        html.dark .text-slate-500 { color: #94A3B8 !important; }
+  .hot-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bps-orange);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    animation: pulse-badge 2s infinite;
+  }
 
-        html.dark .bg-white { background-color: #111827 !important; }
-        html.dark .bg-slate-50,
-        html.dark .bg-slate-50\/70 { background-color: #0F172A !important; }
-        html.dark .bg-slate-100 { background-color: #1E293B !important; }
-        html.dark .hover\:bg-slate-50:hover { background-color: #1E293B !important; }
-        html.dark .hover\:bg-slate-100:hover,
-        html.dark .hover\:bg-slate-200:hover,
-        html.dark .hover\:bg-slate-200\/70:hover { background-color: #334155 !important; }
+  @keyframes pulse-badge {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(230,126,34,0.7); }
+    50% { box-shadow: 0 0 0 8px rgba(230,126,34,0); }
+  }
 
-        html.dark .border-slate-100,
-        html.dark .border-slate-200,
-        html.dark .border-slate-200\/70,
-        html.dark .border-slate-300 { border-color: #1E293B !important; }
-        html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1E293B !important; }
+  .hot-news h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
 
-        html.dark input,
-        html.dark select {
-            background-color: #0F172A !important;
-            border-color: #334155 !important;
-            color: #F1F5F9 !important;
-        }
-        html.dark input::placeholder { color: #64748B !important; }
+  .hot-news p {
+    opacity: 0.9;
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+  }
 
-        /* ============================================================
-           MOBILE UI FIX (< 640px) — RUWAI DASHBOARD.HTML
-           ============================================================ */
-        @media (max-width: 640px) {
-            header > div > div,
-            nav > div {
-                flex-wrap: wrap !important;
-                gap: 10px !important;
-                padding-top: 12px !important;
-                padding-bottom: 12px !important;
-            }
-            header h1,
-            header p,
-            header span {
-                white-space: normal !important;
-                overflow: visible !important;
-                text-overflow: unset !important;
-            }
-            header > div > div > div:last-child {
-                width: 100% !important;
-                display: flex !important;
-                justify-content: space-between !important;
-                align-items: center !important;
-                gap: 8px !important;
-                padding-top: 8px !important;
-                border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
-            }
-            header > div > div > div:last-child a,
-            header > div > div > div:last-child button#syncBtn {
-                flex: 1 !important;
-                justify-content: center !important;
-            }
-            [role="tablist"],
-            .tab-nav,
-            main > div:first-child {
-                display: flex !important;
-                overflow-x: auto !important;
-                -webkit-overflow-scrolling: touch !important;
-                scrollbar-width: none !important;
-                gap: 6px !important;
-                padding-bottom: 4px !important;
-            }
-            [role="tablist"]::-webkit-scrollbar,
-            .tab-nav::-webkit-scrollbar {
-                display: none !important;
-            }
-            [role="tablist"] button,
-            .tab-nav button {
-                flex-shrink: 0 !important;
-                font-size: 12px !important;
-                padding: 7px 12px !important;
-            }
-            canvas {
-                max-height: 270px !important;
-            }
-        }
-    </style>
+  .hot-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hot-stat {
+    text-align: left;
+  }
+
+  .hot-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--bps-orange);
+  }
+
+  .hot-stat-label {
+    font-size: 12px;
+    opacity: 0.8;
+  }
+
+  /* Metrics Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .metric-card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--accent-color, var(--bps-blue));
+  }
+
+  .metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .metric-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .metric-change {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .metric-change.up {
+    background: rgba(106,176,76,0.15);
+    color: var(--bps-green);
+  }
+
+  .metric-change.down {
+    background: rgba(230,126,34,0.15);
+    color: var(--bps-orange);
+  }
+
+  .metric-value {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .metric-value.pulse {
+    animation: pulse-value 2s infinite;
+  }
+
+  @keyframes pulse-value {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  .metric-label {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 12px;
+  }
+
+  .sparkline {
+    height: 40px;
+    margin-top: 8px;
+  }
+
+  .metric-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+    z-index: 10;
+  }
+
+  .metric-card:hover .metric-tooltip {
+    opacity: 1;
+  }
+
+  /* Charts Section */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+  }
+
+  .chart-card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .chart-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 240px;
+  }
+
+  /* Regional Cards */
+  .regional-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .regional-card {
+    background: var(--card);
+    padding: 16px;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .regional-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+
+  .regional-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .regional-name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .regional-status {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .regional-status.active {
+    background: rgba(106,176,76,0.15);
+    color: var(--bps-green);
+  }
+
+  .regional-status.pending {
+    background: rgba(230,126,34,0.15);
+    color: var(--bps-orange);
+  }
+
+  .regional-metric {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .regional-sub {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 12px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--bg);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--bps-blue), var(--bps-green));
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .regional-next {
+    font-size: 12px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Copilot Panel */
+  .copilot-panel {
+    background: linear-gradient(180deg, #1A1A2E 0%, #16213E 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: fit-content;
+    position: sticky;
+    top: 20px;
+  }
+
+  .copilot-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .copilot-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--bps-green), var(--bps-blue));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .copilot-title {
+    font-weight: 600;
+  }
+
+  .copilot-sub {
+    font-size: 12px;
+    opacity: 0.7;
+  }
+
+  .copilot-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .chat-message {
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .chat-message.user {
+    background: rgba(255,255,255,0.1);
+    align-self: flex-end;
+    max-width: 85%;
+  }
+
+  .chat-message.ai {
+    background: rgba(106,176,76,0.2);
+    align-self: flex-start;
+    max-width: 90%;
+  }
+
+  .chat-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chat-action-btn {
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .chat-action-btn:hover {
+    background: var(--bps-green);
+    border-color: var(--bps-green);
+  }
+
+  .suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .suggestion-item {
+    padding: 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .suggestion-item:hover {
+    background: rgba(255,255,255,0.1);
+  }
+
+  .suggestion-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .suggestion-sub {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+
+  .copilot-input {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .copilot-input input {
+    flex: 1;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    color: white;
+    font-size: 13px;
+  }
+
+  .copilot-input input::placeholder {
+    color: rgba(255,255,255,0.5);
+  }
+
+  .copilot-input button {
+    padding: 10px 16px;
+    background: var(--bps-green);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s;
+  }
+
+  .copilot-input button:hover {
+    background: var(--bps-blue);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-in {
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+</style>
 </head>
-<body class="bg-[#F4F7FB] dark:bg-[#0B1120] text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+<body>
 
-    <!-- ===================================================================== -->
-    <!-- KONTEN PORTAL UTAMA (TERSEMBUNYI HINGGA GUARD TOKEN TERVERIFIKASI)    -->
-    <!-- ===================================================================== -->
-    <div id="protectedAppWrapper" class="hidden flex-1 flex flex-col">
-
-        <!-- Liquid Glass Top Navigation Header -->
-        <header id="mainGlassHeader" class="liquid-glass-header">
-            <div class="liquid-glass-spotlight"></div>
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between py-3.5 gap-4">
-                   <!-- Brand & Logo -->
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="glass-logo-pill w-12 h-12 sm:w-14 sm:h-14 rounded-2xl p-2 flex items-center justify-center shrink-0">
-                            <img src="BPS.webp" alt="Logo BPS" class="w-full h-full object-contain">
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2.5 flex-wrap">
-                                <h1 class="font-extrabold text-2xl sm:text-[28px] leading-none tracking-tight text-bps-navy">
-                                    RUWAI
-                                </h1>
-                                <span class="hidden sm:inline-block h-4 w-[1.5px] bg-slate-300/90 dark:bg-slate-700 rounded-full"></span>
-                                <span class="text-xs sm:text-[13px] font-semibold text-bps-blue tracking-tight">
-                                    Portal Humas Terpadu
-                                </span>
-                                <span id="userSessionBadge" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
-                                    -
-                                </span>
-                            </div>
-                            <p class="text-xs sm:text-[13px] text-slate-600 font-medium mt-1.5 truncate">
-                                Ruang Pemantauan Media & Narasi Publik BPS Provinsi Lampung
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- API Gateway Status & Action Controls -->
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <div id="apiStatusBadge" class="hidden xl:flex glass-pill-surface px-3 py-1.5 rounded-xl items-center gap-2 text-xs whitespace-nowrap">
-                            <span class="relative flex h-2 w-2 shrink-0">
-                                <span id="apiPingDot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                <span id="apiSolidDot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                            </span>
-                            <span class="text-slate-600">Database: <strong id="apiStatusText" class="text-amber-600 font-semibold">Menghubungkan...</strong></span>
-                        </div>
-
-                        <!-- Tombol Switch Dark / Light Mode -->
-                        <button onclick="toggleTheme()" id="themeToggleBtn" type="button" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema"
-                            class="glass-btn-action glass-pill-surface inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-700 hover:text-bps-blue dark:text-amber-400 dark:hover:text-amber-300 shrink-0">
-                            <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
-                            <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
-                        </button>
-
-                        <a href="virtual-office.html" class="glass-btn-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-bps-orange hover:bg-bps-orangeDark text-white text-xs font-semibold whitespace-nowrap shadow-sm shadow-bps-orange/25">
-                            <i data-lucide="monitor" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Virtual Office</span>
-                        </a>
-
-                        <button onclick="fetchLiveMonitoringData(true)" id="syncBtn" class="glass-btn-action inline-flex items-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-sm shadow-bps-blue/25">
-                            <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span class="hidden sm:inline">Sinkron Data</span>
-                        </button>
-
-                        <button onclick="logoutSession()" title="Keluar dari Sesi" class="glass-btn-action glass-pill-surface inline-flex items-center gap-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-200 text-slate-700 hover:text-rose-600 text-xs font-semibold px-3 py-2 rounded-xl whitespace-nowrap">
-                            <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span class="hidden md:inline">Keluar</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- Main Workspace Area -->
-        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-            <!-- Navigation Tabs -->
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3.5">
-                <nav class="flex items-center gap-1.5 overflow-x-auto" id="navTabs">
-                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active font-semibold text-xs sm:text-[13px] px-3.5 py-2 rounded-lg bg-bps-blue text-white flex items-center gap-2 transition shrink-0">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                        <span>Ringkasan Eksekutif</span>
-                    </button>
-                    <button onclick="switchTab('news')" id="tab-news" class="tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-200/70 flex items-center gap-2 transition shrink-0">
-                        <i data-lucide="newspaper" class="w-4 h-4"></i>
-                        <span>Media Monitoring</span>
-                    </button>
-                    <button onclick="switchTab('brs')" id="tab-brs" class="tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-200/70 flex items-center gap-2 transition shrink-0">
-                        <i data-lucide="file-text" class="w-4 h-4"></i>
-                        <span>Automasi BRS (Pers)</span>
-                    </button>
-                    <button onclick="switchTab('bridge')" id="tab-bridge" class="hidden admin-only tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-200/70 flex items-center gap-2 transition shrink-0">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span>Arsitektur API Bridge</span>
-                    </button>
-                </nav>
-
-                <div class="text-xs text-slate-500 flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
-                    <i data-lucide="database" class="w-3.5 h-3.5 text-bps-blue"></i>
-                    <span>Periode Data: <strong id="dateRangeText" class="text-slate-800 font-semibold">Memuat...</strong></span>
-                    <span class="text-slate-300 dark:text-slate-700">|</span>
-                    <span>Update: <strong id="lastUpdateText" class="text-slate-800 font-semibold">-</strong></span>
-                </div>
-            </div>
-
-            <!-- SECTION 1: EXECUTIVE DASHBOARD -->
-            <div id="section-dashboard" class="space-y-6">
-
-                <!-- 1. KPI SUMMARY CARDS -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div id="card-total" onclick="filterByCard('total')" class="clean-card p-5 rounded-xl hover:border-bps-blue transition cursor-pointer group">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-blue transition">Total Liputan Media</p>
-                                <h3 class="text-3xl font-extrabold text-slate-900 mt-1.5" id="kpiTotal">-</h3>
-                            </div>
-                            <div class="p-2.5 bg-[#008FD5]/10 text-bps-blue rounded-lg">
-                                <i data-lucide="globe" class="w-5 h-5"></i>
-                            </div>
-                        </div>
-                        <div class="mt-3.5 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
-                            <span id="kpiMediaCount" class="flex items-center font-medium"><i data-lucide="newspaper" class="w-3.5 h-3.5 mr-1.5 text-bps-blue"></i> Dari 0 media</span>
-                            <span class="text-bps-blue font-semibold opacity-0 group-hover:opacity-100 transition">Semua &rarr;</span>
-                        </div>
-                    </div>
-
-                    <div id="card-positif" onclick="filterByCard('positif')" class="clean-card p-5 rounded-xl hover:border-bps-green transition cursor-pointer group">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-greenDark transition">Sentimen Positif</p>
-                                <h3 class="text-3xl font-extrabold text-bps-greenDark mt-1.5" id="kpiPositivePct">-</h3>
-                            </div>
-                            <div class="p-2.5 bg-[#68B92E]/10 text-bps-greenDark rounded-lg">
-                                <i data-lucide="smile" class="w-5 h-5"></i>
-                            </div>
-                        </div>
-                        <div class="mt-3.5 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
-                            <span id="kpiSentimentBreakdown" class="text-slate-600 font-medium">0 Positif • 0 Netral • 0 Negatif</span>
-                            <span class="text-bps-greenDark font-semibold opacity-0 group-hover:opacity-100 transition">Filter &rarr;</span>
-                        </div>
-                    </div>
-
-                    <div id="card-reputasi" onclick="filterByCard('reputasi')" class="clean-card p-5 rounded-xl hover:border-bps-navy transition cursor-pointer group">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-navy transition">Indeks Reputasi PR</p>
-                                <h3 class="text-3xl font-extrabold text-bps-navy mt-1.5"><span id="kpiReputationScore">-</span><span class="text-sm text-slate-400 font-normal">/10</span></h3>
-                            </div>
-                            <div class="p-2.5 bg-[#06182E]/10 dark:bg-sky-500/15 text-bps-navy rounded-lg">
-                                <i data-lucide="award" class="w-5 h-5"></i>
-                            </div>
-                        </div>
-                        <div class="mt-3.5 flex items-center justify-between text-xs text-bps-greenDark font-semibold pt-3 border-t border-slate-100">
-                            <span id="kpiReputationLabel" class="flex items-center"><i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Menghitung skor...</span>
-                            <span class="text-bps-navy font-semibold opacity-0 group-hover:opacity-100 transition">Detail &rarr;</span>
-                        </div>
-                    </div>
-
-                    <div id="card-atensi" onclick="filterByCard('atensi')" class="clean-card p-5 rounded-xl hover:border-bps-orange transition cursor-pointer group">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-orangeDark transition">Atensi &amp; Mitigasi Isu</p>
-                                <h3 class="text-3xl font-extrabold text-bps-orange mt-1.5" id="kpiAttentionCount">-</h3>
-                            </div>
-                            <div class="p-2.5 bg-[#EB891B]/10 text-bps-orange rounded-lg">
-                                <i data-lucide="alert-circle" class="w-5 h-5"></i>
-                            </div>
-                        </div>
-                        <div class="mt-3.5 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
-                            <span id="kpiAttentionDetail" class="font-medium text-slate-600">Netral / Negatif perlu pantauan</span>
-                            <span class="text-bps-orangeDark font-semibold opacity-0 group-hover:opacity-100 transition">Mitigasi &rarr;</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. TREN SENTIMEN & MEDIA PARTNER TERAKTIF -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                    <div class="clean-card p-5 rounded-xl lg:col-span-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                            <div>
-                                <h3 class="font-bold text-slate-900 text-base">Tren Sentimen Pemberitaan Harian</h3>
-                                <p class="text-xs text-slate-500">Pergerakan volume &amp; tone media periode pemantauan aktif (Mulai Jan 2026)</p>
-                            </div>
-                            <span class="text-[11px] bg-[#008FD5]/10 text-bps-blue px-2.5 py-1 rounded-md font-semibold border border-[#008FD5]/20">Live Database</span>
-                        </div>
-                        <div id="sentimentScrollContainer" class="w-full overflow-x-auto pb-1">
-                            <div id="sentimentChartWrapper" class="h-64 relative" style="min-width: 100%;">
-                                <canvas id="sentimentTrendChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="clean-card p-5 rounded-xl">
-                        <div class="flex items-center justify-between mb-4">
-                            <div>
-                                <h3 class="font-bold text-slate-900 text-base">Media Partner Teraktif</h3>
-                                <p class="text-xs text-slate-500">Distribusi publikasi berdasarkan media outlet</p>
-                            </div>
-                        </div>
-                        <div class="h-64 relative flex items-center justify-center">
-                            <canvas id="mediaShareChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. SEBARAN TOPIK INDIKATOR & ISU STRATEGIS -->
-                <div class="clean-card p-5 rounded-xl">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-base">Sebaran Topik Indikator &amp; Isu Strategis</h3>
-                            <p class="text-xs text-slate-500">Klasifikasi otomatis berdasarkan judul dan ringkasan berita di database</p>
-                        </div>
-                    </div>
-                    <div class="h-56 relative">
-                        <canvas id="topicsChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- 4. WIDGET GENERATOR LAPORAN EKSEKUTIF & REKAP FLEKSIBEL (PDF / DOCX / SLIDES) -->
-                <section id="ruwai-report-builder" class="clean-card p-5 rounded-xl border-l-4 border-l-bps-blue">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                        <div class="flex items-center gap-2.5">
-                            <div class="p-2 bg-[#008FD5]/10 text-bps-blue rounded-lg shrink-0">
-                                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Penyusun Laporan Media Monitoring</h3>
-                                </div>
-                                <p class="text-xs text-slate-500">Rekap ringkas masa rilis maupun bulanan, siap disajikan kepada pimpinan.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-                        <div class="lg:col-span-2">
-                            <label for="rep-preset" class="block text-[11px] font-semibold text-slate-600 mb-1">Periode Laporan</label>
-                            <select id="rep-preset" onchange="toggleCustomDateRange()" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
-                                <option value="siaga_rilis" selected>Masa Siaga Rilis (Tgl 1 – Hari Ini)</option>
-                                <option value="hari_ini">Hari Ini Saja</option>
-                                <option value="7_hari">7 Hari Terakhir</option>
-                                <option value="bulan_ini">Bulan Berjalan</option>
-                                <option value="bulan_lalu">Bulan Lalu (Rekap Penuh)</option>
-                                <option value="custom">Pilih Rentang Tanggal Kustom...</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="rep-sentimen" class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Sentimen</label>
-                            <select id="rep-sentimen" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
-                                <option value="semua">Semua Sentimen</option>
-                                <option value="positif">Hanya Positif</option>
-                                <option value="netral">Hanya Netral</option>
-                                <option value="negatif">Hanya Negatif (Evaluasi)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="rep-topik" class="block text-[11px] font-semibold text-slate-600 mb-1">Fokus Topik (Opsional)</label>
-                            <input type="text" id="rep-topik" placeholder="Misal: Inflasi, NTP, Ekspor..." class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
-                        </div>
-
-                        <div>
-                            <label for="rep-format" class="block text-[11px] font-semibold text-slate-600 mb-1">Format Dokumen</label>
-                            <select id="rep-format" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
-                                <option value="pdf">PDF Eksekutif (Siap Kirim)</option>
-                                <option value="docx">Microsoft Word (.DOCX)</option>
-                                <option value="slides">Presentasi Google Slides</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <button type="button" id="btn-generate-report" onclick="generateExecutiveReport()" class="w-full inline-flex items-center justify-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm shadow-bps-blue/20">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span>Buat Laporan</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Rentang Tanggal Kustom (Muncul saat preset = 'custom') -->
-                    <div id="rep-custom-dates" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-100">
-                        <div>
-                            <label for="rep-start" class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
-                            <input type="date" id="rep-start" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
-                        </div>
-                        <div>
-                            <label for="rep-end" class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
-                            <input type="date" id="rep-end" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue">
-                        </div>
-                    </div>
-
-                    <!-- Hasil & Status Pembuatan Laporan -->
-                    <div id="rep-status" class="hidden mt-3.5 p-3 rounded-lg text-xs border"></div>
-                </section>
-
-            </div>
-
-            <!-- SECTION 2: NEWS MONITORING TABLE -->
-            <div id="section-news" class="space-y-5 hidden">
-                <div class="clean-card p-5 rounded-xl space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-lg">Direktori &amp; Kliping Media</h3>
-                            <p class="text-xs text-slate-500">Arsip pemberitaan terverifikasi beserta analisis sentimen dan rekomendasi tindak lanjut</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div class="relative min-w-[210px]">
-                                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                <input type="text" id="searchInput" onkeyup="filterNewsTable()" placeholder="Cari judul atau media..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-bps-blue">
-                            </div>
-                            <select id="sentimentFilter" onchange="filterNewsTable()" class="bg-white border border-slate-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
-                                <option value="ALL">Semua Sentimen</option>
-                                <option value="Positif">Positif</option>
-                                <option value="Netral">Netral</option>
-                                <option value="Negatif">Negatif</option>
-                            </select>
-                            <select id="topicFilter" onchange="filterNewsTable()" class="bg-white border border-slate-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
-                                <option value="ALL">Semua Topik</option>
-                                <option value="Pertumbuhan Ekonomi">Pertumbuhan Ekonomi</option>
-                                <option value="Ketenagakerjaan & Kemiskinan">Ketenagakerjaan &amp; Kemiskinan</option>
-                                <option value="Pertanian & NTP">Pertanian &amp; NTP</option>
-                                <option value="IPM & Pendidikan">IPM &amp; Pendidikan</option>
-                                <option value="Inflasi & Harga">Inflasi &amp; Harga</option>
-                                <option value="Isu Daerah & Umum">Isu Daerah &amp; Umum</option>
-                            </select>
-                            <button onclick="resetNewsFilters()" class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition inline-flex items-center gap-1" title="Reset semua filter">
-                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                                <span>Reset</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="overflow-x-auto rounded-lg border border-slate-200">
-                        <table class="w-full text-left text-xs text-slate-700">
-                            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] tracking-wider font-bold border-b border-slate-200">
-                                <tr>
-                                    <th class="px-4 py-3">Tanggal</th>
-                                    <th class="px-4 py-3">Judul Artikel Berita</th>
-                                    <th class="px-4 py-3">Media Outlet</th>
-                                    <th class="px-4 py-3">Topik</th>
-                                    <th class="px-4 py-3 text-center">Sentimen</th>
-                                    <th class="px-4 py-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="newsTableBody" class="divide-y divide-slate-200 bg-white">
-                                <tr>
-                                    <td colspan="6" class="px-4 py-8 text-center text-slate-400">Memuat data berita dari database...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
-                        <span id="showingCount">Menampilkan 0 dari 0 berita</span>
-                        <span class="text-slate-400">Urutan: Terbaru di atas</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 3: AUTOMATED BRS PIPELINE -->
-            <div id="section-brs" class="hidden">
-                <div class="clean-card rounded-xl overflow-hidden">
-                    <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                                <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-[#008FD5]/10 text-bps-blue border border-[#008FD5]/20">
-                                    Layanan Publikasi BRS
-                                </span>
-                                <span class="text-xs text-slate-400">• Standar Tata Naskah BPS Provinsi Lampung</span>
-                            </div>
-                            <h2 class="text-lg sm:text-xl font-bold text-bps-navy tracking-tight">
-                                Penyusunan Draf Siaran Pers Resmi
-                            </h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                                Unggah bahan paparan rilis Kepala BPS untuk menghasilkan draf siaran pers terstruktur sesuai format baku instansi.
-                            </p>
-                        </div>
-                        <a href="virtual-office.html" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-bps-navy hover:bg-bps-dark text-white text-xs font-semibold transition shrink-0">
-                            <i data-lucide="monitor" class="w-4 h-4 text-[#67D4FF]"></i>
-                            <span>Pantau di Ruang Kendali</span>
-                        </a>
-                    </div>
-
-                    <div class="p-6 space-y-5">
-                        <div id="dropZoneArea" class="border-2 border-dashed border-slate-300 hover:border-bps-blue rounded-xl py-10 px-6 text-center bg-slate-50/70 hover:bg-[#008FD5]/[0.02] transition relative group">
-                            <input type="file" id="brsFileInput" accept=".pptx,.ppt,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelected(this)">
-                            <div class="flex flex-col items-center space-y-2.5 pointer-events-none">
-                                <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-bps-blue">
-                                    <i data-lucide="file-up" class="w-6 h-6"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-semibold text-slate-800" id="uploadFileLabel">
-                                        Seret berkas paparan rilis ke area ini, atau <span class="text-bps-blue underline underline-offset-2">klik untuk memilih</span>
-                                    </p>
-                                    <p class="text-xs text-slate-400 mt-1">
-                                        Mendukung format <span class="font-medium text-slate-600">.PPTX</span>, <span class="font-medium text-slate-600">.PPT</span>, atau <span class="font-medium text-slate-600">.PDF</span> (Maksimal 25 MB)
-                                    </p>
-                                </div>
-                                <button type="button" class="px-5 py-2 bg-bps-blue text-white text-xs font-semibold rounded-lg">
-                                    Pilih Berkas Paparan
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="uploadActionArea" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#008FD5]/[0.06] p-4 rounded-xl border border-[#008FD5]/25">
-                            <div class="flex items-center space-x-3">
-                                <div class="p-2 bg-white rounded-lg border border-[#008FD5]/20 text-bps-blue">
-                                    <i data-lucide="file-check" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <p class="text-xs font-bold text-slate-800" id="selectedFileName">-</p>
-                                    <p class="text-[11px] text-slate-500" id="selectedFileSize">-</p>
-                                </div>
-                            </div>
-                            <button onclick="uploadBrsFileToDrive()" id="uploadSubmitBtn" class="px-4 py-2 bg-bps-green hover:bg-bps-greenDark text-white text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
-                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                                <span>Proses Penyusunan Draf</span>
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5 border-t border-slate-100">
-                            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/70">
-                                <div class="flex items-center gap-2 mb-1.5">
-                                    <span class="w-5 h-5 rounded bg-bps-blue text-white text-[11px] font-bold flex items-center justify-center">1</span>
-                                    <span class="text-xs font-bold text-slate-800">Unggah Materi</span>
-                                </div>
-                                <p class="text-xs text-slate-500 leading-relaxed">Berkas bahan paparan rilis diarsipkan langsung ke repositori kerja Humas.</p>
-                            </div>
-                            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/70">
-                                <div class="flex items-center gap-2 mb-1.5">
-                                    <span class="w-5 h-5 rounded bg-bps-navy dark:bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center">2</span>
-                                    <span class="text-xs font-bold text-slate-800">Ekstraksi Indikator</span>
-                                </div>
-                                <p class="text-xs text-slate-500 leading-relaxed">Sistem menyusun narasi data storytelling dan kutipan resmi Kepala BPS.</p>
-                            </div>
-                            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/70">
-                                <div class="flex items-center gap-2 mb-1.5">
-                                    <span class="w-5 h-5 rounded bg-bps-green text-white text-[11px] font-bold flex items-center justify-center">3</span>
-                                    <span class="text-xs font-bold text-slate-800">Format Tata Naskah</span>
-                                </div>
-                                <p class="text-xs text-slate-500 leading-relaxed">Draf otomatis terformat rapi pada dokumen siap sunting di Google Drive.</p>
-                            </div>
-                            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/70">
-                                <div class="flex items-center gap-2 mb-1.5">
-                                    <span class="w-5 h-5 rounded bg-bps-orange text-white text-[11px] font-bold flex items-center justify-center">4</span>
-                                    <span class="text-xs font-bold text-slate-800">Notifikasi Tim Humas</span>
-                                </div>
-                                <p class="text-xs text-slate-500 leading-relaxed">Tautan dokumen final dikirim otomatis ke saluran koordinasi tim.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 4: API BRIDGE ARCHITECTURE (ADMIN ONLY) -->
-            <div id="section-bridge" class="space-y-6 hidden">
-                <div class="clean-card p-6 rounded-xl space-y-5">
-                    <div class="flex items-center space-x-3">
-                        <div class="p-3 bg-[#68B92E]/15 text-bps-greenDark rounded-xl">
-                            <i data-lucide="shield-check" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900">Arsitektur Keamanan: Google Sheets API Bridge</h3>
-                            <p class="text-xs text-slate-500">Dual-route API Gateway yang melayani Dashboard Utama dan Virtual Office secara bersamaan</p>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-5 border-t border-slate-200">
-                        <div class="space-y-2 bg-slate-50 p-4 rounded-lg border border-slate-200">
-                            <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm">
-                                <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 flex items-center justify-center text-xs">1</span>
-                                <span>Spreadsheet Internal</span>
-                            </div>
-                            <p class="text-xs text-slate-500 leading-relaxed">Database monitoring dan status agent disimpan secara tertutup di Google Drive BPS Provinsi Lampung.</p>
-                            <div class="bg-white p-2 rounded border border-slate-200 font-mono text-[11px] text-slate-700">🔒 Tab: Monitoring, Agent_State &amp; Latest_BRS</div>
-                        </div>
-                        <div class="space-y-2 bg-[#008FD5]/[0.04] p-4 rounded-lg border border-[#008FD5]/20">
-                            <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm">
-                                <span class="w-5 h-5 rounded-full bg-[#008FD5]/20 text-bps-blue flex items-center justify-center text-xs">2</span>
-                                <span>Apps Script Web App</span>
-                            </div>
-                            <p class="text-xs text-slate-500 leading-relaxed">Jalur default menyuplai data grafik, jalur <code>?mode=agents</code> menyuplai status agen dengan Session Token.</p>
-                            <div class="bg-white p-2 rounded border border-[#008FD5]/20 font-mono text-[11px] text-bps-blue">⚡ GET .../exec (OTP Session Token)</div>
-                        </div>
-                        <div class="space-y-2 bg-[#68B92E]/[0.04] p-4 rounded-lg border border-[#68B92E]/20">
-                            <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm">
-                                <span class="w-5 h-5 rounded-full bg-[#68B92E]/20 text-bps-greenDark flex items-center justify-center text-xs">3</span>
-                                <span>Visualisasi Real-Time</span>
-                            </div>
-                            <p class="text-xs text-slate-500 leading-relaxed">Dashboard menghitung metrik, sentimen, dan rentang tanggal grafik langsung dari payload JSON terbaru.</p>
-                            <div class="bg-white p-2 rounded border border-[#68B92E]/20 font-mono text-[11px] text-bps-greenDark">🌐 Chart.js + TailwindCSS</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </main>
-
-        <!-- Footer & Virtual Office AI Agents Status -->
-        <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-2.5">
-              <div class="text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 w-full">
-                    <div>&copy; 2026 <strong>Humas BPS Provinsi Lampung</strong></div>
-                    <div class="flex items-center space-x-3">
-                        <span>Sumber Data: Database Pemantauan Media</span><span>•</span>
-                        <a href="virtual-office.html" class="text-bps-blue font-semibold hover:underline">Virtual Office</a>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-center gap-2 pt-2.5 border-t border-slate-100 w-full text-xs">
-                    <span class="font-bold text-slate-700 mr-1">Modul Agen:</span>
-                    <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-100 transition" onclick="alert('Agent Media Crawler: Memindai pembaruan berita media daring secara berkala.')">
-                        <span class="w-2 h-2 rounded-full bg-bps-blue"></span>
-                        <span class="font-medium text-slate-600">Crawler</span>
-                        <span class="bg-bps-blue text-white px-1.5 py-0.5 rounded text-[10px] font-bold" id="status-crawler">IDLE</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-100 transition" onclick="alert('Agent Drafter BRS: Menyusun draf siaran pers resmi sesuai tata naskah BPS.')">
-                        <span class="w-2 h-2 rounded-full bg-bps-green"></span>
-                        <span class="font-medium text-slate-600">Drafter</span>
-                        <span class="bg-bps-green text-white px-1.5 py-0.5 rounded text-[10px] font-bold" id="status-drafter">STANDBY</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-100 transition" onclick="alert('Agent Auditor & PR: Memantau sentimen dan mitigasi isu pemberitaan.')">
-                        <span class="w-2 h-2 rounded-full bg-bps-orange"></span>
-                        <span class="font-medium text-slate-600">Auditor</span>
-                        <span class="bg-bps-orange text-white px-1.5 py-0.5 rounded text-[10px] font-bold" id="status-auditor">ACTIVE</span>
-                    </div>
-                </div>
-            </div>
-        </footer>
+<div class="dashboard">
+  <div class="main-content">
+    <!-- Header -->
+    <div class="header animate-in">
+      <div class="logo">
+        <div class="logo-icon">BPS</div>
+        <span>Statistik Indonesia</span>
+      </div>
+      <div class="nav-tabs">
+        <div class="nav-tab active">Overview</div>
+        <div class="nav-tab">Ekonomi</div>
+        <div class="nav-tab">Kependudukan</div>
+        <div class="nav-tab">Sosial</div>
+        <div class="nav-tab">Laporan</div>
+      </div>
+      <div class="header-actions">
+        <input type="text" class="search-box" placeholder="Cari indikator...">
+        <div class="avatar">AD</div>
+      </div>
     </div>
 
-    <!-- Modals -->
-    <div id="analysisModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="bg-bps-navy text-white px-5 py-4 flex items-center justify-between">
-                <div class="flex items-center space-x-2">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-[#67D4FF]"></i>
-                    <span class="font-bold text-sm">Analisis Sentimen &amp; Rekomendasi Humas</span>
-                </div>
-                <button onclick="closeAnalysisModal()" class="text-slate-400 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-                <div>
-                    <div class="flex items-center gap-2 mb-1 text-xs">
-                        <span id="modalDate" class="text-slate-500 font-medium"></span><span>•</span>
-                        <span id="modalMedia" class="font-bold text-bps-blue"></span>
-                        <span id="modalSentimentBadge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold"></span>
-                    </div>
-                    <h4 id="modalTitle" class="font-bold text-slate-900 text-base leading-snug"></h4>
-                </div>
-                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs text-slate-700 whitespace-pre-line leading-relaxed" id="modalBody"></div>
-                <div class="flex justify-end gap-2.5 pt-2">
-                    <button onclick="closeAnalysisModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Tutup</button>
-                    <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 text-xs font-semibold text-white bg-bps-blue hover:bg-bps-blueDark rounded-lg inline-flex items-center gap-1.5 transition">
-                        <span>Buka Berita Asli</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                    </a>
-                </div>
-            </div>
+    <!-- Hot News -->
+    <div class="hot-news animate-in delay-1" id="hotNews">
+      <div class="hot-badge">🔥 TRENDING</div>
+      <h2 id="hotTitle">Inflasi November 2026 Melonjak 3.2%</h2>
+      <p id="hotDesc">Dipicu kenaikan harga pangan dan energi, 847 berita membahas isu ini dalam 7 hari terakhir</p>
+      <div class="hot-stats">
+        <div class="hot-stat">
+          <div class="hot-stat-value" id="hotCount">847</div>
+          <div class="hot-stat-label">Berita</div>
         </div>
-    </div>
-
-    <div id="successUploadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden p-6 text-center space-y-4">
-            <div class="w-14 h-14 bg-[#68B92E]/15 text-bps-greenDark rounded-full flex items-center justify-center mx-auto">
-                <i data-lucide="file-check-2" class="w-8 h-8"></i>
-            </div>
-            <div>
-                <h3 class="font-bold text-slate-900 text-lg">Draf Siaran Pers Telah Jadi!</h3>
-                <p class="text-xs text-slate-500 mt-1 leading-relaxed">Sistem telah selesai memproses bahan paparan dan menyusun draf dokumen siaran pers resmi di Google Drive.</p>
-            </div>
-            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-left space-y-1.5 text-xs">
-                <div class="flex justify-between"><span class="text-slate-500">Status Proses:</span> <strong class="text-bps-greenDark">SELESAI</strong></div>
-                <div class="flex justify-between"><span class="text-slate-500">Dokumen Hasil:</span> <strong id="modalFileName" class="text-slate-800 truncate max-w-[200px]">Draf Siaran Pers Resmi</strong></div>
-            </div>
-            <div class="flex items-center gap-2.5 pt-2">
-                <button onclick="closeSuccessUploadModal()" class="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Tutup</button>
-                <a id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 px-4 py-2.5 text-xs font-semibold text-white bg-bps-green hover:bg-bps-greenDark rounded-lg transition inline-flex items-center justify-center gap-1.5">
-                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>Buka Google Doc</span>
-                </a>
-            </div>
+        <div class="hot-stat">
+          <div class="hot-stat-value">+12%</div>
+          <div class="hot-stat-label">vs Minggu Lalu</div>
         </div>
+        <div class="hot-stat">
+          <div class="hot-stat-value">3.2%</div>
+          <div class="hot-stat-label">Inflasi YoY</div>
+        </div>
+      </div>
     </div>
 
-    <!-- Notification Toast Element -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-bps-navy text-white px-4 py-3 rounded-lg shadow-xl text-xs font-semibold flex items-center space-x-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50 border border-slate-700">
-        <i data-lucide="check-circle" class="w-4 h-4 text-bps-green"></i>
-        <span id="toastMessage">Pesan Notifikasi</span>
+    <!-- Metrics -->
+    <div class="metrics-grid">
+      <div class="metric-card animate-in delay-2" style="--accent-color: var(--bps-blue)">
+        <div class="metric-tooltip">Inflasi bulanan: +0.4% | Core: 2.8%</div>
+        <div class="metric-header">
+          <div class="metric-icon" style="background: rgba(0,102,179,0.1); color: var(--bps-blue)">📈</div>
+          <div class="metric-change up">↑ 0.4%</div>
+        </div>
+        <div class="metric-value pulse" data-target="3.2" data-suffix="%">0%</div>
+        <div class="metric-label">Inflasi (YoY)</div>
+        <div class="sparkline" id="spark1"></div>
+      </div>
+
+      <div class="metric-card animate-in delay-2" style="--accent-color: var(--bps-green)">
+        <div class="metric-tooltip">Q3 2026: 5.1% | Target: 5.3%</div>
+        <div class="metric-header">
+          <div class="metric-icon" style="background: rgba(106,176,76,0.1); color: var(--bps-green)">💰</div>
+          <div class="metric-change up">↑ 0.2%</div>
+        </div>
+        <div class="metric-value" data-target="5.1" data-suffix="%">0%</div>
+        <div class="metric-label">Pertumbuhan PDB</div>
+        <div class="sparkline" id="spark2"></div>
+      </div>
+
+      <div class="metric-card animate-in delay-2" style="--accent-color: var(--bps-orange)">
+        <div class="metric-tooltip">Agustus 2026: 4.89%</div>
+        <div class="metric-header">
+          <div class="metric-icon" style="background: rgba(230,126,34,0.1); color: var(--bps-orange)">👥</div>
+          <div class="metric-change down">↓ 0.15%</div>
+        </div>
+        <div class="metric-value" data-target="4.89" data-suffix="%">0%</div>
+        <div class="metric-label">Pengangguran Terbuka</div>
+        <div class="sparkline" id="spark3"></div>
+      </div>
+
+      <div class="metric-card animate-in delay-3" style="--accent-color: var(--bps-blue)">
+        <div class="metric-tooltip">Maret 2026: 9.18%</div>
+        <div class="metric-header">
+          <div class="metric-icon" style="background: rgba(0,102,179,0.1); color: var(--bps-blue)">🏠</div>
+          <div class="metric-change down">↓ 0.2%</div>
+        </div>
+        <div class="metric-value" data-target="9.18" data-suffix="%">0%</div>
+        <div class="metric-label">Tingkat Kemiskinan</div>
+        <div class="sparkline" id="spark4"></div>
+      </div>
+
+      <div class="metric-card animate-in delay-3" style="--accent-color: var(--bps-green)">
+        <div class="metric-tooltip">Oktober 2026: $21.8B</div>
+        <div class="metric-header">
+          <div class="metric-icon" style="background: rgba(106,176,76,0.1); color: var(--bps-green)">📦</div>
+          <div class="metric-change up">↑ 8.3%</div>
+        </div>
+        <div class="metric-value" data-target="21.8" data-prefix="$" data-suffix="B">0</div>
+        <div class="metric-label">Ekspor (USD)</div>
+        <div class="sparkline" id="spark5"></div>
+      </div>
+
+      <div class="metric-card animate-in delay-3" style="--accent-color: var(--bps-orange)">
+        <div class="metric-tooltip">Oktober 2026: $19.2B</div>
+        <div class="metric-header">
+          <div class="metric-icon" style="background: rgba(230,126,34,0.1); color: var(--bps-orange)">🛒</div>
+          <div class="metric-change up">↑ 5.1%</div>
+        </div>
+        <div class="metric-value" data-target="19.2" data-prefix="$" data-suffix="B">0</div>
+        <div class="metric-label">Impor (USD)</div>
+        <div class="sparkline" id="spark6"></div>
+      </div>
     </div>
 
-    <!-- Application Script & Authentication Handler -->
-    <script>
-        lucide.createIcons();
+    <!-- Charts -->
+    <div class="charts-grid">
+      <div class="chart-card animate-in delay-3">
+        <div class="chart-header">
+          <div class="chart-title">Tren Pertumbuhan Ekonomi</div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background: var(--bps-blue)"></div>Realisasi</div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--bps-green)"></div>Target</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="gdpChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card animate-in delay-3">
+        <div class="chart-header">
+          <div class="chart-title">Komposisi Sektor</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="sectorChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regional -->
+    <div class="regional-grid">
+      <div class="regional-card animate-in delay-4">
+        <div class="regional-header">
+          <div class="regional-name">Jawa</div>
+          <div class="regional-status active">Aktif</div>
+        </div>
+        <div class="regional-metric">58.2%</div>
+        <div class="regional-sub">Kontribusi PDB Nasional</div>
+        <div class="progress-bar"><div class="progress-fill" style="width: 58.2%"></div></div>
+        <div class="regional-next">📊 Survei Oktober selesai</div>
+      </div>
+
+      <div class="regional-card animate-in delay-4">
+        <div class="regional-header">
+          <div class="regional-name">Sumatera</div>
+          <div class="regional-status active">Aktif</div>
+        </div>
+        <div class="regional-metric">21.8%</div>
+        <div class="regional-sub">Kontribusi PDB Nasional</div>
+        <div class="progress-bar"><div class="progress-fill" style="width: 21.8%"></div></div>
+        <div class="regional-next">📊 Survei November berjalan</div>
+      </div>
+
+      <div class="regional-card animate-in delay-4">
+        <div class="regional-header">
+          <div class="regional-name">Kalimantan</div>
+          <div class="regional-status pending">Pending</div>
+        </div>
+        <div class="regional-metric">8.4%</div>
+        <div class="regional-sub">Kontribusi PDB Nasional</div>
+        <div class="progress-bar"><div class="progress-fill" style="width: 8.4%"></div></div>
+        <div class="regional-next">⏳ Survei Desember dijadwalkan</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copilot -->
+  <div class="copilot-panel animate-in delay-2">
+    <div class="copilot-header">
+      <div class="copilot-icon">🤖</div>
+      <div>
+        <div class="copilot-title">BPS Copilot</div>
+        <div class="copilot-sub">Menganalisis 1,248 indikator</div>
+      </div>
+    </div>
+
+    <div class="copilot-chat">
+      <div class="chat-message user">Mengapa inflasi naik di November?</div>
+      <div class="chat-message ai">Harga pangan naik 4.2% dan energi 3.8%. 41 komoditas menyumbang 78% inflasi. Saya rekomendasikan fokus pada stabilisasi beras dan minyak goreng.</div>
+    </div>
+
+    <div class="chat-actions">
+      <button class="chat-action-btn">Terapkan ke Desember</button>
+      <button class="chat-action-btn">Tampilkan Detail</button>
+    </div>
+
+    <div class="suggestions">
+      <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">Saran untuk Hari Ini</div>
+      <div class="suggestion-item">
+        <div class="suggestion-title">📈 Rilis Data PDB Q4</div>
+        <div class="suggestion-sub">Dijadwalkan 5 Februari 2027</div>
+      </div>
+      <div class="suggestion-item">
+        <div class="suggestion-title">🔍 Anomali Harga Beras</div>
+        <div class="suggestion-sub">12 provinsi di atas rata-rata</div>
+      </div>
+      <div class="suggestion-item">
+        <div class="suggestion-title">📊 Survei Konsumen</div>
+        <div class="suggestion-sub">3,200 responden terkumpul</div>
+      </div>
+    </div>
+
+    <div class="copilot-input">
+      <input type="text" placeholder="Tanya Copilot...">
+      <button>→</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Animated Counter
+function animateCounter(element) {
+  const target = parseFloat(element.dataset.target);
+  const suffix = element.dataset.suffix || '';
+  const prefix = element.dataset.prefix || '';
+  const duration = 2000;
+  const steps = 60;
+  const increment = target / steps;
+  let current = 0;
+  const interval = setInterval(() => {
+    current += increment;
+    if (current >= target) {
+      current = target;
+      clearInterval(interval);
+    }
+    element.textContent = prefix + current.toFixed(target % 1 !== 0 ? 2 : 0) + suffix;
+  }, duration / steps);
+}
+
+// Sparkline
+function createSparkline(containerId, data, color) {
+  const ctx = document.createElement('canvas');
+  containerId.appendChild(ctx);
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map((_, i) => i),
+      datasets: [{
+        data: data,
+        borderColor: color,
+        borderWidth: 2,
+        fill: false,
+        tension: 0.4,
+        pointRadius: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { display: false }, y: { display: false } }
+    }
+  });
+}
+
+// GDP Chart
+const gdpCtx = document.getElementById('gdpChart').getContext('2d');
+new Chart(gdpCtx, {
+  type: 'line',
+  data: {
+    labels: ['Q1 2024', 'Q2', 'Q3', 'Q4', 'Q1 2025', 'Q2', 'Q3', 'Q4', 'Q1 2026', 'Q2', 'Q3'],
+    datasets: [{
+      label: 'Realisasi',
+      data: [5.0, 5.1, 4.9, 5.2, 5.0, 5.1, 5.0, 5.1, 5.0, 5.1, 5.1],
+      borderColor: '#0066B3',
+      backgroundColor: 'rgba(0,102,179,0.1)',
+      fill: true,
+      tension: 0.4
+    }, {
+      label: 'Target',
+      data: [5.2, 5.2, 5.2, 5.2, 5.3, 5.3, 5.3, 5.3, 5.3, 5.3, 5.3],
+      borderColor: '#6AB04C',
+      borderDash: [5, 5],
+      fill: false,
+      tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: false, min: 4.5, max: 5.5 }
+    }
+  }
+});
+
+// Sector Chart
+const sectorCtx = document.getElementById('sectorChart').getContext('2d');
+new Chart(sectorCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Industri', 'Perdagangan', 'Pertanian', 'Jasa', 'Lainnya'],
+    datasets: [{
+      data: [20, 18, 13, 42, 7],
+      backgroundColor: ['#0066B3', '#6AB04C', '#E67E22', '#00A8E8', '#95E1D3']
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { boxWidth: 12, padding: 10, font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.metric-value').forEach(el => animateCounter(el));
+  
+  const sparkData = [
+    [2.8, 2.9, 3.0, 3.1, 3.2, 3.1, 3.2],
+    [4.9, 5.0, 5.1, 5.0, 5.1, 5.1, 5.1],
+    [5.2, 5.1, 5.0, 4.95, 4.9, 4.89, 4.89],
+    [9.8, 9.6, 9.4, 9.3, 9.2, 9.18, 9.18],
+    [18, 19, 20, 20.5, 21, 21.5, 21.8],
+    [17, 17.5, 18, 18.5, 19, 19.1, 19.2]
+  ];
+  const colors = ['#0066B3', '#6AB04C', '#E67E22', '#0066B3', '#6AB04C', '#E67E22'];
+  
+  for (let i = 1; i <= 6; i++) {
+    createSparkline(document.getElementById(`spark${i}`), sparkData[i-1], colors[i-1]);
+  }
+});
+
+// Hot News Auto-Update Simulation
+const newsData = [
+  { title: 'Inflasi November 2026 Melonjak 3.2%', desc: 'Dipicu kenaikan harga pangan dan energi', count: 847 },
+  { title: 'PDB Q3 Tumbuh 5.1%', desc: 'Melebihi ekspektasi analis', count: 623 },
+  { title: 'Pengangguran Turun ke 4.89%', desc: 'Tercatat terendah dalam 5 tahun', count: 512 }
+];
+
+let currentNews = 0;
+setInterval(() => {
+  currentNews = (currentNews + 1) % newsData.length;
+  const news = newsData[currentNews];
+  document.getElementById('hotTitle').textContent = news.title;
+  document.getElementById('hotDesc').textContent = `${news.desc}, ${news.count} berita membahas isu ini dalam 7 hari terakhir`;
+  document.getElementById('hotCount').textContent = news.count;
+}, 8000);
+</script>
 
-        // =========================================================================
-        // KEAMANAN HELPER (SANITASI URL & DOM)
-        // =========================================================================
-        function getSafeUrl(rawUrl) {
-            try {
-                const parsed = new URL(String(rawUrl || '').trim());
-                return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '#';
-            } catch (_) {
-                return '#';
-            }
-        }
-
-        // =========================================================================
-        // DARK / LIGHT THEME ENGINE (SINKRON DENGAN CHART.JS & LOCALSTORAGE)
-        // =========================================================================
-        function isDarkModeActive() {
-            return document.documentElement.classList.contains('dark');
-        }
-
-        function updateThemeToggleIcons() {
-            const isDark = isDarkModeActive();
-            const moonIcon = document.getElementById('themeIconMoon');
-            const sunIcon = document.getElementById('themeIconSun');
-            if (moonIcon && sunIcon) {
-                if (isDark) {
-                    moonIcon.classList.add('hidden');
-                    sunIcon.classList.remove('hidden');
-                } else {
-                    moonIcon.classList.remove('hidden');
-                    sunIcon.classList.add('hidden');
-                }
-            }
-        }
-
-        function syncChartsTheme() {
-            const isDark = isDarkModeActive();
-            const tickColor = isDark ? '#94A3B8' : '#64748B';
-            const legendColor = isDark ? '#CBD5E1' : '#334155';
-            const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : '#F1F5F9';
-            const doughnutBorder = isDark ? '#111827' : '#ffffff';
-
-            if (sentimentChart) {
-                sentimentChart.options.plugins.legend.labels.color = legendColor;
-                sentimentChart.options.scales.y.ticks.color = tickColor;
-                sentimentChart.options.scales.y.grid.color = gridColor;
-                sentimentChart.options.scales.x.ticks.color = tickColor;
-                sentimentChart.update('none');
-            }
-            if (mediaChart) {
-                mediaChart.options.plugins.legend.labels.color = legendColor;
-                if (mediaChart.data?.datasets?.[0]) {
-                    mediaChart.data.datasets[0].borderColor = doughnutBorder;
-                }
-                mediaChart.update('none');
-            }
-            if (topicsChart) {
-                topicsChart.options.scales.y.ticks.color = tickColor;
-                topicsChart.options.scales.y.grid.color = gridColor;
-                topicsChart.options.scales.x.ticks.color = tickColor;
-                topicsChart.update('none');
-            }
-        }
-
-        function toggleTheme() {
-            const willBeDark = !isDarkModeActive();
-            document.documentElement.classList.toggle('dark', willBeDark);
-            localStorage.setItem('RUWAI_theme', willBeDark ? 'dark' : 'light');
-            updateThemeToggleIcons();
-            syncChartsTheme();
-        }
-
-        updateThemeToggleIcons();
-
-        // =========================================================================
-        // INTERAKTIVITAS LIQUID GLASS HEADER (SPOTLIGHT CURSOR TRACKING)
-        // =========================================================================
-        (function initLiquidGlassHeader() {
-            const header = document.getElementById('mainGlassHeader');
-            if (!header) return;
-            header.addEventListener('mousemove', (e) => {
-                const rect = header.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                header.style.setProperty('--mouse-x', `${x}px`);
-                header.style.setProperty('--mouse-y', `${y}px`);
-            });
-        })();
-
-        // =========================================================================
-        // API BRIDGE & KONFIGURASI SESI OTP (TANPA HARDCODED SECRET TOKEN)
-        // =========================================================================
-        const API_URL = 'https://script.google.com/macros/s/AKfycbz6rjK1i0nCWf9i2ZgH6yblzCdeiz4Cq9hMeKbrEbEZImr5vRUEel8KIP4H2c0UWYMnAA/exec';
-
-        const RUWAI_KEYS = {
-            loginPage: 'index.html',
-            token: 'ruwai_token',
-            email: 'ruwai_email',
-            role: 'ruwai_role',
-            satker: 'ruwai_satker',
-            session: 'ruwai_session'
-        };
-
-        // Batas awal periode monitoring aktif: 1 Januari 2026
-        const START_MONITORING_TS = new Date(2026, 0, 1).getTime();
-
-        let allNewsData = [];
-        let sentimentChart = null;
-        let mediaChart = null;
-        let topicsChart = null;
-        let selectedFileBase64 = null;
-        let selectedFileMeta = null;
-        let intervalsStarted = false;
-        let isPortalUnlocked = false;
-
-        function getActiveRuwaiSession() {
-            try {
-                const token = (localStorage.getItem(RUWAI_KEYS.token) || '').trim();
-                const email = (localStorage.getItem(RUWAI_KEYS.email) || '').trim().toLowerCase();
-                if (!token || !email || !/^[a-z0-9._%+-]+@bps\.go\.id$/.test(email)) return null;
-
-                const role = (localStorage.getItem(RUWAI_KEYS.role) || 'viewer').trim().toLowerCase();
-                const satker = (localStorage.getItem(RUWAI_KEYS.satker) || '1800').trim();
-                const isAdmin = ['superadmin', 'admin', 'admin_utama'].includes(role);
-                return { token, email, role, satker, isAdmin };
-            } catch (_) {
-                return null;
-            }
-        }
-
-        function applyAdminVisibility(isAdmin) {
-            document.querySelectorAll('.admin-only').forEach(el => {
-                el.classList.toggle('hidden', !isAdmin);
-            });
-            if (!isAdmin) {
-                const bridgeSec = document.getElementById('section-bridge');
-                if (bridgeSec && !bridgeSec.classList.contains('hidden')) {
-                    switchTab('dashboard');
-                }
-            }
-        }
-
-        function unlockPortal(sessionData) {
-            if (isPortalUnlocked) return;
-            isPortalUnlocked = true;
-
-            const wrapper = document.getElementById('protectedAppWrapper');
-            if (wrapper) wrapper.classList.remove('hidden');
-
-            const userBadge = document.getElementById('userSessionBadge');
-            if (userBadge) {
-                userBadge.textContent = `${sessionData.email.split('@')[0]} · ${sessionData.role.toUpperCase()} (${sessionData.satker})`;
-                userBadge.classList.remove('hidden');
-            }
-
-            applyAdminVisibility(sessionData.isAdmin);
-
-            initDropZoneDragEvents();
-            fetchLiveMonitoringData(false);
-            fetchAgentStates();
-            updateThemeToggleIcons();
-            lucide.createIcons();
-        }
-
-        function logoutSession() {
-            try {
-                localStorage.removeItem(RUWAI_KEYS.token);
-                localStorage.removeItem(RUWAI_KEYS.email);
-                localStorage.removeItem(RUWAI_KEYS.role);
-                localStorage.removeItem(RUWAI_KEYS.satker);
-                localStorage.removeItem(RUWAI_KEYS.session);
-                localStorage.removeItem('bps_lampung_admin_mode');
-            } catch (_) {}
-            window.location.replace(RUWAI_KEYS.loginPage);
-        }
-
-        function initDropZoneDragEvents() {
-            const dropZone = document.getElementById('dropZoneArea');
-            if (!dropZone) return;
-            ['dragenter', 'dragover'].forEach(evtName => {
-                dropZone.addEventListener(evtName, (e) => {
-                    e.preventDefault();
-                    dropZone.classList.add('border-bps-blue', 'bg-[#008FD5]/5');
-                });
-            });
-            ['dragleave', 'drop'].forEach(evtName => {
-                dropZone.addEventListener(evtName, (e) => {
-                    e.preventDefault();
-                    dropZone.classList.remove('border-bps-blue', 'bg-[#008FD5]/5');
-                });
-            });
-        }
-
-        function switchTab(tabName) {
-            if (tabName === 'bridge') {
-                const session = getActiveRuwaiSession();
-                if (!session || !session.isAdmin) return;
-            }
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-bps-blue', 'text-white');
-                btn.classList.add('text-slate-600');
-            });
-            const activeBtn = document.getElementById(`tab-${tabName}`);
-            if (activeBtn) {
-                activeBtn.classList.add('bg-bps-blue', 'text-white');
-                activeBtn.classList.remove('text-slate-600');
-            }
-            ['dashboard', 'news', 'brs', 'bridge'].forEach(sec => {
-                const el = document.getElementById(`section-${sec}`);
-                if (el) el.classList.add('hidden');
-            });
-            const targetSec = document.getElementById(`section-${tabName}`);
-            if (targetSec) targetSec.classList.remove('hidden');
-        }
-
-        // =========================================================================
-        // GENERATOR LAPORAN EKSEKUTIF & REKAP FLEKSIBEL (PDF / DOCX / SLIDES)
-        // =========================================================================
-        function toggleCustomDateRange() {
-            const preset = document.getElementById('rep-preset').value;
-            const customRow = document.getElementById('rep-custom-dates');
-            if (!customRow) return;
-            if (preset === 'custom') {
-                customRow.classList.remove('hidden');
-                customRow.classList.add('grid');
-            } else {
-                customRow.classList.add('hidden');
-                customRow.classList.remove('grid');
-            }
-        }
-
-        function resolveReportDownloadUrl(result, format) {
-            const nested = (result && typeof result.data === 'object' && result.data) ? result.data : {};
-            const candidates = [
-                result.fileUrl,
-                result.docUrl,
-                result.url,
-                result.downloadUrl,
-                result.pdfUrl,
-                result.slideUrl,
-                result.slidesUrl,
-                result.driveUrl,
-                result.link,
-                nested.fileUrl,
-                nested.docUrl,
-                nested.url,
-                nested.downloadUrl,
-                nested.link
-            ];
-
-            for (const candidate of candidates) {
-                const checked = getSafeUrl(candidate);
-                if (checked !== '#') return checked;
-            }
-
-            // Fallback: jika backend hanya mengembalikan fileId / id Google Drive
-            const rawId = String(result.fileId || result.docId || result.id || nested.fileId || nested.id || '').trim();
-            if (/^[a-zA-Z0-9_-]{20,}$/.test(rawId)) {
-                if (format === 'slides') return `https://docs.google.com/presentation/d/${rawId}/edit`;
-                if (format === 'docx') return `https://docs.google.com/document/d/${rawId}/edit`;
-                return `https://drive.google.com/file/d/${rawId}/view`;
-            }
-
-            return '#';
-        }
-
-        async function generateExecutiveReport() {
-            const session = getActiveRuwaiSession();
-            if (!session) {
-                logoutSession();
-                return;
-            }
-
-            const preset = document.getElementById('rep-preset').value;
-            const startDate = document.getElementById('rep-start').value;
-            const endDate = document.getElementById('rep-end').value;
-            const sentimen = document.getElementById('rep-sentimen').value;
-            const topik = document.getElementById('rep-topik').value.trim();
-            const format = document.getElementById('rep-format').value;
-
-            if (preset === 'custom' && (!startDate || !endDate)) {
-                showToast('Pilih tanggal awal dan tanggal akhir terlebih dahulu.');
-                return;
-            }
-
-            const btn = document.getElementById('btn-generate-report');
-            const statusBox = document.getElementById('rep-status');
-
-            btn.disabled = true;
-            btn.classList.add('opacity-70', 'cursor-not-allowed');
-            btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin shrink-0"></i><span>Menyusun...</span>`;
-            lucide.createIcons();
-
-            statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-[#008FD5]/10 text-bps-blue border-[#008FD5]/25 flex items-center gap-2';
-            statusBox.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin shrink-0"></i><span>Agent Auditor &amp; PR sedang menganalisis berita dan menyusun laporan ${format.toUpperCase()}...</span>`;
-            statusBox.classList.remove('hidden');
-            lucide.createIcons();
-
-            try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'generateExecutiveReport',
-                        token: session.token,
-                        sessionToken: session.token,
-                        email: session.email,
-                        satker: session.satker,
-                        preset: preset,
-                        startDate: startDate,
-                        endDate: endDate,
-                        sentimen: sentimen,
-                        topik: topik,
-                        format: format
-                    })
-                });
-
-                const result = await response.json();
-                if (result && (result.unauthorized || result.status === 'unauthorized')) {
-                    logoutSession();
-                    return;
-                }
-                if (result.status !== 'success') {
-                    throw new Error(result.error || 'Gagal menyusun laporan eksekutif.');
-                }
-
-                const safeUrl = resolveReportDownloadUrl(result, format);
-                const hasValidUrl = safeUrl !== '#';
-                const fileTitle = result.fileTitle || result.title || result.fileName || 'Laporan Eksekutif RUWAI';
-                const st = result.stats || result.summary || result || {};
-                const totalBerita = result.totalBerita ?? st.total ?? allNewsData.length;
-                const pos = st.positif ?? st.Positif ?? 0;
-                const net = st.netral ?? st.Netral ?? 0;
-                const neg = st.negatif ?? st.Negatif ?? 0;
-
-                const statsDetail = (st.positif !== undefined || st.Positif !== undefined)
-                    ? ` (${totalBerita} berita: ${pos} Positif, ${net} Netral, ${neg} Negatif)`
-                    : (totalBerita ? ` (${totalBerita} berita diproses)` : '');
-
-                const actionHtml = hasValidUrl
-                    ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bps-green hover:bg-bps-greenDark text-white font-semibold shrink-0 transition">
-                           <span>Buka / Unduh</span>
-                           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                       </a>`
-                    : `<a href="https://drive.google.com/drive/recent" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white font-semibold shrink-0 transition" title="URL langsung belum dikirim server; buka Google Drive Terbaru">
-                           <span>Cek di Google Drive</span>
-                           <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
-                       </a>`;
-
-                statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-[#68B92E]/10 text-bps-greenDark border-[#68B92E]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
-                statusBox.innerHTML = `
-                    <div class="flex items-start sm:items-center gap-2">
-                        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5 sm:mt-0"></i>
-                        <span><strong>${fileTitle}</strong> berhasil dibuat${statsDetail}.</span>
-                    </div>
-                    ${actionHtml}
-                `;
-                lucide.createIcons();
-                showToast(`Laporan ${format.toUpperCase()} berhasil dibuat!`);
-                fetchAgentStates();
-            } catch (err) {
-                console.error('Executive report error:', err);
-                statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800 flex items-center gap-2';
-                statusBox.textContent = `❌ ${err.message}`;
-                showToast(`Gagal membuat laporan: ${err.message}`);
-            } finally {
-                btn.disabled = false;
-                btn.classList.remove('opacity-70', 'cursor-not-allowed');
-                btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i><span>Buat Laporan</span>`;
-                lucide.createIcons();
-            }
-        }
-
-        function filterByCard(cardType) {
-            switchTab('news');
-            const sentimentSelect = document.getElementById('sentimentFilter');
-            const topicSelect = document.getElementById('topicFilter');
-            const searchInput = document.getElementById('searchInput');
-            if (searchInput) searchInput.value = '';
-            if (topicSelect) topicSelect.value = 'ALL';
-
-            if (cardType === 'positif') {
-                if (sentimentSelect) sentimentSelect.value = 'Positif';
-                filterNewsTable();
-            } else if (cardType === 'atensi') {
-                if (sentimentSelect) sentimentSelect.value = 'ALL';
-                const filtered = allNewsData.filter(item => item.sentiment === 'Netral' || item.sentiment === 'Negatif');
-                renderNewsTable(filtered);
-            } else {
-                if (sentimentSelect) sentimentSelect.value = 'ALL';
-                filterNewsTable();
-            }
-            showToast(`Menampilkan rilis data untuk kategori: ${cardType.toUpperCase()}`);
-        }
-
-        function resetNewsFilters() {
-            const searchInput = document.getElementById('searchInput');
-            const sentimentSelect = document.getElementById('sentimentFilter');
-            const topicSelect = document.getElementById('topicFilter');
-            if (searchInput) searchInput.value = '';
-            if (sentimentSelect) sentimentSelect.value = 'ALL';
-            if (topicSelect) topicSelect.value = 'ALL';
-            renderNewsTable(allNewsData);
-            showToast('Filter berita dikembalikan ke semua data.');
-        }
-
-        function handleFileSelected(input) {
-            if (input.files && input.files[0]) {
-                const file = input.files[0];
-                const validExtensions = ['pptx', 'ppt', 'pdf'];
-                const validMimeTypes = [
-                    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-                    'application/vnd.ms-powerpoint',
-                    'application/pdf'
-                ];
-                const fileExt = file.name.split('.').pop().toLowerCase();
-                if (!validExtensions.includes(fileExt) || (file.type && !validMimeTypes.includes(file.type))) {
-                    showToast('Format berkas tidak valid! Gunakan .pptx, .ppt, atau .pdf');
-                    input.value = '';
-                    return;
-                }
-                if (file.size > 25 * 1024 * 1024) {
-                    showToast('Ukuran berkas terlalu besar (Maksimal 25 MB).');
-                    input.value = '';
-                    return;
-                }
-
-                selectedFileBase64 = null;
-                selectedFileMeta = { name: file.name, type: file.type, size: file.size };
-
-                document.getElementById('selectedFileName').innerText = file.name + ' (Membaca berkas...)';
-                document.getElementById('selectedFileSize').innerText = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
-                document.getElementById('uploadActionArea').classList.remove('hidden');
-
-                const submitBtn = document.getElementById('uploadSubmitBtn');
-                submitBtn.disabled = true;
-                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    selectedFileBase64 = e.target.result.split(',')[1];
-                    document.getElementById('selectedFileName').innerText = file.name;
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        async function uploadBrsFileToDrive() {
-            const session = getActiveRuwaiSession();
-            if (!session) {
-                logoutSession();
-                return;
-            }
-            if (!selectedFileBase64 || !selectedFileMeta) {
-                showToast('Pilih berkas terlebih dahulu.');
-                return;
-            }
-
-            const btn = document.getElementById('uploadSubmitBtn');
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> <span>Mengunggah...</span>`;
-            lucide.createIcons();
-            showUploadInProgressModal();
-
-            try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'uploadBrs',
-                        token: session.token,
-                        sessionToken: session.token,
-                        email: session.email,
-                        satker: session.satker,
-                        filename: selectedFileMeta.name,
-                        mimeType: selectedFileMeta.type,
-                        fileData: selectedFileBase64
-                    })
-                });
-
-                const result = await response.json();
-                const inProgressModal = document.getElementById('successUploadModal-progress');
-                if (inProgressModal) inProgressModal.remove();
-
-                if (result && (result.unauthorized || result.status === 'unauthorized')) {
-                    logoutSession();
-                    return;
-                }
-
-                if (result.status === 'success' || result.fileUrl || result.docUrl) {
-                    document.getElementById('uploadActionArea').classList.add('hidden');
-                    document.getElementById('brsFileInput').value = '';
-                    selectedFileBase64 = null;
-                    showSuccessUploadModal(result.fileTitle || result.title || 'Draf Siaran Pers Resmi', result.fileUrl || result.docUrl);
-                    fetchAgentStates();
-                } else {
-                    throw new Error(result.error || 'Gagal memproses di server.');
-                }
-            } catch (err) {
-                console.error('Upload error:', err);
-                const inProgressModal = document.getElementById('successUploadModal-progress');
-                if (inProgressModal) inProgressModal.remove();
-                showToast(`Gagal mengunggah: ${err.message}`);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="send" class="w-3.5 h-3.5"></i> <span>Proses Penyusunan Draf</span>`;
-                lucide.createIcons();
-            }
-        }
-
-        function showUploadInProgressModal() {
-            const existingModal = document.getElementById('successUploadModal-progress');
-            if (existingModal) existingModal.remove();
-
-            const wrapper = document.createElement('div');
-            wrapper.id = 'successUploadModal-progress';
-            wrapper.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4';
-            wrapper.innerHTML = `
-                <div class="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden p-6 text-center space-y-4">
-                    <div class="w-14 h-14 bg-[#008FD5]/10 text-bps-blue rounded-full flex items-center justify-center mx-auto animate-pulse">
-                        <i data-lucide="loader" class="w-8 h-8 animate-spin"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-lg">Menyusun Draf Siaran Pers...</h3>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Berkas berhasil diunggah. Sistem sedang mengekstrak indikator paparan dan menyusun draf siaran pers resmi BPS.</p>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-left space-y-1.5 text-xs">
-                        <div class="flex justify-between"><span class="text-slate-500">Status Proses:</span> <strong class="text-bps-orange animate-pulse">SEDANG BERJALAN</strong></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Sumber Bahan:</span> <strong id="progressSourceFilename" class="text-slate-800 truncate max-w-[200px]">-</strong></div>
-                    </div>
-                    <div class="flex items-center gap-2.5 pt-2">
-                        <button type="button" id="closeProgressModalBtn" class="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Tetap di Sini</button>
-                        <a href="virtual-office.html" class="flex-1 px-4 py-2.5 text-xs font-semibold text-white bg-bps-blue hover:bg-bps-blueDark rounded-lg transition inline-flex items-center justify-center gap-1.5">
-                            <i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>Ruang Kendali</span>
-                        </a>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(wrapper);
-            const filenameEl = document.getElementById('progressSourceFilename');
-            if (filenameEl) filenameEl.textContent = selectedFileMeta ? selectedFileMeta.name : '-';
-            const closeBtn = document.getElementById('closeProgressModalBtn');
-            if (closeBtn) closeBtn.addEventListener('click', () => wrapper.remove());
-            lucide.createIcons();
-        }
-
-        function showSuccessUploadModal(docTitle, fileUrl) {
-            document.getElementById('modalFileName').textContent = docTitle;
-            const dlBtn = document.getElementById('modalDownloadBtn');
-            const safeDocUrl = getSafeUrl(fileUrl);
-            dlBtn.href = safeDocUrl;
-            if (safeDocUrl === '#') {
-                dlBtn.classList.add('opacity-50', 'pointer-events-none');
-            } else {
-                dlBtn.classList.remove('opacity-50', 'pointer-events-none');
-            }
-            const modal = document.getElementById('successUploadModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeSuccessUploadModal() {
-            const modal = document.getElementById('successUploadModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function parseSheetDate(rawVal) {
-            if (!rawVal) return { display: '-', sortKey: 0 };
-            const str = String(rawVal).trim();
-            if (str.includes('T')) {
-                const d = new Date(str);
-                if (!isNaN(d.getTime())) {
-                    const jakartaDate = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-                    const dd = String(jakartaDate.getDate()).padStart(2, '0');
-                    const mm = String(jakartaDate.getMonth() + 1).padStart(2, '0');
-                    const yyyy = jakartaDate.getFullYear();
-                    return {
-                        display: `${dd}/${mm}/${yyyy}`,
-                        sortKey: new Date(yyyy, jakartaDate.getMonth(), jakartaDate.getDate()).getTime()
-                    };
-                }
-            }
-            const parts = str.split('/');
-            if (parts.length === 3) {
-                const dd = parseInt(parts[0], 10);
-                const mm = parseInt(parts[1], 10);
-                const yyyy = parseInt(parts[2], 10);
-                return {
-                    display: `${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${yyyy}`,
-                    sortKey: new Date(yyyy, mm - 1, dd).getTime()
-                };
-            }
-            return { display: str, sortKey: 0 };
-        }
-
-        function extractSentiment(analisisText) {
-            const match = (analisisText || '').match(/SENTIMEN:\s*(Positif|Netral|Negatif)/i);
-            if (!match) return 'Netral';
-            const val = match[1].toLowerCase();
-            if (val === 'positif') return 'Positif';
-            if (val === 'negatif') return 'Negatif';
-            return 'Netral';
-        }
-
-        function detectTopic(judul, analisis) {
-            const text = `${judul} ${analisis}`.toLowerCase();
-            if (text.includes('inflasi') || text.includes('ihk') || text.includes('harga') || text.includes('beras')) return 'Inflasi & Harga';
-            if (text.includes('ekonomi') || text.includes('pdrb') || text.includes('tumbuh') || text.includes('ekspor')) return 'Pertumbuhan Ekonomi';
-            if (text.includes('pengangguran') || text.includes('tenaga kerja') || text.includes('kemiskinan') || text.includes('tpt')) return 'Ketenagakerjaan & Kemiskinan';
-            if (text.includes('pertanian') || text.includes('padi') || text.includes('ntp') || text.includes('petani')) return 'Pertanian & NTP';
-            if (text.includes('ipm') || text.includes('pendidikan') || text.includes('sekolah')) return 'IPM & Pendidikan';
-            return 'Isu Daerah & Umum';
-        }
-
-        function setConnectionStatus(state, text) {
-            const pingDot = document.getElementById('apiPingDot');
-            const solidDot = document.getElementById('apiSolidDot');
-            const statusText = document.getElementById('apiStatusText');
-            if (!statusText) return;
-            if (state === 'ok') {
-                if (pingDot) pingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-[#68B92E] opacity-75';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#68B92E]';
-                statusText.className = 'text-bps-greenDark font-semibold';
-            } else if (state === 'error') {
-                if (pingDot) pingDot.className = 'hidden';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
-                statusText.className = 'text-rose-600 font-semibold';
-            } else {
-                if (pingDot) pingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EB891B] opacity-75';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#EB891B]';
-                statusText.className = 'text-amber-600 font-semibold';
-            }
-            statusText.innerText = text;
-        }
-
-        let isFetchingMonitoring = false;
-        async function fetchLiveMonitoringData(isManual = false) {
-            const session = getActiveRuwaiSession();
-            if (!session) {
-                logoutSession();
-                return;
-            }
-            if (isFetchingMonitoring) return;
-            isFetchingMonitoring = true;
-
-            const icon = document.getElementById('syncIcon');
-            if (icon) icon.classList.add('animate-spin');
-            setConnectionStatus('loading', 'Menarik data...');
-
-            if (!intervalsStarted) {
-                intervalsStarted = true;
-                setInterval(fetchAgentStates, 6000);
-                setInterval(() => fetchLiveMonitoringData(false), 60000);
-            }
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-            try {
-                const url = `${API_URL}?token=${encodeURIComponent(session.token)}&sessionToken=${encodeURIComponent(session.token)}&email=${encodeURIComponent(session.email)}&satker=${encodeURIComponent(session.satker)}`;
-                const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
-                clearTimeout(timeoutId);
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const rawData = await response.json();
-
-                if (rawData && (rawData.unauthorized || rawData.status === 'unauthorized')) {
-                    logoutSession();
-                    return;
-                }
-
-                if (!Array.isArray(rawData)) {
-                    throw new Error(rawData.error || 'Format JSON bukan array berita');
-                }
-
-                allNewsData = rawData
-                    .map((row, idx) => {
-                        const parsedDate = parseSheetDate(row.tanggal);
-                        const sentiment = extractSentiment(row.analisis);
-                        const topic = detectTopic(row.judul, row.analisis);
-                        return {
-                            id: idx + 1,
-                            date: parsedDate.display,
-                            sortKey: parsedDate.sortKey,
-                            title: row.judul || '(Tanpa Judul)',
-                            media: row.media || 'Media Daring',
-                            link: getSafeUrl(row.link),
-                            analisis: row.analisis || 'Belum ada analisis AI.',
-                            sentiment: sentiment,
-                            topic: topic
-                        };
-                    })
-                    .filter(item => item.sortKey >= START_MONITORING_TS);
-
-                allNewsData.sort((a, b) => b.sortKey - a.sortKey);
-                updateDashboardMetricsAndCharts(allNewsData);
-                renderNewsTable(allNewsData);
-
-                const now = new Date();
-                document.getElementById('lastUpdateText').innerText = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} WIB`;
-                setConnectionStatus('ok', `Terhubung (${allNewsData.length} Berita)`);
-                if (isManual) showToast(`Sinkronisasi berhasil: ${allNewsData.length} berita aktif dimuat.`);
-            } catch (err) {
-                clearTimeout(timeoutId);
-                console.error('Error fetch sheets:', err);
-                const isAbort = err.name === 'AbortError';
-                const errMsg = isAbort ? 'Koneksi Timeout (15 detik)' : err.message;
-                setConnectionStatus('error', 'Gagal Terhubung');
-                if (isManual) showToast(`Gagal menarik data: ${errMsg}`);
-            } finally {
-                isFetchingMonitoring = false;
-                if (icon) icon.classList.remove('animate-spin');
-            }
-        }
-
-        let isFetchingAgents = false;
-        async function fetchAgentStates() {
-            const session = getActiveRuwaiSession();
-            if (!session) return;
-            if (isFetchingAgents) return;
-            isFetchingAgents = true;
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 12000);
-
-            try {
-                const url = `${API_URL}?mode=agents&token=${encodeURIComponent(session.token)}&sessionToken=${encodeURIComponent(session.token)}&email=${encodeURIComponent(session.email)}`;
-                const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
-                clearTimeout(timeoutId);
-                if (!response.ok) return;
-                const data = await response.json();
-
-                if (data && (data.unauthorized || data.status === 'unauthorized')) {
-                    logoutSession();
-                    return;
-                }
-
-                if (data.agents && Array.isArray(data.agents)) {
-                    data.agents.forEach(agent => {
-                        const agentKey = String(agent.id || '').toLowerCase();
-                        const badgeEl = document.getElementById(`status-${agentKey}`);
-                        if (badgeEl) {
-                            const st = String(agent.status || 'IDLE').toUpperCase();
-                            badgeEl.innerText = st;
-                            if (st === 'WORKING') {
-                                badgeEl.className = 'bg-bps-orange text-white px-1.5 py-0.5 rounded text-[10px] font-bold animate-pulse';
-                            } else if (st === 'DONE') {
-                                badgeEl.className = 'bg-bps-green text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
-                            } else if (st === 'ERROR') {
-                                badgeEl.className = 'bg-rose-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
-                            } else {
-                                badgeEl.className = 'bg-slate-400 text-white px-1.5 py-0.5 rounded text-[10px] font-bold';
-                            }
-                        }
-                    });
-                }
-            } catch (e) {
-                clearTimeout(timeoutId);
-                console.error('Gagal memuat status agen:', e);
-            } finally {
-                isFetchingAgents = false;
-            }
-        }
-
-        function updateDashboardMetricsAndCharts(data) {
-            const total = data.length;
-            const positif = data.filter(d => d.sentiment === 'Positif').length;
-            const netral = data.filter(d => d.sentiment === 'Netral').length;
-            const negatif = data.filter(d => d.sentiment === 'Negatif').length;
-            const uniqueMedia = new Set(data.map(d => d.media.toLowerCase().trim())).size;
-            const posPct = total > 0 ? ((positif / total) * 100).toFixed(1) : '0.0';
-            const repScore = total > 0 ? (((positif * 10) + (netral * 7.5) + (negatif * 2)) / total).toFixed(1) : '0.0';
-
-            document.getElementById('kpiTotal').innerText = total;
-            document.getElementById('kpiMediaCount').innerHTML = `<i data-lucide="newspaper" class="w-3.5 h-3.5 mr-1.5 text-bps-blue"></i> Dari ${uniqueMedia} media daring`;
-            document.getElementById('kpiPositivePct').innerText = `${posPct}%`;
-            document.getElementById('kpiSentimentBreakdown').innerText = `${positif} Positif • ${netral} Netral • ${negatif} Negatif`;
-            document.getElementById('kpiReputationScore').innerText = repScore;
-
-            const repLabel = document.getElementById('kpiReputationLabel');
-            if (parseFloat(repScore) >= 8.5) repLabel.innerHTML = '<i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Sangat Baik';
-            else if (parseFloat(repScore) >= 7.0) repLabel.innerHTML = '<i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Kondusif';
-            else repLabel.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5 mr-1 text-bps-orange"></i> Perlu Atensi';
-
-            document.getElementById('kpiAttentionCount').innerText = `${netral + negatif} Berita`;
-            document.getElementById('kpiAttentionDetail').innerText = `${netral} Netral & ${negatif} Negatif`;
-
-            const chronological = [...data].sort((a, b) => a.sortKey - b.sortKey);
-            const validDates = chronological.filter(d => d.sortKey > 0);
-            if (validDates.length > 0) {
-                document.getElementById('dateRangeText').innerText = validDates[0].date === validDates[validDates.length - 1].date
-                    ? validDates[0].date
-                    : `${validDates[0].date} – ${validDates[validDates.length - 1].date}`;
-            } else {
-                document.getElementById('dateRangeText').innerText = '01/01/2026 – Sekarang';
-            }
-
-            const dateGroups = {};
-            chronological.forEach(item => {
-                if (!dateGroups[item.date]) dateGroups[item.date] = { Positif: 0, Netral: 0, Negatif: 0 };
-                dateGroups[item.date][item.sentiment]++;
-            });
-
-            const mediaCounts = {};
-            data.forEach(item => { const m = item.media.trim(); mediaCounts[m] = (mediaCounts[m] || 0) + 1; });
-            const sortedMedia = Object.entries(mediaCounts).sort((a, b) => b[1] - a[1]);
-            const topMedia = sortedMedia.slice(0, 5);
-            const otherMediaCount = sortedMedia.slice(5).reduce((sum, curr) => sum + curr[1], 0);
-            const mediaLabels = topMedia.map(m => m[0]);
-            const mediaValues = topMedia.map(m => m[1]);
-            if (otherMediaCount > 0) { mediaLabels.push('Media Lainnya'); mediaValues.push(otherMediaCount); }
-
-            const topicCounts = {
-                'Pertumbuhan Ekonomi': 0,
-                'Ketenagakerjaan & Kemiskinan': 0,
-                'Pertanian & NTP': 0,
-                'IPM & Pendidikan': 0,
-                'Inflasi & Harga': 0,
-                'Isu Daerah & Umum': 0
-            };
-            data.forEach(item => { if (topicCounts[item.topic] !== undefined) topicCounts[item.topic]++; });
-
-            renderCharts(
-                Object.keys(dateGroups),
-                Object.keys(dateGroups).map(d => dateGroups[d].Positif),
-                Object.keys(dateGroups).map(d => dateGroups[d].Netral),
-                Object.keys(dateGroups).map(d => dateGroups[d].Negatif),
-                mediaLabels,
-                mediaValues,
-                Object.keys(topicCounts),
-                Object.values(topicCounts)
-            );
-            lucide.createIcons();
-        }
-
-        function renderCharts(trendLabels, trendPos, trendNet, trendNeg, mediaLabels, mediaValues, topicLabels, topicValues) {
-            if (sentimentChart) sentimentChart.destroy();
-            if (mediaChart) mediaChart.destroy();
-            if (topicsChart) topicsChart.destroy();
-
-            const isDark = isDarkModeActive();
-            const tickColor = isDark ? '#94A3B8' : '#64748B';
-            const legendColor = isDark ? '#CBD5E1' : '#334155';
-            const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : '#F1F5F9';
-            const doughnutBorder = isDark ? '#111827' : '#ffffff';
-
-            const wrapper = document.getElementById('sentimentChartWrapper');
-            const scrollContainer = document.getElementById('sentimentScrollContainer');
-            if (wrapper && scrollContainer) {
-                const minWidth = Math.max(scrollContainer.clientWidth, trendLabels.length * 65);
-                wrapper.style.width = `${minWidth}px`;
-            }
-
-            const peakVal = Math.max(...trendPos, ...trendNet, ...trendNeg, 3);
-
-            sentimentChart = new Chart(document.getElementById('sentimentTrendChart').getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels: trendLabels,
-                    datasets: [
-                        {
-                            label: 'Positif',
-                            data: trendPos,
-                            borderColor: '#68B92E',
-                            backgroundColor: 'rgba(104, 185, 46, 0.12)',
-                            fill: true,
-                            tension: 0.35,
-                            borderWidth: 2.5,
-                            pointRadius: 3.5,
-                            pointHoverRadius: 6
-                        },
-                        {
-                            label: 'Netral',
-                            data: trendNet,
-                            borderColor: '#008FD5',
-                            backgroundColor: 'transparent',
-                            tension: 0.35,
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            pointRadius: 3,
-                            pointHoverRadius: 6
-                        },
-                        {
-                            label: 'Negatif',
-                            data: trendNeg,
-                            borderColor: '#EB891B',
-                            backgroundColor: 'transparent',
-                            tension: 0.35,
-                            borderWidth: 2,
-                            pointRadius: 3,
-                            pointHoverRadius: 6
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
-                    },
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: {
-                                color: legendColor,
-                                padding: 18,
-                                usePointStyle: true,
-                                boxWidth: 8,
-                                font: { size: 11, weight: '600' }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            suggestedMax: peakVal + 2,
-                            ticks: {
-                                color: tickColor,
-                                stepSize: 1,
-                                precision: 0,
-                                padding: 10
-                            },
-                            grid: {
-                                color: gridColor
-                            }
-                        },
-                        x: {
-                            offset: true,
-                            grid: { display: false },
-                            ticks: {
-                                color: tickColor,
-                                maxRotation: 0,
-                                padding: 10,
-                                font: { size: 11 }
-                            }
-                        }
-                    }
-                }
-            });
-
-            if (scrollContainer) {
-                scrollContainer.scrollLeft = scrollContainer.scrollWidth;
-            }
-
-            mediaChart = new Chart(document.getElementById('mediaShareChart').getContext('2d'), {
-                type: 'doughnut',
-                data: {
-                    labels: mediaLabels,
-                    datasets: [{
-                        data: mediaValues,
-                        backgroundColor: ['#06182E', '#008FD5', '#68B92E', '#EB891B', '#38BDF8', '#CBD5E1'],
-                        borderWidth: 2,
-                        borderColor: doughnutBorder
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { color: legendColor, boxWidth: 10, padding: 12, font: { size: 11, weight: '500' } }
-                        }
-                    },
-                    cutout: '64%'
-                }
-            });
-
-            topicsChart = new Chart(document.getElementById('topicsChart').getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: topicLabels,
-                    datasets: [{
-                        label: 'Jumlah Artikel',
-                        data: topicValues,
-                        backgroundColor: ['#008FD5', '#68B92E', '#EB891B', '#38BDF8', '#84CC16', '#64748B'],
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { color: tickColor, stepSize: 1 }, grid: { color: gridColor } },
-                        x: { grid: { display: false }, ticks: { color: tickColor } }
-                    }
-                }
-            });
-        }
-
-        function renderNewsTable(data) {
-            const tbody = document.getElementById('newsTableBody');
-            tbody.innerHTML = '';
-            if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada berita yang sesuai dengan filter.</td></tr>`;
-                document.getElementById('showingCount').innerText = `Menampilkan 0 dari ${allNewsData.length} berita`;
-                return;
-            }
-            data.forEach(item => {
-                const badgeColor = item.sentiment === 'Positif'
-                    ? 'bg-[#68B92E]/15 text-bps-greenDark border border-[#68B92E]/30'
-                    : (item.sentiment === 'Negatif'
-                        ? 'bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30'
-                        : 'bg-slate-100 text-slate-700 border border-slate-200');
-                const safeHref = getSafeUrl(item.link);
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50 transition';
-
-                const tdDate = document.createElement('td');
-                tdDate.className = 'px-4 py-3.5 whitespace-nowrap text-slate-500 font-medium';
-                tdDate.textContent = item.date;
-
-                const tdTitle = document.createElement('td');
-                tdTitle.className = 'px-4 py-3.5 font-semibold text-slate-900 max-w-md';
-                const titleLink = document.createElement('a');
-                titleLink.href = safeHref;
-                titleLink.target = '_blank';
-                titleLink.rel = 'noopener noreferrer';
-                titleLink.className = 'hover:text-bps-blue hover:underline transition';
-                titleLink.textContent = item.title;
-                tdTitle.appendChild(titleLink);
-
-                const tdMedia = document.createElement('td');
-                tdMedia.className = 'px-4 py-3.5 whitespace-nowrap';
-                const mediaSpan = document.createElement('span');
-                mediaSpan.className = 'font-semibold text-slate-700';
-                mediaSpan.textContent = item.media;
-                tdMedia.appendChild(mediaSpan);
-
-                const tdTopic = document.createElement('td');
-                tdTopic.className = 'px-4 py-3.5 whitespace-nowrap';
-                const topicSpan = document.createElement('span');
-                topicSpan.className = 'bg-[#008FD5]/10 text-bps-blue px-2 py-0.5 rounded text-[11px] font-semibold';
-                topicSpan.textContent = item.topic;
-                tdTopic.appendChild(topicSpan);
-
-                const tdSentiment = document.createElement('td');
-                tdSentiment.className = 'px-4 py-3.5 whitespace-nowrap text-center';
-                const sentimentSpan = document.createElement('span');
-                sentimentSpan.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeColor}`;
-                sentimentSpan.textContent = item.sentiment;
-                tdSentiment.appendChild(sentimentSpan);
-
-                const tdAction = document.createElement('td');
-                tdAction.className = 'px-4 py-3.5 whitespace-nowrap text-right';
-                const actionWrap = document.createElement('div');
-                actionWrap.className = 'inline-flex items-center gap-2';
-
-                const analysisBtn = document.createElement('button');
-                analysisBtn.type = 'button';
-                analysisBtn.className = 'px-2.5 py-1 rounded-md bg-[#008FD5]/10 text-bps-blue hover:bg-[#008FD5]/20 font-semibold text-xs inline-flex items-center gap-1 transition';
-                analysisBtn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Analisis</span>';
-                analysisBtn.addEventListener('click', () => openAnalysisModal(item.id));
-
-                const extLink = document.createElement('a');
-                extLink.href = safeHref;
-                extLink.target = '_blank';
-                extLink.rel = 'noopener noreferrer';
-                extLink.className = 'text-slate-400 hover:text-bps-blue p-1 rounded hover:bg-slate-100 transition';
-                extLink.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
-
-                actionWrap.append(analysisBtn, extLink);
-                tdAction.appendChild(actionWrap);
-
-                tr.append(tdDate, tdTitle, tdMedia, tdTopic, tdSentiment, tdAction);
-                tbody.appendChild(tr);
-            });
-            document.getElementById('showingCount').innerText = `Menampilkan ${data.length} dari ${allNewsData.length} berita`;
-            lucide.createIcons();
-        }
-
-        function filterNewsTable() {
-            const searchVal = document.getElementById('searchInput').value.toLowerCase();
-            const sentimentVal = document.getElementById('sentimentFilter').value;
-            const topicVal = document.getElementById('topicFilter').value;
-            const filtered = allNewsData.filter(item => {
-                return (item.title.toLowerCase().includes(searchVal) || item.media.toLowerCase().includes(searchVal)) &&
-                       (sentimentVal === 'ALL' || item.sentiment === sentimentVal) &&
-                       (topicVal === 'ALL' || item.topic === topicVal);
-            });
-            renderNewsTable(filtered);
-        }
-
-        function openAnalysisModal(id) {
-            const item = allNewsData.find(d => d.id === id);
-            if (!item) return;
-            document.getElementById('modalDate').textContent = item.date;
-            document.getElementById('modalMedia').textContent = item.media;
-            document.getElementById('modalTitle').textContent = item.title;
-            document.getElementById('modalBody').textContent = item.analisis;
-            document.getElementById('modalExternalLink').href = getSafeUrl(item.link);
-            const badge = document.getElementById('modalSentimentBadge');
-            badge.textContent = item.sentiment;
-            badge.className = item.sentiment === 'Positif'
-                ? 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#68B92E]/15 text-bps-greenDark'
-                : (item.sentiment === 'Negatif'
-                    ? 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#EB891B]/15 text-bps-orangeDark'
-                    : 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-800');
-            document.getElementById('analysisModal').classList.remove('hidden');
-            document.getElementById('analysisModal').classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeAnalysisModal() {
-            document.getElementById('analysisModal').classList.add('hidden');
-            document.getElementById('analysisModal').classList.remove('flex');
-        }
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = message;
-            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'); }, 3500);
-        }
-
-        // =========================================================================
-        // GUARD TOKEN AKHIR (POST-LOAD SESSION VERIFICATION & RBAC INIT)
-        // =========================================================================
-        (async function lateRuwaiAuthGuard() {
-            const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
-            if (!session) {
-                logoutSession();
-                return;
-            }
-
-            // Verifikasi sesi token ke backend Apps Script sebelum membuka antarmuka
-            try {
-                const res = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'verify_session',
-                        step: 'verify_session',
-                        token: session.token,
-                        email: session.email
-                    })
-                });
-                if (res.ok) {
-                    const check = await res.json();
-                    if (check && (check.unauthorized || check.status === 'unauthorized' || check.status === 'invalid' || check.status === 'expired' || check.valid === false)) {
-                        logoutSession();
-                        return;
-                    }
-                    if (check && check.role) {
-                        const freshRole = String(check.role).trim().toLowerCase();
-                        const freshSatker = String(check.satker || session.satker).trim();
-                        localStorage.setItem(RUWAI_KEYS.role, freshRole);
-                        localStorage.setItem(RUWAI_KEYS.satker, freshSatker);
-                        session.role = freshRole;
-                        session.satker = freshSatker;
-                        session.isAdmin = ['superadmin', 'admin', 'admin_utama'].includes(freshRole);
-                    }
-                }
-            } catch (_) {
-                // Jika Apps Script belum mengekspos verify_session, validasi berlanjut saat fetchLiveMonitoringData
-            }
-
-            unlockPortal(session);
-        })();
-    </script>
 </body>
 </html>
