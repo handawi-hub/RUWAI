@@ -1135,6 +1135,41 @@
             }
         }
 
+        function resolveReportDownloadUrl(result, format) {
+            const nested = (result && typeof result.data === 'object' && result.data) ? result.data : {};
+            const candidates = [
+                result.fileUrl,
+                result.docUrl,
+                result.url,
+                result.downloadUrl,
+                result.pdfUrl,
+                result.slideUrl,
+                result.slidesUrl,
+                result.driveUrl,
+                result.link,
+                nested.fileUrl,
+                nested.docUrl,
+                nested.url,
+                nested.downloadUrl,
+                nested.link
+            ];
+
+            for (const candidate of candidates) {
+                const checked = getSafeUrl(candidate);
+                if (checked !== '#') return checked;
+            }
+
+            // Fallback: jika backend hanya mengembalikan fileId / id Google Drive
+            const rawId = String(result.fileId || result.docId || result.id || nested.fileId || nested.id || '').trim();
+            if (/^[a-zA-Z0-9_-]{20,}$/.test(rawId)) {
+                if (format === 'slides') return `https://docs.google.com/presentation/d/${rawId}/edit`;
+                if (format === 'docx') return `https://docs.google.com/document/d/${rawId}/edit`;
+                return `https://drive.google.com/file/d/${rawId}/view`;
+            }
+
+            return '#';
+        }
+
         async function generateExecutiveReport() {
             const session = getActiveRuwaiSession();
             if (!session) {
@@ -1195,8 +1230,9 @@
                     throw new Error(result.error || 'Gagal menyusun laporan eksekutif.');
                 }
 
-               const safeUrl = getSafeUrl(result.fileUrl || result.docUrl || result.url);
-                const fileTitle = result.fileTitle || result.title || 'Laporan Eksekutif RUWAI';
+                const safeUrl = resolveReportDownloadUrl(result, format);
+                const hasValidUrl = safeUrl !== '#';
+                const fileTitle = result.fileTitle || result.title || result.fileName || 'Laporan Eksekutif RUWAI';
                 const st = result.stats || result.summary || result || {};
                 const totalBerita = result.totalBerita ?? st.total ?? allNewsData.length;
                 const pos = st.positif ?? st.Positif ?? 0;
@@ -1207,16 +1243,23 @@
                     ? ` (${totalBerita} berita: ${pos} Positif, ${net} Netral, ${neg} Negatif)`
                     : (totalBerita ? ` (${totalBerita} berita diproses)` : '');
 
+                const actionHtml = hasValidUrl
+                    ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bps-green hover:bg-bps-greenDark text-white font-semibold shrink-0 transition">
+                           <span>Buka / Unduh</span>
+                           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                       </a>`
+                    : `<a href="https://drive.google.com/drive/recent" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white font-semibold shrink-0 transition" title="URL langsung belum dikirim server; buka Google Drive Terbaru">
+                           <span>Cek di Google Drive</span>
+                           <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                       </a>`;
+
                 statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-[#68B92E]/10 text-bps-greenDark border-[#68B92E]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
                 statusBox.innerHTML = `
                     <div class="flex items-start sm:items-center gap-2">
                         <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5 sm:mt-0"></i>
                         <span><strong>${fileTitle}</strong> berhasil dibuat${statsDetail}.</span>
                     </div>
-                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bps-green hover:bg-bps-greenDark text-white font-semibold shrink-0 transition">
-                        <span>Buka / Unduh</span>
-                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                    </a>
+                    ${actionHtml}
                 `;
                 lucide.createIcons();
                 showToast(`Laporan ${format.toUpperCase()} berhasil dibuat!`);
