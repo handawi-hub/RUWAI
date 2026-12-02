@@ -1195,12 +1195,23 @@
                     throw new Error(result.error || 'Gagal menyusun laporan eksekutif.');
                 }
 
-                const safeUrl = getSafeUrl(result.fileUrl);
+               const safeUrl = getSafeUrl(result.fileUrl || result.docUrl || result.url);
+                const fileTitle = result.fileTitle || result.title || 'Laporan Eksekutif RUWAI';
+                const st = result.stats || result.summary || result || {};
+                const totalBerita = result.totalBerita ?? st.total ?? allNewsData.length;
+                const pos = st.positif ?? st.Positif ?? 0;
+                const net = st.netral ?? st.Netral ?? 0;
+                const neg = st.negatif ?? st.Negatif ?? 0;
+
+                const statsDetail = (st.positif !== undefined || st.Positif !== undefined)
+                    ? ` (${totalBerita} berita: ${pos} Positif, ${net} Netral, ${neg} Negatif)`
+                    : (totalBerita ? ` (${totalBerita} berita diproses)` : '');
+
                 statusBox.className = 'mt-3.5 p-3 rounded-lg text-xs border bg-[#68B92E]/10 text-bps-greenDark border-[#68B92E]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
                 statusBox.innerHTML = `
                     <div class="flex items-start sm:items-center gap-2">
                         <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5 sm:mt-0"></i>
-                        <span><strong>${result.fileTitle}</strong> siap (${result.totalBerita} berita: ${result.stats.positif} Positif, ${result.stats.netral} Netral, ${result.stats.negatif} Negatif).</span>
+                        <span><strong>${fileTitle}</strong> berhasil dibuat${statsDetail}.</span>
                     </div>
                     <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bps-green hover:bg-bps-greenDark text-white font-semibold shrink-0 transition">
                         <span>Buka / Unduh</span>
