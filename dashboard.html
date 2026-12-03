@@ -112,7 +112,7 @@
             overflow-x: hidden;
         }
 
-        /* GPU-accelerated fixed background layer (menggantikan background-attachment: fixed yang berat di HP) */
+        /* GPU-accelerated fixed background layer (mencegah repaint saat scroll di HP) */
         body::before {
             content: '';
             position: fixed;
@@ -1871,7 +1871,7 @@
                 clearTimeout(timeoutId);
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const rawData = await response.json();
-                if (rawData && (rawData.unauthorized || rawData.status === 'unauthorized')) { logoutSession(); return; }
+                if (rawData && (rawData.unauthorized === true || rawData.status === 'unauthorized')) { logoutSession(); return; }
                 if (!Array.isArray(rawData)) throw new Error(rawData.error || 'Format JSON bukan array berita');
                 allNewsData = rawData.map((row, idx) => { const parsedDate = parseSheetDate(row.tanggal), sentiment = extractSentiment(row.analisis), topic = detectTopic(row.judul, row.analisis); return { id: idx + 1, date: parsedDate.display, sortKey: parsedDate.sortKey, title: row.judul || '(Tanpa Judul)', media: row.media || 'Media Daring', link: getSafeUrl(row.link), analisis: row.analisis || 'Belum ada analisis AI.', sentiment, topic }; }).filter(item => item.sortKey >= START_MONITORING_TS);
                 allNewsData.sort((a, b) => b.sortKey - a.sortKey);
@@ -1902,7 +1902,7 @@
                 clearTimeout(timeoutId);
                 if (!response.ok) return;
                 const data = await response.json();
-                if (data && (data.unauthorized || data.status === 'unauthorized')) { logoutSession(); return; }
+                if (data && (data.unauthorized === true || data.status === 'unauthorized')) { logoutSession(); return; }
                 if (data.agents && Array.isArray(data.agents)) {
                     data.agents.forEach(agent => {
                         const agentKey = String(agent.id || '').toLowerCase(), badgeEl = document.getElementById(`status-${agentKey}`);
@@ -2025,7 +2025,6 @@
                     ctx.lineTo(x, y);
                     ctx.stroke();
 
-                    // Halo ringan tanpa shadowBlur mahal
                     ctx.fillStyle = col.glow.replace(/0\.\d+\)/, '0.28)');
                     ctx.beginPath();
                     ctx.arc(x, y, 7.5, 0, Math.PI * 2);
@@ -2061,7 +2060,6 @@
             let lastTs = performance.now();
             function step(now) {
                 const dt = (now - lastTs) / 1000;
-                // Batasi maksimal 30fps saat di layar HP & jeda penuh saat di-scroll atau di luar viewport
                 if (dt >= 0.032) {
                     lastTs = now;
                     if (isTrendChartVisible && !isUserScrolling && !document.hidden) {
@@ -2313,21 +2311,35 @@
 
         function showToast(message) { const toast = document.getElementById('toast'); document.getElementById('toastMessage').textContent = message; toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none'); setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'); }, 3500); }
 
+        /* SAFE SESSION BOOTSTRAP (TIDAK AUTO-LOGOUT JIKA HANDLER VERIFY_SESSION TIDAK ADA) */
         function bootRuwaiDashboard() {
             const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
-            if (!session) { logoutSession(); return; }
+            if (!session) {
+                console.warn('[RUWAI Auth] Token/email tidak ditemukan di localStorage.');
+                logoutSession();
+                return;
+            }
 
             unlockPortal(session);
 
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'verify_session', step: 'verify_session', token: session.token, email: session.email })
+                body: JSON.stringify({
+                    action: 'verify_session',
+                    token: session.token,
+                    sessionToken: session.token,
+                    email: session.email
+                })
             })
             .then(res => res.ok ? res.json() : null)
             .then(check => {
                 if (!check) return;
-                if (check.unauthorized || check.status === 'unauthorized' || check.status === 'invalid' || check.status === 'expired' || check.valid === false) {
+                if (check.error && /unknown|invalid action|tidak dikenal/i.test(String(check.error))) {
+                    return;
+                }
+                if (check.unauthorized === true || check.status === 'unauthorized' || check.status === 'expired') {
+                    console.warn('[RUWAI Auth] Sesi ditolak server:', check);
                     logoutSession();
                     return;
                 }
