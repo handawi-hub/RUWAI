@@ -83,74 +83,95 @@
     
     <style>
         :root {
-            --glass-bg: rgba(255, 255, 255, 0.74);
-            --glass-bg-elevated: rgba(255, 255, 255, 0.86);
-            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-bg: rgba(255, 255, 255, 0.84);
+            --glass-bg-elevated: rgba(255, 255, 255, 0.90);
+            --glass-border: rgba(255, 255, 255, 0.95);
             --glass-border-subtle: rgba(148, 163, 184, 0.24);
-            --glass-shadow: 0 12px 32px -12px rgba(6, 24, 46, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
-            --glass-shadow-hover: 0 20px 40px -14px rgba(0, 143, 213, 0.18), inset 0 1px 0 0 rgba(255, 255, 255, 1);
+            --glass-shadow: 0 8px 24px -10px rgba(6, 24, 46, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+            --glass-shadow-hover: 0 16px 32px -12px rgba(0, 143, 213, 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 1);
         }
 
         html.dark {
-            --glass-bg: rgba(15, 23, 42, 0.68);
-            --glass-bg-elevated: rgba(15, 23, 42, 0.84);
+            --glass-bg: rgba(15, 23, 42, 0.82);
+            --glass-bg-elevated: rgba(15, 23, 42, 0.90);
             --glass-border: rgba(255, 255, 255, 0.09);
             --glass-border-subtle: rgba(51, 65, 85, 0.55);
-            --glass-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-            --glass-shadow-hover: 0 22px 44px -12px rgba(0, 143, 213, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+            --glass-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+            --glass-shadow-hover: 0 18px 34px -12px rgba(0, 143, 213, 0.24), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            transition: background-color 0.2s ease, color 0.2s ease;
+            background-color: #EEF3F9;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* GPU-accelerated fixed background layer (menggantikan background-attachment: fixed yang berat di HP) */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            transform: translateZ(0);
+            will-change: transform;
             background-color: #EEF3F9;
             background-image:
-                radial-gradient(at 8% 6%, rgba(0, 143, 213, 0.12) 0px, transparent 42%),
-                radial-gradient(at 92% 10%, rgba(104, 185, 46, 0.10) 0px, transparent 40%),
-                radial-gradient(at 82% 88%, rgba(235, 137, 27, 0.09) 0px, transparent 45%),
-                radial-gradient(at 15% 85%, rgba(0, 143, 213, 0.08) 0px, transparent 45%);
-            background-attachment: fixed;
+                radial-gradient(at 8% 6%, rgba(0, 143, 213, 0.11) 0px, transparent 42%),
+                radial-gradient(at 92% 10%, rgba(104, 185, 46, 0.09) 0px, transparent 40%),
+                radial-gradient(at 82% 88%, rgba(235, 137, 27, 0.08) 0px, transparent 45%),
+                radial-gradient(at 15% 85%, rgba(0, 143, 213, 0.07) 0px, transparent 45%);
         }
 
         html.dark body {
             background-color: #070D19;
+        }
+
+        html.dark body::before {
+            background-color: #070D19;
             background-image:
-                radial-gradient(at 10% 5%, rgba(0, 143, 213, 0.18) 0px, transparent 45%),
-                radial-gradient(at 90% 12%, rgba(104, 185, 46, 0.11) 0px, transparent 42%),
-                radial-gradient(at 85% 90%, rgba(235, 137, 27, 0.11) 0px, transparent 46%),
+                radial-gradient(at 10% 5%, rgba(0, 143, 213, 0.16) 0px, transparent 45%),
+                radial-gradient(at 90% 12%, rgba(104, 185, 46, 0.10) 0px, transparent 42%),
+                radial-gradient(at 85% 90%, rgba(235, 137, 27, 0.10) 0px, transparent 46%),
                 radial-gradient(at 12% 88%, rgba(6, 24, 46, 0.65) 0px, transparent 50%);
         }
 
         @keyframes portalEnter {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translate3d(0, 6px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
-        .animate-portal-enter { animation: portalEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .animate-portal-enter { animation: portalEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
         @keyframes sectionFade {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translate3d(0, 4px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
-        .section-fade-in { animation: sectionFade 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .section-fade-in { animation: sectionFade 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
         .tabular-nums { font-variant-numeric: tabular-nums; }
 
-        /* LIQUID GLASS HEADER */
+        /* LIQUID GLASS HEADER (GPU COMPOSITED) */
         .liquid-glass-header {
             position: sticky; top: 0; z-index: 40;
+            transform: translateZ(0);
             background: var(--glass-bg-elevated);
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            backdrop-filter: blur(12px) saturate(150%);
+            -webkit-backdrop-filter: blur(12px) saturate(150%);
             border-bottom: 1px solid var(--glass-border-subtle);
-            box-shadow: var(--glass-shadow);
+            box-shadow: 0 6px 20px -8px rgba(6, 24, 46, 0.10);
             overflow: hidden;
-            transition: background 0.25s ease, box-shadow 0.25s ease;
         }
         .liquid-glass-header::before {
             content: ''; position: absolute; inset: 0;
-            background: radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.14) 0%, transparent 45%),
-                        radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.11) 0%, transparent 48%),
-                        radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.12) 0%, transparent 45%);
+            background: radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.12) 0%, transparent 45%),
+                        radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.09) 0%, transparent 48%),
+                        radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.10) 0%, transparent 45%);
             pointer-events: none; z-index: 0;
         }
         .liquid-glass-spotlight {
@@ -163,56 +184,60 @@
             background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
                         rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.35) 45%, transparent 75%);
         }
-        .liquid-glass-header:hover .liquid-glass-spotlight { opacity: 1; }
+        @media (hover: hover) {
+            .liquid-glass-header:hover .liquid-glass-spotlight { opacity: 1; }
+        }
 
         .glass-logo-pill {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.94);
             border: 1px solid rgba(255, 255, 255, 1);
-            box-shadow: 0 6px 16px rgba(6, 24, 46, 0.08), inset 0 1px 1px rgba(255, 255, 255, 1);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            box-shadow: 0 4px 12px rgba(6, 24, 46, 0.07);
         }
         html.dark .glass-logo-pill {
-            background: rgba(15, 23, 42, 0.92);
+            background: rgba(15, 23, 42, 0.94);
             border: 1px solid rgba(51, 65, 85, 0.85);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
         }
-        .glass-logo-pill:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 10px 22px rgba(0, 143, 213, 0.18); }
 
         .glass-pill-surface {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(14px) saturate(160%);
-            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            background: rgba(255, 255, 255, 0.78);
             border: 1px solid var(--glass-border-subtle);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-            transition: all 0.25s ease;
         }
         html.dark .glass-pill-surface {
-            background: rgba(30, 41, 59, 0.68);
+            background: rgba(30, 41, 59, 0.78);
             border: 1px solid rgba(51, 65, 85, 0.75);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
-        .glass-btn-action { transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-        .glass-btn-action:hover { transform: translateY(-1.5px); }
-        .glass-btn-action:active { transform: translateY(0); }
+        .glass-btn-action { transition: transform 0.18s ease, background-color 0.18s ease; }
+        .glass-btn-action:active { transform: scale(0.98); }
 
-        /* UNIVERSAL GLASS CARD */
+        /* UNIVERSAL GLASS CARD (RINGAN DI MOBILE, BLUR HANYA DI DESKTOP) */
         .glass-card {
             position: relative;
             background: var(--glass-bg);
-            backdrop-filter: blur(20px) saturate(175%);
-            -webkit-backdrop-filter: blur(20px) saturate(175%);
             border: 1px solid var(--glass-border);
             outline: 1px solid var(--glass-border-subtle);
             box-shadow: var(--glass-shadow);
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                        box-shadow 0.28s ease,
-                        border-color 0.28s ease,
-                        background-color 0.28s ease;
+            contain: layout style;
         }
-        .glass-card-interactive:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--glass-shadow-hover);
+        @media (min-width: 768px) {
+            .glass-card {
+                backdrop-filter: blur(16px) saturate(160%);
+                -webkit-backdrop-filter: blur(16px) saturate(160%);
+                transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            }
+            .glass-card-interactive:hover {
+                transform: translateY(-3px);
+                box-shadow: var(--glass-shadow-hover);
+            }
+        }
+
+        /* Off-screen rendering optimization untuk bagian bawah halaman */
+        .cv-auto-section {
+            content-visibility: auto;
+            contain-intrinsic-size: 1px 320px;
         }
 
         /* LIGHTWEIGHT GLASS TOOLTIP FOR CHARTS */
@@ -220,11 +245,9 @@
             position: absolute;
             pointer-events: none;
             z-index: 30;
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px) saturate(170%);
-            -webkit-backdrop-filter: blur(12px) saturate(170%);
-            border: 1px solid rgba(0, 143, 213, 0.28);
-            box-shadow: 0 8px 20px -6px rgba(6, 24, 46, 0.14);
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(0, 143, 213, 0.30);
+            box-shadow: 0 6px 16px -4px rgba(6, 24, 46, 0.14);
             color: #0F172A;
             padding: 6px 10px;
             border-radius: 10px;
@@ -236,286 +259,183 @@
             transition: opacity 0.14s ease, transform 0.14s ease;
         }
         html.dark .chart-lite-tooltip {
-            background: rgba(15, 23, 42, 0.82);
-            border: 1px solid rgba(56, 189, 248, 0.32);
-            box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.45);
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.45);
             color: #F1F5F9;
         }
 
         /* ELEGANT GLASS + GLOW LIGHT MONITORING TABLE */
         .glass-monitoring-table-wrap {
             position: relative;
-            background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(240, 249, 255, 0.74) 55%, rgba(248, 250, 252, 0.80) 100%);
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(240, 249, 255, 0.86) 55%, rgba(248, 250, 252, 0.90) 100%);
             border: 1px solid rgba(0, 143, 213, 0.28);
-            box-shadow:
-                0 20px 48px -16px rgba(0, 143, 213, 0.20),
-                0 0 36px -8px rgba(0, 143, 213, 0.16),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 30px -12px rgba(0, 143, 213, 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
             overflow: hidden;
         }
         html.dark .glass-monitoring-table-wrap {
-            background: linear-gradient(155deg, rgba(11, 22, 41, 0.84) 0%, rgba(6, 18, 36, 0.88) 55%, rgba(15, 23, 42, 0.82) 100%);
+            background: linear-gradient(155deg, rgba(11, 22, 41, 0.90) 0%, rgba(6, 18, 36, 0.92) 55%, rgba(15, 23, 42, 0.90) 100%);
             border: 1px solid rgba(56, 189, 248, 0.28);
-            box-shadow:
-                0 24px 54px -16px rgba(0, 0, 0, 0.75),
-                0 0 42px -8px rgba(0, 143, 213, 0.28),
-                inset 0 1px 0 0 rgba(56, 189, 248, 0.18);
-        }
-        .glass-monitoring-table-wrap::before {
-            content: '';
-            position: absolute;
-            top: -80px;
-            left: 12%;
-            width: 340px;
-            height: 180px;
-            background: radial-gradient(circle, rgba(0, 143, 213, 0.22) 0%, transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-        }
-        .glass-monitoring-table-wrap::after {
-            content: '';
-            position: absolute;
-            bottom: -70px;
-            right: 10%;
-            width: 300px;
-            height: 170px;
-            background: radial-gradient(circle, rgba(104, 185, 46, 0.15) 0%, transparent 70%);
-            pointer-events: none;
-            z-index: 0;
+            box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(56, 189, 248, 0.18);
         }
         .glass-table-head {
             background: linear-gradient(90deg, rgba(0, 143, 213, 0.12) 0%, rgba(6, 24, 46, 0.06) 50%, rgba(104, 185, 46, 0.10) 100%);
-            backdrop-filter: blur(14px);
             border-bottom: 1px solid rgba(0, 143, 213, 0.22);
         }
         html.dark .glass-table-head {
-            background: linear-gradient(90deg, rgba(0, 143, 213, 0.22) 0%, rgba(15, 23, 42, 0.75) 50%, rgba(104, 185, 46, 0.14) 100%);
+            background: linear-gradient(90deg, rgba(0, 143, 213, 0.22) 0%, rgba(15, 23, 42, 0.85) 50%, rgba(104, 185, 46, 0.14) 100%);
             border-bottom: 1px solid rgba(56, 189, 248, 0.25);
         }
         .monitoring-row {
             position: relative;
-            transition: background-color 0.22s ease, box-shadow 0.22s ease;
+            transition: background-color 0.18s ease;
         }
-        .monitoring-row:hover {
-            background: linear-gradient(90deg, rgba(0, 143, 213, 0.09) 0%, rgba(255, 255, 255, 0.65) 50%, rgba(0, 143, 213, 0.06) 100%);
-            box-shadow: inset 3px 0 0 #008FD5, 0 4px 18px -6px rgba(0, 143, 213, 0.22);
-        }
-        html.dark .monitoring-row:hover {
-            background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.65) 50%, rgba(0, 143, 213, 0.10) 100%);
-            box-shadow: inset 3px 0 0 #38BDF8, 0 4px 20px -6px rgba(56, 189, 248, 0.25);
+        @media (hover: hover) {
+            .monitoring-row:hover {
+                background: linear-gradient(90deg, rgba(0, 143, 213, 0.09) 0%, rgba(255, 255, 255, 0.65) 50%, rgba(0, 143, 213, 0.06) 100%);
+                box-shadow: inset 3px 0 0 #008FD5;
+            }
+            html.dark .monitoring-row:hover {
+                background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.65) 50%, rgba(0, 143, 213, 0.10) 100%);
+                box-shadow: inset 3px 0 0 #38BDF8;
+            }
         }
 
-        /* LEFT GLASS SIDEBAR PANEL WITH GLOW LIGHT */
+        /* LEFT GLASS SIDEBAR PANEL */
         .glass-sidebar-panel {
             position: relative;
-            background: linear-gradient(165deg, rgba(255, 255, 255, 0.82) 0%, rgba(241, 245, 249, 0.72) 100%);
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.92);
-            box-shadow:
-                0 18px 40px -14px rgba(0, 143, 213, 0.16),
-                0 0 28px -6px rgba(0, 143, 213, 0.12),
-                inset 0 1px 0 0 rgba(255, 255, 255, 1);
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.90) 0%, rgba(241, 245, 249, 0.86) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 26px -12px rgba(0, 143, 213, 0.14), inset 0 1px 0 0 rgba(255, 255, 255, 1);
             overflow: hidden;
         }
         html.dark .glass-sidebar-panel {
-            background: linear-gradient(165deg, rgba(15, 23, 42, 0.80) 0%, rgba(7, 13, 25, 0.88) 100%);
+            background: linear-gradient(165deg, rgba(15, 23, 42, 0.88) 0%, rgba(7, 13, 25, 0.92) 100%);
             border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow:
-                0 20px 44px -14px rgba(0, 0, 0, 0.65),
-                0 0 32px -6px rgba(0, 143, 213, 0.24),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
         }
-        .glass-sidebar-panel::before {
-            content: '';
-            position: absolute;
-            top: -40px;
-            left: -40px;
-            width: 160px;
-            height: 160px;
-            background: radial-gradient(circle, rgba(0, 143, 213, 0.28) 0%, transparent 70%);
-            pointer-events: none;
-            animation: sidebarOrbFloat 7s ease-in-out infinite alternate;
-        }
-        .glass-sidebar-panel::after {
-            content: '';
-            position: absolute;
-            bottom: -40px;
-            right: -30px;
-            width: 150px;
-            height: 150px;
-            background: radial-gradient(circle, rgba(104, 185, 46, 0.20) 0%, transparent 70%);
-            pointer-events: none;
-            animation: sidebarOrbFloat 9s ease-in-out infinite alternate-reverse;
-        }
-        @keyframes sidebarOrbFloat {
-            0% { transform: translate(0, 0) scale(1); opacity: 0.75; }
-            100% { transform: translate(16px, 18px) scale(1.15); opacity: 1; }
+        @media (min-width: 768px) {
+            .glass-sidebar-panel {
+                backdrop-filter: blur(18px) saturate(170%);
+                -webkit-backdrop-filter: blur(18px) saturate(170%);
+            }
+            .glass-sidebar-panel::before {
+                content: ''; position: absolute; top: -40px; left: -40px; width: 160px; height: 160px;
+                background: radial-gradient(circle, rgba(0, 143, 213, 0.24) 0%, transparent 70%);
+                pointer-events: none;
+            }
         }
 
-        .sidebar-nav-btn {
-            position: relative;
-            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+        .sidebar-nav-btn { position: relative; transition: background-color 0.2s ease, transform 0.2s ease; }
         .sidebar-nav-btn.active {
             background: linear-gradient(135deg, #008FD5 0%, #0073AD 100%);
             color: #FFFFFF !important;
-            box-shadow:
-                0 8px 20px -4px rgba(0, 143, 213, 0.50),
-                0 0 16px rgba(56, 189, 248, 0.35),
-                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            box-shadow: 0 6px 16px -4px rgba(0, 143, 213, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.25);
-        }
-        .sidebar-nav-btn:not(.active):hover {
-            background: rgba(0, 143, 213, 0.10);
-            transform: translateX(3px);
-        }
-        html.dark .sidebar-nav-btn:not(.active):hover {
-            background: rgba(56, 189, 248, 0.12);
         }
 
         @keyframes pulse-glow {
             0%, 100% { box-shadow: 0 0 0 0 rgba(0, 143, 213, 0.45), var(--glass-shadow); }
-            50% { box-shadow: 0 0 0 8px rgba(0, 143, 213, 0), var(--glass-shadow); }
+            50% { box-shadow: 0 0 0 6px rgba(0, 143, 213, 0), var(--glass-shadow); }
         }
-        .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+        .pulse-glow { animation: pulse-glow 1.8s ease-in-out 2; }
 
         .sparkline-svg { width: 100%; height: 34px; overflow: visible; }
         .sparkline-path { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
         /* HERO CARD - ISU HOT */
         .hero-card-gradient {
-            background: linear-gradient(135deg, rgba(6, 24, 46, 0.94) 0%, rgba(0, 115, 173, 0.90) 55%, rgba(0, 143, 213, 0.88) 100%);
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            background: linear-gradient(135deg, #06182E 0%, #00669B 55%, #008FD5 100%);
             border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 20px 44px -15px rgba(6, 24, 46, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+            box-shadow: 0 14px 32px -12px rgba(6, 24, 46, 0.32), inset 0 1px 0 0 rgba(255, 255, 255, 0.26);
             position: relative; overflow: hidden;
+            contain: layout style paint;
         }
         .hero-card-gradient::before {
             content: ''; position: absolute; inset: 0;
-            background: radial-gradient(circle at 84% 18%, rgba(104, 185, 46, 0.38) 0%, transparent 48%),
-                        radial-gradient(circle at 18% 85%, rgba(235, 137, 27, 0.26) 0%, transparent 50%);
+            background: radial-gradient(circle at 84% 18%, rgba(104, 185, 46, 0.34) 0%, transparent 48%),
+                        radial-gradient(circle at 18% 85%, rgba(235, 137, 27, 0.22) 0%, transparent 50%);
             pointer-events: none;
-        }
-        .hero-card-gradient::after {
-            content: ''; position: absolute; inset: 0;
-            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-            pointer-events: none; opacity: 0.45;
         }
 
         /* INSIGHTS PANEL */
         .insights-panel {
             position: relative;
             z-index: 1;
-            background: linear-gradient(165deg, rgba(6, 24, 46, 0.94) 0%, rgba(4, 16, 31, 0.97) 100%);
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            background: linear-gradient(165deg, #06182E 0%, #04101F 100%);
             border: 1px solid rgba(56, 189, 248, 0.24);
-            box-shadow: 0 18px 40px -14px rgba(4, 16, 31, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+            box-shadow: 0 14px 32px -12px rgba(4, 16, 31, 0.42), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
             color: #F8FAFC;
+            contain: layout style paint;
         }
         .insights-panel::before {
             content: ''; position: absolute; inset: 0; border-radius: inherit;
-            background: radial-gradient(circle at 50% 0%, rgba(0, 143, 213, 0.32) 0%, transparent 62%);
+            background: radial-gradient(circle at 50% 0%, rgba(0, 143, 213, 0.28) 0%, transparent 62%);
             pointer-events: none;
         }
         .insight-item {
             background: rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .insight-item:hover {
-            background: rgba(255, 255, 255, 0.11);
-            border-color: rgba(56, 189, 248, 0.45);
-            transform: translateX(4px);
         }
 
         /* TOPIC TRENDING CARDS */
-        .topic-card {
-            position: relative; overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .topic-card:hover { transform: translateY(-4px); box-shadow: var(--glass-shadow-hover); }
+        .topic-card { position: relative; overflow: hidden; }
         .topic-card::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
             background: linear-gradient(90deg, #008FD5, #68B92E, #EB891B);
         }
 
-        /* HOVER GLASS TOOLTIP */
-        .kpi-tooltip {
-            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(4px);
-            background: rgba(6, 24, 46, 0.94);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            color: white; padding: 0.45rem 0.75rem;
-            border-radius: 0.65rem; font-size: 0.72rem; font-weight: 500; white-space: nowrap;
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-            z-index: 25; margin-bottom: 0.5rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+        /* HOVER GLASS TOOLTIP (DESKTOP ONLY) */
+        .kpi-tooltip { display: none; }
+        @media (hover: hover) and (min-width: 768px) {
+            .kpi-tooltip {
+                display: block; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(4px);
+                background: rgba(6, 24, 46, 0.94); border: 1px solid rgba(56, 189, 248, 0.35);
+                color: white; padding: 0.45rem 0.75rem; border-radius: 0.65rem; font-size: 0.72rem; font-weight: 500; white-space: nowrap;
+                opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 25; margin-bottom: 0.5rem;
+            }
+            .kpi-card:hover .kpi-tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
         }
-        .kpi-tooltip::after {
-            content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-            border: 5px solid transparent; border-top-color: rgba(6, 24, 46, 0.94);
-        }
-        .kpi-card:hover .kpi-tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         /* GLASS MODAL */
         .glass-modal-panel {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(26px) saturate(190%);
-            -webkit-backdrop-filter: blur(26px) saturate(190%);
+            background: rgba(255, 255, 255, 0.96);
             border: 1px solid rgba(255, 255, 255, 0.95);
             box-shadow: 0 25px 50px -12px rgba(6, 24, 46, 0.28);
         }
         html.dark .glass-modal-panel {
-            background: rgba(15, 23, 42, 0.92);
+            background: rgba(15, 23, 42, 0.96);
             border: 1px solid rgba(51, 65, 85, 0.85);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
         }
 
         /* DARK MODE UTILITY OVERRIDES */
-        html.dark ::-webkit-scrollbar-track { background: #070D19; }
-        html.dark ::-webkit-scrollbar-thumb { background: #334155; }
-        html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
         html.dark .text-bps-navy { color: #F8FAFC !important; }
         html.dark .text-slate-900 { color: #F8FAFC !important; }
         html.dark .text-slate-800 { color: #F1F5F9 !important; }
         html.dark .text-slate-700 { color: #E2E8F0 !important; }
         html.dark .text-slate-600 { color: #94A3B8 !important; }
         html.dark .text-slate-500 { color: #94A3B8 !important; }
-        html.dark .bg-white { background-color: rgba(15, 23, 42, 0.72) !important; }
-        html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: rgba(15, 23, 42, 0.55) !important; }
-        html.dark .bg-slate-100 { background-color: rgba(30, 41, 59, 0.75) !important; }
-        html.dark .hover\:bg-slate-50:hover { background-color: rgba(30, 41, 59, 0.7) !important; }
-        html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-200:hover, html.dark .hover\:bg-slate-200\/70:hover { background-color: rgba(51, 65, 85, 0.75) !important; }
+        html.dark .bg-white { background-color: rgba(15, 23, 42, 0.85) !important; }
+        html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: rgba(15, 23, 42, 0.70) !important; }
+        html.dark .bg-slate-100 { background-color: rgba(30, 41, 59, 0.85) !important; }
         html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/70, html.dark .border-slate-300 { border-color: rgba(51, 65, 85, 0.6) !important; }
         html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(51, 65, 85, 0.5) !important; }
-        html.dark input, html.dark select { background-color: rgba(15, 23, 42, 0.75) !important; border-color: rgba(51, 65, 85, 0.8) !important; color: #F1F5F9 !important; }
+        html.dark input, html.dark select { background-color: rgba(15, 23, 42, 0.85) !important; border-color: rgba(51, 65, 85, 0.8) !important; color: #F1F5F9 !important; }
         html.dark input::placeholder { color: #64748B !important; }
 
         /* MOBILE FIX (< 640px) */
         @media (max-width: 639px) {
-            header > div > div { flex-wrap: wrap !important; gap: 10px !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+            header > div > div { flex-wrap: wrap !important; gap: 10px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
             header h1, header p, header span { white-space: normal !important; overflow: visible !important; text-overflow: unset !important; }
             header > div > div > div:last-child { width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 8px !important; padding-top: 8px !important; border-top: 1px solid rgba(148, 163, 184, 0.22) !important; }
             header > div > div > div:last-child a, header > div > div > div:last-child button#syncBtn { flex: 1 !important; justify-content: center !important; }
-            canvas { max-height: 270px !important; }
+            canvas { max-height: 260px !important; }
         }
-
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(241, 245, 249, 0.6); }
-        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.75); }
     </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col selection:bg-bps-blue/20 selection:text-bps-blue">
 
-    <!-- Langsung tampil tanpa hidden agar tidak ada layar kosong saat transisi dari login -->
     <div id="protectedAppWrapper" class="flex-1 flex flex-col animate-portal-enter">
 
         <!-- Liquid Glass Header -->
@@ -549,10 +469,10 @@
                             <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
                             <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
                         </button>
-                        <a href="virtual-office.html" class="glass-btn-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-bps-orange hover:bg-bps-orangeDark text-white text-xs font-semibold whitespace-nowrap shadow-md shadow-bps-orange/25 border border-white/20">
+                        <a href="virtual-office.html" class="glass-btn-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-bps-orange hover:bg-bps-orangeDark text-white text-xs font-semibold whitespace-nowrap shadow-md shadow-bps-orange/20 border border-white/20">
                             <i data-lucide="monitor" class="w-3.5 h-3.5 shrink-0"></i><span>Virtual Office</span>
                         </a>
-                        <button onclick="fetchLiveMonitoringData(true)" id="syncBtn" class="glass-btn-action inline-flex items-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-md shadow-bps-blue/25 border border-white/20">
+                        <button onclick="fetchLiveMonitoringData(true)" id="syncBtn" class="glass-btn-action inline-flex items-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-md shadow-bps-blue/20 border border-white/20">
                             <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 shrink-0"></i><span class="hidden sm:inline">Sinkron Data</span>
                         </button>
                         <button onclick="logoutSession()" title="Keluar" class="glass-btn-action glass-pill-surface inline-flex items-center gap-1.5 hover:bg-rose-500/10 hover:border-rose-300 dark:hover:border-rose-700 text-slate-700 hover:text-rose-600 text-xs font-semibold px-3 py-2 rounded-xl whitespace-nowrap">
@@ -563,7 +483,7 @@
             </div>
         </header>
 
-        <!-- Main Workspace with Collapsible Mobile Dropdown (<768px) & Permanent Left Glass Sidebar (>=768px) -->
+        <!-- Main Workspace -->
         <div class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5">
             <div class="flex flex-col md:flex-row gap-4 sm:gap-5 items-start">
 
@@ -585,20 +505,18 @@
                             <div class="flex items-center gap-2 shrink-0">
                                 <span id="mobileCompactUpdateBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-lg glass-pill-surface text-slate-600 dark:text-sky-300">-</span>
                                 <span class="w-7 h-7 rounded-lg glass-pill-surface flex items-center justify-center text-slate-600 dark:text-slate-200">
-                                    <i data-lucide="chevron-down" id="mobileNavChevron" class="w-4 h-4 transition-transform duration-300"></i>
+                                    <i data-lucide="chevron-down" id="mobileNavChevron" class="w-4 h-4 transition-transform duration-200"></i>
                                 </span>
                             </div>
                         </button>
 
-                        <!-- KONTEN MENU (DROPDOWN DI HP, TERBUKA PENUH DI TABLET/DESKTOP) -->
+                        <!-- KONTEN MENU -->
                         <div id="sidebarCollapsibleContent" class="hidden md:block space-y-4 mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 md:mt-0 md:pt-0 md:border-t-0">
-                            <!-- Header Sidebar (Desktop/Tablet) -->
                             <div class="hidden md:flex relative z-10 items-center justify-between px-1.5">
                                 <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Navigasi Ruang</span>
                                 <span class="w-2 h-2 rounded-full bg-bps-blue shadow-[0_0_8px_#008FD5]"></span>
                             </div>
 
-                            <!-- Menu Utama -->
                             <nav class="relative z-10 grid grid-cols-1 gap-1.5" id="navTabs">
                                 <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-nav-btn tab-btn active font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-white flex items-center gap-2.5 text-left">
                                     <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
@@ -618,7 +536,6 @@
                                 </button>
                             </nav>
 
-                            <!-- SARAN TINDAK LANJUT -->
                             <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
                                 <div class="flex items-center justify-between px-1.5 mb-2">
                                     <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Saran Tindak Lanjut</span>
@@ -640,7 +557,6 @@
                                 </div>
                             </div>
 
-                            <!-- Periode & Update Terakhir -->
                             <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2">
                                 <div class="glass-pill-surface p-2.5 rounded-xl space-y-1">
                                     <div class="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
@@ -651,7 +567,7 @@
                                 </div>
                                 <div class="glass-pill-surface p-2.5 rounded-xl flex items-center justify-between text-[11px]">
                                     <span class="text-slate-500 flex items-center gap-1.5">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-bps-green animate-ping"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-bps-green"></span>
                                         Update
                                     </span>
                                     <strong id="lastUpdateText" class="text-slate-800 font-semibold tabular-nums">-</strong>
@@ -673,13 +589,13 @@
                             <div class="relative z-10">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="px-3 py-1 bg-white/15 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="px-3 py-1 bg-white/15 border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
                                             <i data-lucide="flame" class="w-3.5 h-3.5 text-bps-orange"></i>
                                             Isu Terpopuler Periode Ini
                                         </span>
                                         <span id="hotIssueCount" class="px-3 py-1 bg-bps-orange/90 border border-white/20 rounded-full text-xs font-bold tabular-nums shadow-sm">0 liputan</span>
                                     </div>
-                                    <button type="button" onclick="openHotIssueMediaModal()" class="px-3.5 py-1.5 bg-white/15 hover:bg-white/25 active:scale-95 backdrop-blur-md border border-white/25 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+                                    <button type="button" onclick="openHotIssueMediaModal()" class="px-3.5 py-1.5 bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 transition shadow-sm cursor-pointer">
                                         <i data-lucide="eye" class="w-3.5 h-3.5 text-sky-300"></i>
                                         <span>Rincian Media</span>
                                     </button>
@@ -687,16 +603,16 @@
                                 <h2 id="hotIssueTitle" class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight mb-3">Memuat data isu terpopuler...</h2>
                                 <p id="hotIssueDesc" class="text-sm sm:text-base text-white/85 mb-5 max-w-3xl leading-relaxed">Sistem sedang menganalisis topik pemberitaan terbanyak dari database monitoring media.</p>
                                 <div class="flex flex-wrap items-center gap-3">
-                                    <div class="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-xl">
+                                    <div class="flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/15 rounded-xl">
                                         <i data-lucide="trending-up" class="w-4 h-4 text-bps-green"></i>
                                         <span class="text-xs sm:text-sm font-semibold tabular-nums" id="hotIssueTrend">0% pangsa topik</span>
                                     </div>
-                                    <button type="button" onclick="openHotIssueMediaModal()" title="Klik untuk melihat daftar media yang memberitakan isu ini" class="group flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 active:scale-95 backdrop-blur-md border border-sky-300/40 hover:border-sky-300 rounded-xl transition cursor-pointer shadow-sm">
-                                        <i data-lucide="newspaper" class="w-4 h-4 text-sky-300 group-hover:scale-110 transition-transform"></i>
+                                    <button type="button" onclick="openHotIssueMediaModal()" title="Klik untuk melihat daftar media yang memberitakan isu ini" class="group flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 active:scale-95 border border-sky-300/40 hover:border-sky-300 rounded-xl transition cursor-pointer shadow-sm">
+                                        <i data-lucide="newspaper" class="w-4 h-4 text-sky-300"></i>
                                         <span class="text-xs sm:text-sm font-bold tabular-nums underline decoration-sky-300/60 underline-offset-4" id="hotIssueMedia">0 media</span>
-                                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-sky-300 group-hover:translate-x-0.5 transition-transform"></i>
+                                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-sky-300"></i>
                                     </button>
-                                    <div class="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-xl">
+                                    <div class="flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/15 rounded-xl">
                                         <i data-lucide="smile" class="w-4 h-4 text-bps-green"></i>
                                         <span class="text-xs sm:text-sm font-semibold" id="hotIssueSentiment">Sentimen: -</span>
                                     </div>
@@ -704,14 +620,14 @@
                             </div>
                         </div>
 
-                        <!-- KPI GRID 4 CARDS (SYMMETRIC HEIGHT) -->
+                        <!-- KPI GRID 4 CARDS -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
                             <div id="card-total" onclick="filterByCard('total')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-blue/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
                                 <div class="kpi-tooltip" id="tooltip-total">Detail: 0 berita dari 0 media</div>
                                 <div>
                                     <div class="flex justify-between items-start mb-3">
                                         <div>
-                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-blue transition">Total Liputan Media</p>
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Liputan Media</p>
                                             <h3 class="text-3xl font-extrabold text-slate-900 mt-1.5 flex items-baseline gap-1 tabular-nums">
                                                 <span id="kpiTotal" class="counter-value">0</span>
                                             </h3>
@@ -724,7 +640,7 @@
                                 </div>
                                 <div class="flex items-center justify-between gap-2 text-xs text-slate-500 pt-3 border-t border-slate-200/60">
                                     <span id="kpiMediaCount" class="flex items-center font-medium truncate"><i data-lucide="newspaper" class="w-3.5 h-3.5 mr-1.5 text-bps-blue shrink-0"></i> Dari 0 media</span>
-                                    <span class="text-bps-blue font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Semua &rarr;</span>
+                                    <span class="text-bps-blue font-semibold shrink-0">Semua &rarr;</span>
                                 </div>
                             </div>
 
@@ -733,7 +649,7 @@
                                 <div>
                                     <div class="flex justify-between items-start mb-3">
                                         <div>
-                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-greenDark transition">Sentimen Positif</p>
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sentimen Positif</p>
                                             <h3 class="text-3xl font-extrabold text-bps-greenDark mt-1.5 flex items-baseline gap-1 tabular-nums">
                                                 <span id="kpiPositivePct" class="counter-value">0</span><span class="text-lg text-slate-400 font-normal">%</span>
                                             </h3>
@@ -746,7 +662,7 @@
                                 </div>
                                 <div class="flex items-center justify-between gap-2 text-xs text-slate-500 pt-3 border-t border-slate-200/60">
                                     <span id="kpiSentimentBreakdown" class="text-slate-600 font-medium tabular-nums truncate">0 Positif • 0 Netral • 0 Negatif</span>
-                                    <span class="text-bps-greenDark font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Filter &rarr;</span>
+                                    <span class="text-bps-greenDark font-semibold shrink-0">Filter &rarr;</span>
                                 </div>
                             </div>
 
@@ -755,7 +671,7 @@
                                 <div>
                                     <div class="flex justify-between items-start mb-3">
                                         <div>
-                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-navy transition">Indeks Reputasi PR</p>
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Indeks Reputasi PR</p>
                                             <h3 class="text-3xl font-extrabold text-bps-navy mt-1.5 flex items-baseline gap-1 tabular-nums">
                                                 <span id="kpiReputationScore" class="counter-value">0</span><span class="text-sm text-slate-400 font-normal">/10</span>
                                             </h3>
@@ -768,7 +684,7 @@
                                 </div>
                                 <div class="flex items-center justify-between gap-2 text-xs text-bps-greenDark font-semibold pt-3 border-t border-slate-200/60">
                                     <span id="kpiReputationLabel" class="flex items-center truncate"><i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1 shrink-0"></i> Menghitung skor...</span>
-                                    <span class="text-bps-navy font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Detail &rarr;</span>
+                                    <span class="text-bps-navy font-semibold shrink-0">Detail &rarr;</span>
                                 </div>
                             </div>
 
@@ -777,7 +693,7 @@
                                 <div>
                                     <div class="flex justify-between items-start mb-3">
                                         <div>
-                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-orangeDark transition">Atensi &amp; Mitigasi Isu</p>
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Atensi &amp; Mitigasi Isu</p>
                                             <h3 class="text-3xl font-extrabold text-bps-orange mt-1.5 flex items-baseline gap-1 tabular-nums">
                                                 <span id="kpiAttentionCount" class="counter-value">0</span><span class="text-sm text-slate-400 font-normal"> berita</span>
                                             </h3>
@@ -790,21 +706,21 @@
                                 </div>
                                 <div class="flex items-center justify-between gap-2 text-xs text-slate-500 pt-3 border-t border-slate-200/60">
                                     <span id="kpiAttentionDetail" class="font-medium text-slate-600 tabular-nums truncate">Netral / Negatif perlu pantauan</span>
-                                    <span class="text-bps-orangeDark font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Mitigasi &rarr;</span>
+                                    <span class="text-bps-orangeDark font-semibold shrink-0">Mitigasi &rarr;</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- 2-COL: TREN LIPUTAN + RUWAI INSIGHTS PANEL -->
                         <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
-                            <div class="glass-card p-5 sm:p-6 rounded-2xl xl:col-span-2 flex flex-col justify-between h-full">
+                            <div id="trendChartCard" class="glass-card p-5 sm:p-6 rounded-2xl xl:col-span-2 flex flex-col justify-between h-full">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                     <div>
                                         <h3 class="font-bold text-slate-900 text-base">Tren Liputan Harian</h3>
                                         <p class="text-xs text-slate-500">Pergerakan volume &amp; tone media periode pemantauan aktif</p>
                                     </div>
                                     <span class="inline-flex items-center gap-1.5 text-[11px] bg-[#008FD5]/12 text-bps-blue px-3 py-1 rounded-full font-semibold border border-[#008FD5]/25">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-bps-blue animate-pulse"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-bps-blue"></span>
                                         Pulse Stream
                                     </span>
                                 </div>
@@ -844,7 +760,7 @@
                         </div>
 
                         <!-- 2-COL: DISTRIBUSI MEDIA + INDEKS REPUTASI DETAIL -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch cv-auto-section">
                             <div class="glass-card p-5 sm:p-6 rounded-2xl flex flex-col justify-between h-full">
                                 <div class="flex items-center justify-between mb-4">
                                     <div>
@@ -879,7 +795,7 @@
                                                 <span class="font-bold text-bps-greenDark tabular-nums" id="repPosPct">0%</span>
                                             </div>
                                             <div class="h-2.5 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
-                                                <div id="repPosBar" class="h-full bg-gradient-to-r from-bps-green to-emerald-400 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                                <div id="repPosBar" class="h-full bg-gradient-to-r from-bps-green to-emerald-400 rounded-full transition-all duration-700" style="width: 0%"></div>
                                             </div>
                                         </div>
                                         <div>
@@ -888,7 +804,7 @@
                                                 <span class="font-bold text-bps-blue tabular-nums" id="repNetPct">0%</span>
                                             </div>
                                             <div class="h-2.5 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
-                                                <div id="repNetBar" class="h-full bg-gradient-to-r from-bps-blue to-sky-400 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                                <div id="repNetBar" class="h-full bg-gradient-to-r from-bps-blue to-sky-400 rounded-full transition-all duration-700" style="width: 0%"></div>
                                             </div>
                                         </div>
                                         <div>
@@ -897,7 +813,7 @@
                                                 <span class="font-bold text-bps-orange tabular-nums" id="repNegPct">0%</span>
                                             </div>
                                             <div class="h-2.5 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
-                                                <div id="repNegBar" class="h-full bg-gradient-to-r from-bps-orange to-amber-400 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                                <div id="repNegBar" class="h-full bg-gradient-to-r from-bps-orange to-amber-400 rounded-full transition-all duration-700" style="width: 0%"></div>
                                             </div>
                                         </div>
                                     </div>
@@ -916,7 +832,7 @@
                         </div>
 
                         <!-- 3-COL: TOPIK TRENDING CARDS -->
-                        <div>
+                        <div class="cv-auto-section">
                             <div class="flex items-center justify-between mb-3.5">
                                 <div>
                                     <h3 class="font-bold text-slate-900 text-base">Topik Trending</h3>
@@ -928,7 +844,7 @@
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
                                             <span class="w-8 h-8 bg-bps-blue/15 border border-bps-blue/25 text-bps-blue rounded-xl flex items-center justify-center font-extrabold text-sm">1</span>
-                                            <span class="text-[11px] font-semibold text-bps-blue group-hover:underline">Lihat Media &rarr;</span>
+                                            <span class="text-[11px] font-semibold text-bps-blue">Lihat Media &rarr;</span>
                                         </div>
                                         <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     </div>
@@ -941,7 +857,7 @@
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
                                             <span class="w-8 h-8 bg-bps-green/15 border border-bps-green/25 text-bps-greenDark rounded-xl flex items-center justify-center font-extrabold text-sm">2</span>
-                                            <span class="text-[11px] font-semibold text-bps-greenDark group-hover:underline">Lihat Media &rarr;</span>
+                                            <span class="text-[11px] font-semibold text-bps-greenDark">Lihat Media &rarr;</span>
                                         </div>
                                         <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     </div>
@@ -954,7 +870,7 @@
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
                                             <span class="w-8 h-8 bg-bps-orange/15 border border-bps-orange/25 text-bps-orange rounded-xl flex items-center justify-center font-extrabold text-sm">3</span>
-                                            <span class="text-[11px] font-semibold text-bps-orangeDark group-hover:underline">Lihat Media &rarr;</span>
+                                            <span class="text-[11px] font-semibold text-bps-orangeDark">Lihat Media &rarr;</span>
                                         </div>
                                         <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     </div>
@@ -967,7 +883,7 @@
                         </div>
 
                         <!-- REPORT BUILDER -->
-                        <section id="ruwai-report-builder" class="glass-card p-5 sm:p-6 rounded-2xl border-l-4 border-l-bps-blue">
+                        <section id="ruwai-report-builder" class="glass-card p-5 sm:p-6 rounded-2xl border-l-4 border-l-bps-blue cv-auto-section">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                                 <div class="flex items-center gap-3">
                                     <div class="p-2.5 bg-[#008FD5]/12 border border-[#008FD5]/20 text-bps-blue rounded-xl shrink-0">
@@ -1013,7 +929,7 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <button type="button" id="btn-generate-report" onclick="generateExecutiveReport()" class="glass-btn-action w-full inline-flex items-center justify-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shadow-bps-blue/25 border border-white/20">
+                                    <button type="button" id="btn-generate-report" onclick="generateExecutiveReport()" class="glass-btn-action w-full inline-flex items-center justify-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shadow-bps-blue/20 border border-white/20">
                                         <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i><span>Buat Laporan</span>
                                     </button>
                                 </div>
@@ -1033,7 +949,7 @@
 
                     </div>
 
-                    <!-- SECTION 2: NEWS MONITORING TABLE (ELEGANT GLASS + GLOW LIGHT) -->
+                    <!-- SECTION 2: NEWS MONITORING TABLE -->
                     <div id="section-news" class="space-y-5 hidden section-fade-in">
                         <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-5">
                             <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
@@ -1071,7 +987,6 @@
                                 </div>
                             </div>
 
-                            <!-- ELEGANT GLASS + GLOW TABLE CONTAINER -->
                             <div class="glass-monitoring-table-wrap rounded-2xl">
                                 <div class="relative z-10 overflow-x-auto">
                                     <table class="w-full text-left text-xs text-slate-700 dark:text-slate-200 border-collapse">
@@ -1229,7 +1144,7 @@
         </div>
 
         <!-- Glass Footer -->
-        <footer class="glass-card border-x-0 border-b-0 py-4 mt-auto">
+        <footer class="glass-card border-x-0 border-b-0 py-4 mt-auto cv-auto-section">
             <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-2.5">
                 <div class="text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 w-full">
                     <div>&copy; 2026 <strong>Humas BPS Provinsi Lampung</strong></div>
@@ -1261,7 +1176,7 @@
     </div>
 
     <!-- MODAL MEDIA INSIGHT TOPIK -->
-    <div id="topicMediaModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeTopicMediaModal()">
+    <div id="topicMediaModal" class="fixed inset-0 bg-slate-950/65 z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeTopicMediaModal()">
         <div class="glass-modal-panel rounded-2xl max-w-2xl w-full overflow-hidden animate-portal-enter">
             <div class="bg-gradient-to-r from-bps-navy via-bps-blueDark to-bps-blue text-white px-5 py-4 flex items-center justify-between border-b border-white/15">
                 <div class="flex items-center gap-2.5">
@@ -1319,7 +1234,7 @@
     </div>
 
     <!-- Glass Modals -->
-    <div id="analysisModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeAnalysisModal()">
+    <div id="analysisModal" class="fixed inset-0 bg-slate-950/60 z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeAnalysisModal()">
         <div class="glass-modal-panel rounded-2xl max-w-xl w-full overflow-hidden">
             <div class="bg-bps-navy/95 text-white px-5 py-4 flex items-center justify-between border-b border-white/10">
                 <div class="flex items-center space-x-2">
@@ -1348,7 +1263,7 @@
         </div>
     </div>
 
-    <div id="successUploadModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="successUploadModal" class="fixed inset-0 bg-slate-950/60 z-50 hidden items-center justify-center p-4">
         <div class="glass-modal-panel rounded-2xl max-w-md w-full overflow-hidden p-6 text-center space-y-4">
             <div class="w-14 h-14 bg-[#68B92E]/15 border border-[#68B92E]/30 text-bps-greenDark rounded-full flex items-center justify-center mx-auto">
                 <i data-lucide="file-check-2" class="w-8 h-8"></i>
@@ -1370,7 +1285,7 @@
         </div>
     </div>
 
-    <div id="toast" class="fixed bottom-5 right-5 bg-bps-navy/95 backdrop-blur-md text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center space-x-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50 border border-white/15">
+    <div id="toast" class="fixed bottom-5 right-5 bg-bps-navy/95 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center space-x-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50 border border-white/15">
         <i data-lucide="check-circle" class="w-4 h-4 text-bps-green shrink-0"></i>
         <span id="toastMessage">Pesan Notifikasi</span>
     </div>
@@ -1423,12 +1338,12 @@
 
         (function initLiquidGlassHeader() {
             const header = document.getElementById('mainGlassHeader');
-            if (!header) return;
+            if (!header || !window.matchMedia('(hover: hover)').matches) return;
             header.addEventListener('mousemove', (e) => {
                 const rect = header.getBoundingClientRect();
                 header.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
                 header.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-            });
+            }, { passive: true });
         })();
 
         const API_URL = 'https://script.google.com/macros/s/AKfycbz6rjK1i0nCWf9i2ZgH6yblzCdeiz4Cq9hMeKbrEbEZImr5vRUEel8KIP4H2c0UWYMnAA/exec';
@@ -1441,8 +1356,35 @@
         let currentHotTopicName = '';
         let topRankedTopicsList = [];
         let activeModalTopicName = '';
+
+        /* SMART PULSE LOOP STATE (PAUSE SAAT OFF-SCREEN ATAU SCROLLING) */
         let pulseAnimFrameId = null;
         let pulseProgress = 0;
+        let isTrendChartVisible = true;
+        let isUserScrolling = false;
+        let scrollResumeTimer = null;
+
+        window.addEventListener('scroll', () => {
+            isUserScrolling = true;
+            const t1 = document.getElementById('sentimentLiteTooltip');
+            const t2 = document.getElementById('mediaChartCustomTooltip');
+            if (t1 && t1.style.opacity !== '0') t1.style.opacity = '0';
+            if (t2 && t2.style.opacity !== '0') t2.style.opacity = '0';
+
+            clearTimeout(scrollResumeTimer);
+            scrollResumeTimer = setTimeout(() => {
+                isUserScrolling = false;
+            }, 140);
+        }, { passive: true });
+
+        (function observeTrendChartVisibility() {
+            const card = document.getElementById('trendChartCard');
+            if (!card || !('IntersectionObserver' in window)) return;
+            const obs = new IntersectionObserver((entries) => {
+                isTrendChartVisible = entries[0].isIntersecting;
+            }, { threshold: 0.05 });
+            obs.observe(card);
+        })();
 
         function getActiveRuwaiSession() {
             try {
@@ -1553,10 +1495,14 @@
             closeMobileSidebarDropdown();
         }
 
-        function animateCounter(elementId, targetValue, duration = 750, decimals = 0) {
+        function animateCounter(elementId, targetValue, duration = 600, decimals = 0) {
             const element = document.getElementById(elementId);
             if (!element) return;
             const startValue = parseFloat(element.textContent.replace(/\./g, '').replace(',', '.')) || 0;
+            if (Math.abs(targetValue - startValue) < 0.01) {
+                element.textContent = decimals > 0 ? targetValue.toFixed(decimals) : Math.round(targetValue).toLocaleString('id-ID');
+                return;
+            }
             const startTime = performance.now();
             const diff = targetValue - startValue;
             function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
@@ -1589,7 +1535,7 @@
                 <svg class="sparkline-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
                     <defs>
                         <linearGradient id="${gradId}" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="${color}" stop-opacity="0.32" />
+                            <stop offset="0%" stop-color="${color}" stop-opacity="0.30" />
                             <stop offset="100%" stop-color="${color}" stop-opacity="0.0" />
                         </linearGradient>
                     </defs>
@@ -1598,7 +1544,7 @@
                 </svg>`;
         }
 
-        function triggerPulseGlow(cardId) { const card = document.getElementById(cardId); if (!card) return; card.classList.add('pulse-glow'); setTimeout(() => card.classList.remove('pulse-glow'), 2000); }
+        function triggerPulseGlow(cardId) { const card = document.getElementById(cardId); if (!card) return; card.classList.add('pulse-glow'); setTimeout(() => card.classList.remove('pulse-glow'), 3600); }
 
         function updateHotIssue(data) {
             if (!data || data.length === 0) return;
@@ -1618,8 +1564,7 @@
             document.getElementById('hotIssueMedia').textContent = `${uniqueMedia} media outlet`;
             document.getElementById('hotIssueSentiment').textContent = `Sentimen: ${dominantSentiment}`;
             document.getElementById('hotIssueDesc').textContent = `Topik "${hotTopic}" mendominasi ruang pemberitaan dengan ${hotCount} artikel (${sharePct}% dari total liputan) pada ${uniqueMedia} media berbeda. Nada pemberitaan didominasi sentimen ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).`;
-            const trendEl = document.getElementById('hotIssueTrend');
-            trendEl.textContent = `${sharePct}% pangsa topik`;
+            document.getElementById('hotIssueTrend').textContent = `${sharePct}% pangsa topik`;
         }
 
         function openHotIssueMediaModal() {
@@ -1789,11 +1734,11 @@
             document.getElementById('repPosPct').textContent = posPct.toFixed(1) + '%';
             document.getElementById('repNetPct').textContent = netPct.toFixed(1) + '%';
             document.getElementById('repNegPct').textContent = negPct.toFixed(1) + '%';
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 document.getElementById('repPosBar').style.width = posPct + '%';
                 document.getElementById('repNetBar').style.width = netPct + '%';
                 document.getElementById('repNegBar').style.width = negPct + '%';
-            }, 80);
+            });
         }
 
         function toggleCustomDateRange() { const p = document.getElementById('rep-preset').value, c = document.getElementById('rep-custom-dates'); if (!c) return; if (p === 'custom') { c.classList.remove('hidden'); c.classList.add('grid'); } else { c.classList.add('hidden'); c.classList.remove('grid'); } }
@@ -1878,7 +1823,7 @@
 
         function showUploadInProgressModal() {
             const existingModal = document.getElementById('successUploadModal-progress'); if (existingModal) existingModal.remove();
-            const wrapper = document.createElement('div'); wrapper.id = 'successUploadModal-progress'; wrapper.className = 'fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4';
+            const wrapper = document.createElement('div'); wrapper.id = 'successUploadModal-progress'; wrapper.className = 'fixed inset-0 bg-slate-950/60 z-50 flex items-center justify-center p-4';
             wrapper.innerHTML = `<div class="glass-modal-panel rounded-2xl max-w-md w-full overflow-hidden p-6 text-center space-y-4"><div class="w-14 h-14 bg-[#008FD5]/15 border border-[#008FD5]/25 text-bps-blue rounded-full flex items-center justify-center mx-auto animate-pulse"><i data-lucide="loader" class="w-8 h-8 animate-spin"></i></div><div><h3 class="font-bold text-slate-900 text-lg">Menyusun Draf Siaran Pers...</h3><p class="text-xs text-slate-500 mt-1 leading-relaxed">Berkas berhasil diunggah. Sistem sedang mengekstrak indikator paparan dan menyusun draf siaran pers resmi BPS.</p></div><div class="glass-pill-surface p-3.5 rounded-xl text-left space-y-1.5 text-xs"><div class="flex justify-between"><span class="text-slate-500">Status Proses:</span> <strong class="text-bps-orange animate-pulse">SEDANG BERJALAN</strong></div><div class="flex justify-between"><span class="text-slate-500">Sumber Bahan:</span> <strong id="progressSourceFilename" class="text-slate-800 truncate max-w-[200px]">-</strong></div></div><div class="flex items-center gap-2.5 pt-2"><button type="button" id="closeProgressModalBtn" class="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 glass-pill-surface hover:bg-slate-200/70 rounded-xl transition">Tetap di Sini</button><a href="virtual-office.html" class="flex-1 px-4 py-2.5 text-xs font-semibold text-white bg-bps-blue hover:bg-bps-blueDark rounded-xl transition inline-flex items-center justify-center gap-1.5"><i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>Ruang Kendali</span></a></div></div>`;
             document.body.appendChild(wrapper);
             const filenameEl = document.getElementById('progressSourceFilename'); if (filenameEl) filenameEl.textContent = selectedFileMeta ? selectedFileMeta.name : '-';
@@ -1977,7 +1922,7 @@
 
         function updateDashboardMetricsAndCharts(data) {
             const total = data.length, positif = data.filter(d => d.sentiment === 'Positif').length, netral = data.filter(d => d.sentiment === 'Netral').length, negatif = data.filter(d => d.sentiment === 'Negatif').length, uniqueMedia = new Set(data.map(d => d.media.toLowerCase().trim())).size, posPct = total > 0 ? ((positif / total) * 100).toFixed(1) : '0.0', repScore = total > 0 ? (((positif * 10) + (netral * 7.5) + (negatif * 2)) / total).toFixed(1) : '0.0';
-            animateCounter('kpiTotal', total); animateCounter('kpiPositivePct', parseFloat(posPct), 750, 1); animateCounter('kpiReputationScore', parseFloat(repScore), 750, 1); animateCounter('kpiAttentionCount', netral + negatif);
+            animateCounter('kpiTotal', total); animateCounter('kpiPositivePct', parseFloat(posPct), 600, 1); animateCounter('kpiReputationScore', parseFloat(repScore), 600, 1); animateCounter('kpiAttentionCount', netral + negatif);
             const doughnutCenterEl = document.getElementById('doughnutCenterTotal');
             if (doughnutCenterEl) doughnutCenterEl.textContent = total.toLocaleString('id-ID');
 
@@ -2035,16 +1980,16 @@
             safeCreateIcons();
         }
 
-        /* PLUGIN DENYUT GLOW LIGHT MENGALIR DARI UJUNG AWAL KE TITIK DATA TERAKHIR (DATA TETAP 100% STATIS) */
+        /* PLUGIN DENYUT GLOW LIGHT (RINGAN DI HP) */
         const travelingGlowPulsePlugin = {
             id: 'travelingGlowPulse',
             afterDatasetsDraw(chart) {
                 if (chart.canvas.id !== 'sentimentTrendChart') return;
                 const { ctx } = chart;
                 const palette = [
-                    { core: '#A3E635', glow: 'rgba(104, 185, 46, 0.90)' },
-                    { core: '#7DD3FC', glow: 'rgba(0, 143, 213, 0.90)' },
-                    { core: '#FDBA74', glow: 'rgba(235, 137, 27, 0.85)' }
+                    { core: '#A3E635', glow: 'rgba(104, 185, 46, 0.85)' },
+                    { core: '#7DD3FC', glow: 'rgba(0, 143, 213, 0.85)' },
+                    { core: '#FDBA74', glow: 'rgba(235, 137, 27, 0.80)' }
                 ];
 
                 chart.data.datasets.forEach((ds, dsIdx) => {
@@ -2053,7 +1998,6 @@
 
                     const points = meta.data;
                     const maxSeg = points.length - 1;
-                    // Stagger fase tiap garis agar terlihat seperti arus sinyal berlapis
                     const phase = (pulseProgress + dsIdx * 0.16) % 1;
                     const exactPos = phase * maxSeg;
                     const segIdx = Math.min(Math.floor(exactPos), maxSeg - 1);
@@ -2068,41 +2012,41 @@
                     const col = palette[dsIdx] || palette[0];
 
                     ctx.save();
-                    // Ekor cahaya mengalir di sepanjang segmen aktif
                     const tailX = p0.x + (p1.x - p0.x) * Math.max(0, t - 0.35);
                     const tailY = p0.y + (p1.y - p0.y) * Math.max(0, t - 0.35);
                     const trailGrad = ctx.createLinearGradient(tailX, tailY, x, y);
                     trailGrad.addColorStop(0, 'rgba(255,255,255,0)');
                     trailGrad.addColorStop(1, col.glow);
                     ctx.strokeStyle = trailGrad;
-                    ctx.lineWidth = 4;
+                    ctx.lineWidth = 3.5;
                     ctx.lineCap = 'round';
                     ctx.beginPath();
                     ctx.moveTo(tailX, tailY);
                     ctx.lineTo(x, y);
                     ctx.stroke();
 
-                    // Titik denyut glow yang meluncur
-                    ctx.shadowColor = col.glow;
-                    ctx.shadowBlur = 14;
+                    // Halo ringan tanpa shadowBlur mahal
+                    ctx.fillStyle = col.glow.replace(/0\.\d+\)/, '0.28)');
+                    ctx.beginPath();
+                    ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+                    ctx.fill();
+
                     ctx.fillStyle = col.core;
                     ctx.beginPath();
-                    ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
                     ctx.fill();
 
                     ctx.fillStyle = '#FFFFFF';
                     ctx.beginPath();
-                    ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+                    ctx.arc(x, y, 1.6, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // Denyut radar berdenyut di titik data paling akhir (ujung kanan)
                     const lastPt = points[maxSeg];
                     const beaconWave = (pulseProgress * 2 + dsIdx * 0.3) % 1;
-                    const beaconRadius = 4 + beaconWave * 11;
-                    const beaconAlpha = (1 - beaconWave) * 0.65;
-                    ctx.shadowBlur = 0;
+                    const beaconRadius = 4 + beaconWave * 10;
+                    const beaconAlpha = (1 - beaconWave) * 0.60;
                     ctx.strokeStyle = col.glow.replace(/0\.\d+\)/, `${beaconAlpha.toFixed(2)})`);
-                    ctx.lineWidth = 1.6;
+                    ctx.lineWidth = 1.5;
                     ctx.beginPath();
                     ctx.arc(lastPt.x, lastPt.y, beaconRadius, 0, Math.PI * 2);
                     ctx.stroke();
@@ -2117,16 +2061,19 @@
             let lastTs = performance.now();
             function step(now) {
                 const dt = (now - lastTs) / 1000;
-                lastTs = now;
-                // Kecepatan aliran 0.36 siklus per detik (halus & ringan di CPU/GPU HP)
-                pulseProgress = (pulseProgress + dt * 0.36) % 1;
-                if (sentimentChart) sentimentChart.draw();
+                // Batasi maksimal 30fps saat di layar HP & jeda penuh saat di-scroll atau di luar viewport
+                if (dt >= 0.032) {
+                    lastTs = now;
+                    if (isTrendChartVisible && !isUserScrolling && !document.hidden) {
+                        pulseProgress = (pulseProgress + dt * 0.36) % 1;
+                        if (sentimentChart) sentimentChart.draw();
+                    }
+                }
                 pulseAnimFrameId = requestAnimationFrame(step);
             }
             pulseAnimFrameId = requestAnimationFrame(step);
         }
 
-        /* TOOLTIP RINGAN UNTUK GRAFIK TREN HARIAN */
         function liteSentimentTooltipHandler(context) {
             const { chart, tooltip } = context;
             const el = document.getElementById('sentimentLiteTooltip');
@@ -2160,7 +2107,6 @@
             el.style.transform = 'translateY(0)';
         }
 
-        /* TOOLTIP RINGAN UNTUK DOUGHNUT MEDIA */
         function externalMediaTooltipHandler(context) {
             const { tooltip } = context;
             const tooltipEl = document.getElementById('mediaChartCustomTooltip');
@@ -2198,14 +2144,6 @@
             tooltipEl.style.transform = 'translateY(0)';
         }
 
-        // Sembunyikan tooltip ringan saat layar HP di-scroll agar tidak mengambang nyangkut
-        window.addEventListener('scroll', () => {
-            const t1 = document.getElementById('sentimentLiteTooltip');
-            const t2 = document.getElementById('mediaChartCustomTooltip');
-            if (t1) t1.style.opacity = '0';
-            if (t2) t2.style.opacity = '0';
-        }, { passive: true });
-
         function renderCharts(trendLabels, trendPos, trendNet, trendNeg, mediaLabels, mediaValues) {
             if (!window.Chart) {
                 setTimeout(() => renderCharts(trendLabels, trendPos, trendNet, trendNeg, mediaLabels, mediaValues), 60);
@@ -2223,15 +2161,15 @@
 
             const ctxLine = document.getElementById('sentimentTrendChart').getContext('2d');
             const gradPos = ctxLine.createLinearGradient(0, 0, 0, 280);
-            gradPos.addColorStop(0, 'rgba(104, 185, 46, 0.30)');
+            gradPos.addColorStop(0, 'rgba(104, 185, 46, 0.28)');
             gradPos.addColorStop(1, 'rgba(104, 185, 46, 0.0)');
 
             const gradNet = ctxLine.createLinearGradient(0, 0, 0, 280);
-            gradNet.addColorStop(0, 'rgba(0, 143, 213, 0.20)');
+            gradNet.addColorStop(0, 'rgba(0, 143, 213, 0.18)');
             gradNet.addColorStop(1, 'rgba(0, 143, 213, 0.0)');
 
             const gradNeg = ctxLine.createLinearGradient(0, 0, 0, 280);
-            gradNeg.addColorStop(0, 'rgba(235, 137, 27, 0.20)');
+            gradNeg.addColorStop(0, 'rgba(235, 137, 27, 0.18)');
             gradNeg.addColorStop(1, 'rgba(235, 137, 27, 0.0)');
 
             const peakVal = Math.max(...trendPos, ...trendNet, ...trendNeg, 3);
@@ -2242,87 +2180,23 @@
                 data: {
                     labels: trendLabels,
                     datasets: [
-                        {
-                            label: 'Positif',
-                            data: trendPos,
-                            borderColor: '#68B92E',
-                            backgroundColor: gradPos,
-                            fill: true,
-                            tension: 0.4,
-                            borderWidth: 2.5,
-                            pointRadius: 3,
-                            pointHoverRadius: 5,
-                            pointBackgroundColor: '#68B92E',
-                            pointBorderColor: '#FFFFFF',
-                            pointBorderWidth: 1.5
-                        },
-                        {
-                            label: 'Netral',
-                            data: trendNet,
-                            borderColor: '#008FD5',
-                            backgroundColor: gradNet,
-                            fill: true,
-                            tension: 0.4,
-                            borderWidth: 2.1,
-                            pointRadius: 2.5,
-                            pointHoverRadius: 5,
-                            pointBackgroundColor: '#008FD5',
-                            pointBorderColor: '#FFFFFF',
-                            pointBorderWidth: 1.5
-                        },
-                        {
-                            label: 'Negatif',
-                            data: trendNeg,
-                            borderColor: '#EB891B',
-                            backgroundColor: gradNeg,
-                            fill: true,
-                            tension: 0.4,
-                            borderWidth: 2.1,
-                            pointRadius: 2.5,
-                            pointHoverRadius: 5,
-                            pointBackgroundColor: '#EB891B',
-                            pointBorderColor: '#FFFFFF',
-                            pointBorderWidth: 1.5
-                        }
+                        { label: 'Positif', data: trendPos, borderColor: '#68B92E', backgroundColor: gradPos, fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: '#68B92E', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 },
+                        { label: 'Netral', data: trendNet, borderColor: '#008FD5', backgroundColor: gradNet, fill: true, tension: 0.4, borderWidth: 2.1, pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#008FD5', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 },
+                        { label: 'Negatif', data: trendNeg, borderColor: '#EB891B', backgroundColor: gradNeg, fill: true, tension: 0.4, borderWidth: 2.1, pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#EB891B', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: { duration: 450 },
+                    animation: false,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: {
-                            position: 'top',
-                            align: 'end',
-                            labels: {
-                                color: legendColor,
-                                padding: 14,
-                                usePointStyle: true,
-                                pointStyle: 'circle',
-                                boxWidth: 7,
-                                font: { family: '"Plus Jakarta Sans"', size: 11, weight: '600' }
-                            }
-                        },
-                        tooltip: {
-                            enabled: false,
-                            external: liteSentimentTooltipHandler
-                        }
+                        legend: { position: 'top', align: 'end', labels: { color: legendColor, padding: 14, usePointStyle: true, pointStyle: 'circle', boxWidth: 7, font: { family: '"Plus Jakarta Sans"', size: 11, weight: '600' } } },
+                        tooltip: { enabled: false, external: liteSentimentTooltipHandler }
                     },
                     scales: {
-                        y: {
-                            beginAtZero: true,
-                            suggestedMax: peakVal + 2,
-                            border: { display: false },
-                            ticks: { color: tickColor, stepSize: 1, precision: 0, padding: 8, font: { family: '"JetBrains Mono"', size: 11 } },
-                            grid: { color: gridColor }
-                        },
-                        x: {
-                            offset: true,
-                            border: { display: false },
-                            grid: { display: false },
-                            ticks: { color: tickColor, maxRotation: 0, padding: 8, font: { family: '"Plus Jakarta Sans"', size: 11, weight: '500' } }
-                        }
+                        y: { beginAtZero: true, suggestedMax: peakVal + 2, border: { display: false }, ticks: { color: tickColor, stepSize: 1, precision: 0, padding: 8, font: { family: '"JetBrains Mono"', size: 11 } }, grid: { color: gridColor } },
+                        x: { offset: true, border: { display: false }, grid: { display: false }, ticks: { color: tickColor, maxRotation: 0, padding: 8, font: { family: '"Plus Jakarta Sans"', size: 11, weight: '500' } } }
                     }
                 }
             });
@@ -2345,24 +2219,11 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: { duration: 500 },
+                    animation: { duration: 350 },
                     cutout: '70%',
                     plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: legendColor,
-                                usePointStyle: true,
-                                pointStyle: 'circle',
-                                boxWidth: 7,
-                                padding: 12,
-                                font: { family: '"Plus Jakarta Sans"', size: 11, weight: '600' }
-                            }
-                        },
-                        tooltip: {
-                            enabled: false,
-                            external: externalMediaTooltipHandler
-                        }
+                        legend: { position: 'bottom', labels: { color: legendColor, usePointStyle: true, pointStyle: 'circle', boxWidth: 7, padding: 12, font: { family: '"Plus Jakarta Sans"', size: 11, weight: '600' } } },
+                        tooltip: { enabled: false, external: externalMediaTooltipHandler }
                     }
                 }
             });
@@ -2373,11 +2234,12 @@
         function renderNewsTable(data) {
             const tbody = document.getElementById('newsTableBody'); tbody.innerHTML = '';
             if (data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">Tidak ada berita yang sesuai dengan filter.</td></tr>`; document.getElementById('showingCount').innerText = `Menampilkan 0 dari ${allNewsData.length} berita`; return; }
+            const frag = document.createDocumentFragment();
             data.forEach(item => {
                 const badgeColor = item.sentiment === 'Positif'
-                    ? 'bg-[#68B92E]/15 text-bps-greenDark dark:text-emerald-300 border border-[#68B92E]/40 shadow-[0_0_12px_rgba(104,185,46,0.22)]'
+                    ? 'bg-[#68B92E]/15 text-bps-greenDark dark:text-emerald-300 border border-[#68B92E]/40'
                     : (item.sentiment === 'Negatif'
-                        ? 'bg-[#EB891B]/15 text-bps-orangeDark dark:text-amber-300 border border-[#EB891B]/40 shadow-[0_0_12px_rgba(235,137,27,0.22)]'
+                        ? 'bg-[#EB891B]/15 text-bps-orangeDark dark:text-amber-300 border border-[#EB891B]/40'
                         : 'bg-sky-500/12 text-slate-700 dark:text-sky-200 border border-sky-400/30');
                 const safeHref = getSafeUrl(item.link);
                 const tr = document.createElement('tr'); tr.className = 'monitoring-row group';
@@ -2404,7 +2266,7 @@
                 const tdTopic = document.createElement('td');
                 tdTopic.className = 'px-4 py-3.5 whitespace-nowrap';
                 const topicSpan = document.createElement('span');
-                topicSpan.className = 'bg-[#008FD5]/15 text-bps-blue dark:text-sky-300 border border-[#008FD5]/30 px-2.5 py-1 rounded-lg text-[11px] font-semibold shadow-[0_0_10px_rgba(0,143,213,0.15)]';
+                topicSpan.className = 'bg-[#008FD5]/15 text-bps-blue dark:text-sky-300 border border-[#008FD5]/30 px-2.5 py-1 rounded-lg text-[11px] font-semibold';
                 topicSpan.textContent = item.topic;
                 tdTopic.appendChild(topicSpan);
 
@@ -2432,8 +2294,9 @@
                 tdAction.appendChild(actionWrap);
 
                 tr.append(tdDate, tdTitle, tdMedia, tdTopic, tdSentiment, tdAction);
-                tbody.appendChild(tr);
+                frag.appendChild(tr);
             });
+            tbody.appendChild(frag);
             document.getElementById('showingCount').innerText = `Menampilkan ${data.length} dari ${allNewsData.length} berita`;
             safeCreateIcons();
         }
@@ -2450,7 +2313,6 @@
 
         function showToast(message) { const toast = document.getElementById('toast'); document.getElementById('toastMessage').textContent = message; toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none'); setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'); }, 3500); }
 
-        /* ZERO-LAG INSTANT UNLOCK + BACKGROUND SESSION REVALIDATION */
         function bootRuwaiDashboard() {
             const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
             if (!session) { logoutSession(); return; }
