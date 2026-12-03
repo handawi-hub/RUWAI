@@ -550,78 +550,102 @@
             </div>
         </header>
 
-        <!-- Main Workspace with Permanent Left Glass Glow Sidebar (md:flex-row) -->
-        <div class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-5">
-            <div class="flex flex-col md:flex-row gap-5 items-start">
+        <!-- Main Workspace with Collapsible Mobile Dropdown (<768px) & Permanent Left Glass Sidebar (>=768px) -->
+        <div class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5">
+            <div class="flex flex-col md:flex-row gap-4 sm:gap-5 items-start">
 
-                <!-- LEFT SIDEBAR PANEL (GLASS + GLOW LIGHT) -->
-                <aside class="w-full md:w-60 lg:w-64 xl:w-72 shrink-0 md:sticky md:top-24 z-20">
-                    <div class="glass-sidebar-panel rounded-2xl p-3.5 sm:p-4 space-y-4">
-                        <!-- Header Sidebar -->
-                        <div class="relative z-10 flex items-center justify-between px-1.5">
-                            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Navigasi Ruang</span>
-                            <span class="w-2 h-2 rounded-full bg-bps-blue shadow-[0_0_8px_#008FD5]"></span>
-                        </div>
+                <!-- LEFT SIDEBAR PANEL -->
+                <aside class="w-full md:w-60 lg:w-64 xl:w-72 shrink-0 md:sticky md:top-24 z-30">
+                    <div class="glass-sidebar-panel rounded-2xl p-3 sm:p-4">
 
-                        <!-- Menu Utama -->
-                        <nav class="relative z-10 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-1 gap-2" id="navTabs">
-                            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-nav-btn tab-btn active font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-white flex items-center gap-2.5 text-left">
-                                <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-                                <span class="truncate">Ringkasan Eksekutif</span>
-                            </button>
-                            <button onclick="switchTab('news')" id="tab-news" class="sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                <i data-lucide="newspaper" class="w-4 h-4 shrink-0 text-bps-blue"></i>
-                                <span class="truncate">Media Monitoring</span>
-                            </button>
-                            <button onclick="switchTab('brs')" id="tab-brs" class="sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                <i data-lucide="file-text" class="w-4 h-4 shrink-0 text-bps-green"></i>
-                                <span class="truncate">Automasi BRS (Pers)</span>
-                            </button>
-                            <button onclick="switchTab('bridge')" id="tab-bridge" class="hidden admin-only sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-bps-orange"></i>
-                                <span class="truncate">Arsitektur API Bridge</span>
-                            </button>
-                        </nav>
-
-                        <!-- SARAN TINDAK LANJUT (DITEMPATKAN DI SIDEBAR NAVIGASI) -->
-                        <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
-                            <div class="flex items-center justify-between px-1.5 mb-2">
-                                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Saran Tindak Lanjut</span>
-                                <i data-lucide="zap" class="w-3 h-3 text-bps-orange"></i>
-                            </div>
-                            <div id="sidebarQuickActions" class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 gap-1.5">
-                                <button type="button" onclick="switchTab('dashboard'); setTimeout(() => document.getElementById('ruwai-report-builder').scrollIntoView({behavior: 'smooth'}), 60)" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
-                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
-                                    <span class="leading-snug">Susun laporan eksekutif</span>
-                                </button>
-                                <button type="button" onclick="filterByCard('atensi')" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
-                                    <i data-lucide="filter" class="w-3.5 h-3.5 text-bps-orange shrink-0"></i>
-                                    <span class="leading-snug">Tinjau berita atensi</span>
-                                </button>
-                                <button type="button" onclick="fetchLiveMonitoringData(true)" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
-                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-bps-green shrink-0"></i>
-                                    <span class="leading-snug">Sinkronisasi database</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Periode & Update Terakhir -->
-                        <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2">
-                            <div class="glass-pill-surface p-2.5 rounded-xl space-y-1">
-                                <div class="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
-                                    <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
-                                    <span>Periode Pemantauan</span>
-                                </div>
-                                <p id="dateRangeText" class="text-[11px] font-bold text-slate-800 tabular-nums pl-5">Memuat...</p>
-                            </div>
-                            <div class="glass-pill-surface p-2.5 rounded-xl flex items-center justify-between text-[11px]">
-                                <span class="text-slate-500 flex items-center gap-1.5">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-bps-green animate-ping"></span>
-                                    Update
+                        <!-- TOMBOL DROPDOWN KOMPAK KHUSUS HP (< 768px) -->
+                        <button type="button" id="mobileNavDropdownBtn" onclick="toggleMobileSidebarDropdown()" aria-expanded="false" class="md:hidden relative z-10 w-full flex items-center justify-between gap-2 px-1.5 py-1 text-left rounded-xl transition active:scale-[0.99]">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-bps-blue/15 border border-bps-blue/30 text-bps-blue flex items-center justify-center shrink-0">
+                                    <i data-lucide="menu" id="mobileNavActiveIcon" class="w-4 h-4"></i>
                                 </span>
-                                <strong id="lastUpdateText" class="text-slate-800 font-semibold tabular-nums">-</strong>
+                                <div class="min-w-0">
+                                    <span class="text-[9px] font-bold uppercase tracking-widest text-bps-blue block leading-none mb-0.5">Navigasi &amp; Tindak Lanjut</span>
+                                    <span id="mobileNavActiveLabel" class="text-xs font-extrabold text-slate-900 dark:text-white truncate block">Ringkasan Eksekutif</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span id="mobileCompactUpdateBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-lg glass-pill-surface text-slate-600 dark:text-sky-300">-</span>
+                                <span class="w-7 h-7 rounded-lg glass-pill-surface flex items-center justify-center text-slate-600 dark:text-slate-200">
+                                    <i data-lucide="chevron-down" id="mobileNavChevron" class="w-4 h-4 transition-transform duration-300"></i>
+                                </span>
+                            </div>
+                        </button>
+
+                        <!-- KONTEN MENU (DROPDOWN DI HP, TERBUKA PENUH DI TABLET/DESKTOP) -->
+                        <div id="sidebarCollapsibleContent" class="hidden md:block space-y-4 mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 md:mt-0 md:pt-0 md:border-t-0">
+                            <!-- Header Sidebar (Desktop/Tablet) -->
+                            <div class="hidden md:flex relative z-10 items-center justify-between px-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Navigasi Ruang</span>
+                                <span class="w-2 h-2 rounded-full bg-bps-blue shadow-[0_0_8px_#008FD5]"></span>
+                            </div>
+
+                            <!-- Menu Utama -->
+                            <nav class="relative z-10 grid grid-cols-1 gap-1.5" id="navTabs">
+                                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-nav-btn tab-btn active font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-white flex items-center gap-2.5 text-left">
+                                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                                    <span class="truncate">Ringkasan Eksekutif</span>
+                                </button>
+                                <button onclick="switchTab('news')" id="tab-news" class="sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                    <i data-lucide="newspaper" class="w-4 h-4 shrink-0 text-bps-blue"></i>
+                                    <span class="truncate">Media Monitoring</span>
+                                </button>
+                                <button onclick="switchTab('brs')" id="tab-brs" class="sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                    <i data-lucide="file-text" class="w-4 h-4 shrink-0 text-bps-green"></i>
+                                    <span class="truncate">Automasi BRS (Pers)</span>
+                                </button>
+                                <button onclick="switchTab('bridge')" id="tab-bridge" class="hidden admin-only sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-bps-orange"></i>
+                                    <span class="truncate">Arsitektur API Bridge</span>
+                                </button>
+                            </nav>
+
+                            <!-- SARAN TINDAK LANJUT -->
+                            <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
+                                <div class="flex items-center justify-between px-1.5 mb-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Saran Tindak Lanjut</span>
+                                    <i data-lucide="zap" class="w-3 h-3 text-bps-orange"></i>
+                                </div>
+                                <div id="sidebarQuickActions" class="grid grid-cols-1 gap-1.5">
+                                    <button type="button" onclick="closeMobileSidebarDropdown(); switchTab('dashboard'); setTimeout(() => document.getElementById('ruwai-report-builder').scrollIntoView({behavior: 'smooth'}), 60)" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
+                                        <i data-lucide="file-text" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
+                                        <span class="leading-snug">Susun laporan eksekutif</span>
+                                    </button>
+                                    <button type="button" onclick="closeMobileSidebarDropdown(); filterByCard('atensi')" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
+                                        <i data-lucide="filter" class="w-3.5 h-3.5 text-bps-orange shrink-0"></i>
+                                        <span class="leading-snug">Tinjau berita atensi</span>
+                                    </button>
+                                    <button type="button" onclick="closeMobileSidebarDropdown(); fetchLiveMonitoringData(true)" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
+                                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-bps-green shrink-0"></i>
+                                        <span class="leading-snug">Sinkronisasi database</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Periode & Update Terakhir -->
+                            <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2">
+                                <div class="glass-pill-surface p-2.5 rounded-xl space-y-1">
+                                    <div class="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
+                                        <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
+                                        <span>Periode Pemantauan</span>
+                                    </div>
+                                    <p id="dateRangeText" class="text-[11px] font-bold text-slate-800 tabular-nums pl-5">Memuat...</p>
+                                </div>
+                                <div class="glass-pill-surface p-2.5 rounded-xl flex items-center justify-between text-[11px]">
+                                    <span class="text-slate-500 flex items-center gap-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-bps-green animate-ping"></span>
+                                        Update
+                                    </span>
+                                    <strong id="lastUpdateText" class="text-slate-800 font-semibold tabular-nums">-</strong>
+                                </div>
                             </div>
                         </div>
+
                     </div>
                 </aside>
 
@@ -758,7 +782,7 @@
                             </div>
                         </div>
 
-                        <!-- 2-COL: TREN LIPUTAN + RUWAI INSIGHTS PANEL (CLEAN & COMPACT) -->
+                        <!-- 2-COL: TREN LIPUTAN + RUWAI INSIGHTS PANEL -->
                         <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
                             <div class="glass-card p-5 sm:p-6 rounded-2xl xl:col-span-2 flex flex-col justify-between h-full">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -800,12 +824,12 @@
                                 </div>
                                 <div class="relative z-10 mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-white/55">
                                     <span>Aksi cepat tersedia di Navigasi Ruang</span>
-                                    <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-sky-400"></i>
+                                    <i data-lucide="compass" class="w-3.5 h-3.5 text-sky-400"></i>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 2-COL: DISTRIBUSI MEDIA + INDEKS REPUTASI DETAIL (SYMMETRIC HEIGHT) -->
+                        <!-- 2-COL: DISTRIBUSI MEDIA + INDEKS REPUTASI DETAIL -->
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
                             <div class="glass-card p-5 sm:p-6 rounded-2xl flex flex-col justify-between h-full">
                                 <div class="flex items-center justify-between mb-4">
@@ -877,7 +901,7 @@
                             </div>
                         </div>
 
-                        <!-- 3-COL: TOPIK TRENDING CARDS (SYMMETRIC STRETCH) -->
+                        <!-- 3-COL: TOPIK TRENDING CARDS -->
                         <div>
                             <div class="flex items-center justify-between mb-3.5">
                                 <div>
@@ -1454,6 +1478,27 @@
             ['dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.remove('border-bps-blue', 'bg-[#008FD5]/5'); }));
         }
 
+        function toggleMobileSidebarDropdown() {
+            const content = document.getElementById('sidebarCollapsibleContent');
+            const chevron = document.getElementById('mobileNavChevron');
+            const btn = document.getElementById('mobileNavDropdownBtn');
+            if (!content) return;
+            const isHidden = content.classList.contains('hidden');
+            content.classList.toggle('hidden', !isHidden);
+            if (chevron) chevron.classList.toggle('rotate-180', isHidden);
+            if (btn) btn.setAttribute('aria-expanded', String(isHidden));
+        }
+
+        function closeMobileSidebarDropdown() {
+            const content = document.getElementById('sidebarCollapsibleContent');
+            const chevron = document.getElementById('mobileNavChevron');
+            const btn = document.getElementById('mobileNavDropdownBtn');
+            if (!content) return;
+            content.classList.add('hidden');
+            if (chevron) chevron.classList.remove('rotate-180');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
         function switchTab(tabName) {
             if (tabName === 'bridge') { const s = getActiveRuwaiSession(); if (!s || !s.isAdmin) return; }
             document.querySelectorAll('.tab-btn').forEach(b => {
@@ -1465,9 +1510,20 @@
                 ab.classList.add('active', 'text-white');
                 ab.classList.remove('text-slate-700', 'dark:text-slate-200');
             }
+            const tabLabels = {
+                dashboard: 'Ringkasan Eksekutif',
+                news: 'Media Monitoring',
+                brs: 'Automasi BRS (Pers)',
+                bridge: 'Arsitektur API Bridge'
+            };
+            const mobileLabel = document.getElementById('mobileNavActiveLabel');
+            if (mobileLabel && tabLabels[tabName]) mobileLabel.textContent = tabLabels[tabName];
+
             ['dashboard', 'news', 'brs', 'bridge'].forEach(s => { const el = document.getElementById(`section-${s}`); if (el) el.classList.add('hidden'); });
             const ts = document.getElementById(`section-${tabName}`);
             if (ts) ts.classList.remove('hidden');
+
+            closeMobileSidebarDropdown();
         }
 
         function animateCounter(elementId, targetValue, duration = 1100, decimals = 0) {
@@ -1856,7 +1912,10 @@
                 updateDashboardMetricsAndCharts(allNewsData);
                 renderNewsTable(allNewsData);
                 const now = new Date();
-                document.getElementById('lastUpdateText').innerText = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} WIB`;
+                const hhmm = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+                document.getElementById('lastUpdateText').innerText = `${hhmm} WIB`;
+                const compactBadge = document.getElementById('mobileCompactUpdateBadge');
+                if (compactBadge) compactBadge.innerText = hhmm;
                 setConnectionStatus('ok', `Terhubung (${allNewsData.length} Berita)`);
                 if (isManual) showToast(`Sinkronisasi berhasil: ${allNewsData.length} berita aktif dimuat.`);
             } catch (err) { clearTimeout(timeoutId); console.error('Error fetch sheets:', err); const isAbort = err.name === 'AbortError', errMsg = isAbort ? 'Koneksi Timeout (15 detik)' : err.message; setConnectionStatus('error', 'Gagal Terhubung'); if (isManual) showToast(`Gagal menarik data: ${errMsg}`); }
