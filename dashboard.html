@@ -116,22 +116,17 @@
                 radial-gradient(at 12% 88%, rgba(6, 24, 46, 0.65) 0px, transparent 50%);
         }
 
-        /* SMOOTH ENTRY ANIMATION */
         @keyframes portalEnter {
             from { opacity: 0; transform: translateY(10px) scale(0.995); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .animate-portal-enter {
-            animation: portalEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
+        .animate-portal-enter { animation: portalEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
         @keyframes sectionFade {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .section-fade-in {
-            animation: sectionFade 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
+        .section-fade-in { animation: sectionFade 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
         .tabular-nums { font-variant-numeric: tabular-nums; }
 
@@ -215,6 +210,91 @@
             box-shadow: var(--glass-shadow-hover);
         }
 
+        /* ELEGANT GLASS + GLOW LIGHT MONITORING TABLE */
+        .glass-monitoring-table-wrap {
+            position: relative;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(240, 249, 255, 0.74) 55%, rgba(248, 250, 252, 0.80) 100%);
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            border: 1px solid rgba(0, 143, 213, 0.28);
+            box-shadow:
+                0 20px 48px -16px rgba(0, 143, 213, 0.20),
+                0 0 36px -8px rgba(0, 143, 213, 0.16),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+            overflow: hidden;
+        }
+        html.dark .glass-monitoring-table-wrap {
+            background: linear-gradient(155deg, rgba(11, 22, 41, 0.84) 0%, rgba(6, 18, 36, 0.88) 55%, rgba(15, 23, 42, 0.82) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow:
+                0 24px 54px -16px rgba(0, 0, 0, 0.75),
+                0 0 42px -8px rgba(0, 143, 213, 0.28),
+                inset 0 1px 0 0 rgba(56, 189, 248, 0.18);
+        }
+        .glass-monitoring-table-wrap::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            left: 12%;
+            width: 340px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(0, 143, 213, 0.22) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .glass-monitoring-table-wrap::after {
+            content: '';
+            position: absolute;
+            bottom: -70px;
+            right: 10%;
+            width: 300px;
+            height: 170px;
+            background: radial-gradient(circle, rgba(104, 185, 46, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .glass-table-head {
+            background: linear-gradient(90deg, rgba(0, 143, 213, 0.12) 0%, rgba(6, 24, 46, 0.06) 50%, rgba(104, 185, 46, 0.10) 100%);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(0, 143, 213, 0.22);
+        }
+        html.dark .glass-table-head {
+            background: linear-gradient(90deg, rgba(0, 143, 213, 0.22) 0%, rgba(15, 23, 42, 0.75) 50%, rgba(104, 185, 46, 0.14) 100%);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+        }
+        .monitoring-row {
+            position: relative;
+            transition: background-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .monitoring-row:hover {
+            background: linear-gradient(90deg, rgba(0, 143, 213, 0.09) 0%, rgba(255, 255, 255, 0.65) 50%, rgba(0, 143, 213, 0.06) 100%);
+            box-shadow: inset 3px 0 0 #008FD5, 0 4px 18px -6px rgba(0, 143, 213, 0.22);
+        }
+        html.dark .monitoring-row:hover {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.65) 50%, rgba(0, 143, 213, 0.10) 100%);
+            box-shadow: inset 3px 0 0 #38BDF8, 0 4px 20px -6px rgba(56, 189, 248, 0.25);
+        }
+
+        /* HIGH-CONTRAST EXTERNAL TOOLTIP FOR DOUGHNUT CHART */
+        #mediaChartCustomTooltip {
+            position: absolute;
+            pointer-events: none;
+            z-index: 30;
+            background: rgba(6, 24, 46, 0.96);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 143, 213, 0.35);
+            color: #F8FAFC;
+            padding: 9px 13px;
+            border-radius: 12px;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
         /* LEFT GLASS SIDEBAR PANEL WITH GLOW LIGHT */
         .glass-sidebar-panel {
             position: relative;
@@ -284,18 +364,16 @@
             background: rgba(56, 189, 248, 0.12);
         }
 
-        /* ANIMATED COUNTER & PULSE GLOW */
         @keyframes pulse-glow {
             0%, 100% { box-shadow: 0 0 0 0 rgba(0, 143, 213, 0.45), var(--glass-shadow); }
             50% { box-shadow: 0 0 0 8px rgba(0, 143, 213, 0), var(--glass-shadow); }
         }
         .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
 
-        /* SPARKLINE SVG */
         .sparkline-svg { width: 100%; height: 34px; overflow: visible; }
         .sparkline-path { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-        /* HERO CARD - ISU HOT (LIQUID MESH GLASS) */
+        /* HERO CARD - ISU HOT */
         .hero-card-gradient {
             background: linear-gradient(135deg, rgba(6, 24, 46, 0.94) 0%, rgba(0, 115, 173, 0.90) 55%, rgba(0, 143, 213, 0.88) 100%);
             backdrop-filter: blur(22px) saturate(180%);
@@ -316,7 +394,7 @@
             pointer-events: none; opacity: 0.45;
         }
 
-        /* INSIGHTS PANEL (GLASS COPILOT - NO OVERLAP ON MOBILE) */
+        /* INSIGHTS PANEL */
         .insights-panel {
             position: relative;
             z-index: 1;
@@ -358,19 +436,19 @@
         /* HOVER GLASS TOOLTIP */
         .kpi-tooltip {
             position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(4px);
-            background: rgba(6, 24, 46, 0.92);
+            background: rgba(6, 24, 46, 0.94);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
             color: white; padding: 0.45rem 0.75rem;
             border-radius: 0.65rem; font-size: 0.72rem; font-weight: 500; white-space: nowrap;
             opacity: 0; pointer-events: none;
             transition: opacity 0.2s ease, transform 0.2s ease;
-            z-index: 20; margin-bottom: 0.5rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            z-index: 25; margin-bottom: 0.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
         }
         .kpi-tooltip::after {
             content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-            border: 5px solid transparent; border-top-color: rgba(6, 24, 46, 0.92);
+            border: 5px solid transparent; border-top-color: rgba(6, 24, 46, 0.94);
         }
         .kpi-card:hover .kpi-tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -484,7 +562,6 @@
                             <span class="w-2 h-2 rounded-full bg-bps-blue shadow-[0_0_8px_#008FD5]"></span>
                         </div>
 
-                        <!-- Navigation Menu (Grid 2-col on Mobile, Vertical Stack on Desktop) -->
                         <nav class="relative z-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-2" id="navTabs">
                             <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-nav-btn tab-btn active font-semibold text-xs sm:text-[13px] px-3.5 py-3 rounded-xl text-white flex items-center gap-2.5 text-left">
                                 <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
@@ -504,7 +581,6 @@
                             </button>
                         </nav>
 
-                        <!-- Periode & Update Info Card inside Sidebar -->
                         <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2.5">
                             <div class="glass-pill-surface p-3 rounded-xl space-y-1.5">
                                 <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
@@ -553,7 +629,6 @@
                                         <i data-lucide="trending-up" class="w-4 h-4 text-bps-green"></i>
                                         <span class="text-xs sm:text-sm font-semibold tabular-nums" id="hotIssueTrend">0% pangsa topik</span>
                                     </div>
-                                    <!-- TOMBOL KLIKABLE MEDIA INSIGHT -->
                                     <button type="button" onclick="openHotIssueMediaModal()" title="Klik untuk melihat daftar media yang memberitakan isu ini" class="group flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 active:scale-95 backdrop-blur-md border border-sky-300/40 hover:border-sky-300 rounded-xl transition cursor-pointer shadow-sm">
                                         <i data-lucide="newspaper" class="w-4 h-4 text-sky-300 group-hover:scale-110 transition-transform"></i>
                                         <span class="text-xs sm:text-sm font-bold tabular-nums underline decoration-sky-300/60 underline-offset-4" id="hotIssueMedia">0 media</span>
@@ -567,92 +642,100 @@
                             </div>
                         </div>
 
-                        <!-- KPI GRID 4 CARDS -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                            <div id="card-total" onclick="filterByCard('total')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-blue/60 cursor-pointer group kpi-card relative">
+                        <!-- KPI GRID 4 CARDS (SYMMETRIC HEIGHT) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+                            <div id="card-total" onclick="filterByCard('total')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-blue/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
                                 <div class="kpi-tooltip" id="tooltip-total">Detail: 0 berita dari 0 media</div>
-                                <div class="flex justify-between items-start mb-3">
-                                    <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-blue transition">Total Liputan Media</p>
-                                        <h3 class="text-3xl font-extrabold text-slate-900 mt-1.5 flex items-baseline gap-1 tabular-nums">
-                                            <span id="kpiTotal" class="counter-value">0</span>
-                                        </h3>
+                                <div>
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-blue transition">Total Liputan Media</p>
+                                            <h3 class="text-3xl font-extrabold text-slate-900 mt-1.5 flex items-baseline gap-1 tabular-nums">
+                                                <span id="kpiTotal" class="counter-value">0</span>
+                                            </h3>
+                                        </div>
+                                        <div class="p-2.5 bg-[#008FD5]/12 border border-[#008FD5]/20 text-bps-blue rounded-xl shrink-0">
+                                            <i data-lucide="globe" class="w-5 h-5"></i>
+                                        </div>
                                     </div>
-                                    <div class="p-2.5 bg-[#008FD5]/12 border border-[#008FD5]/20 text-bps-blue rounded-xl">
-                                        <i data-lucide="globe" class="w-5 h-5"></i>
-                                    </div>
+                                    <div id="sparkline-total" class="sparkline-container mb-3"></div>
                                 </div>
-                                <div id="sparkline-total" class="sparkline-container mb-3"></div>
-                                <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-200/60">
-                                    <span id="kpiMediaCount" class="flex items-center font-medium"><i data-lucide="newspaper" class="w-3.5 h-3.5 mr-1.5 text-bps-blue"></i> Dari 0 media</span>
-                                    <span class="text-bps-blue font-semibold opacity-0 group-hover:opacity-100 transition">Semua &rarr;</span>
+                                <div class="flex items-center justify-between gap-2 text-xs text-slate-500 pt-3 border-t border-slate-200/60">
+                                    <span id="kpiMediaCount" class="flex items-center font-medium truncate"><i data-lucide="newspaper" class="w-3.5 h-3.5 mr-1.5 text-bps-blue shrink-0"></i> Dari 0 media</span>
+                                    <span class="text-bps-blue font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Semua &rarr;</span>
                                 </div>
                             </div>
 
-                            <div id="card-positif" onclick="filterByCard('positif')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-green/60 cursor-pointer group kpi-card relative">
+                            <div id="card-positif" onclick="filterByCard('positif')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-green/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
                                 <div class="kpi-tooltip" id="tooltip-positif">Detail: 0 Positif • 0 Netral • 0 Negatif</div>
-                                <div class="flex justify-between items-start mb-3">
-                                    <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-greenDark transition">Sentimen Positif</p>
-                                        <h3 class="text-3xl font-extrabold text-bps-greenDark mt-1.5 flex items-baseline gap-1 tabular-nums">
-                                            <span id="kpiPositivePct" class="counter-value">0</span><span class="text-lg text-slate-400 font-normal">%</span>
-                                        </h3>
+                                <div>
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-greenDark transition">Sentimen Positif</p>
+                                            <h3 class="text-3xl font-extrabold text-bps-greenDark mt-1.5 flex items-baseline gap-1 tabular-nums">
+                                                <span id="kpiPositivePct" class="counter-value">0</span><span class="text-lg text-slate-400 font-normal">%</span>
+                                            </h3>
+                                        </div>
+                                        <div class="p-2.5 bg-[#68B92E]/12 border border-[#68B92E]/20 text-bps-greenDark rounded-xl shrink-0">
+                                            <i data-lucide="smile" class="w-5 h-5"></i>
+                                        </div>
                                     </div>
-                                    <div class="p-2.5 bg-[#68B92E]/12 border border-[#68B92E]/20 text-bps-greenDark rounded-xl">
-                                        <i data-lucide="smile" class="w-5 h-5"></i>
-                                    </div>
+                                    <div id="sparkline-positif" class="sparkline-container mb-3"></div>
                                 </div>
-                                <div id="sparkline-positif" class="sparkline-container mb-3"></div>
-                                <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-200/60">
-                                    <span id="kpiSentimentBreakdown" class="text-slate-600 font-medium tabular-nums">0 Positif • 0 Netral • 0 Negatif</span>
-                                    <span class="text-bps-greenDark font-semibold opacity-0 group-hover:opacity-100 transition">Filter &rarr;</span>
+                                <div class="flex items-center justify-between gap-2 text-xs text-slate-500 pt-3 border-t border-slate-200/60">
+                                    <span id="kpiSentimentBreakdown" class="text-slate-600 font-medium tabular-nums truncate">0 Positif • 0 Netral • 0 Negatif</span>
+                                    <span class="text-bps-greenDark font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Filter &rarr;</span>
                                 </div>
                             </div>
 
-                            <div id="card-reputasi" onclick="filterByCard('reputasi')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-navy/60 cursor-pointer group kpi-card relative">
+                            <div id="card-reputasi" onclick="filterByCard('reputasi')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-navy/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
                                 <div class="kpi-tooltip" id="tooltip-reputasi">Indeks Reputasi PR: 0/10</div>
-                                <div class="flex justify-between items-start mb-3">
-                                    <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-navy transition">Indeks Reputasi PR</p>
-                                        <h3 class="text-3xl font-extrabold text-bps-navy mt-1.5 flex items-baseline gap-1 tabular-nums">
-                                            <span id="kpiReputationScore" class="counter-value">0</span><span class="text-sm text-slate-400 font-normal">/10</span>
-                                        </h3>
+                                <div>
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-navy transition">Indeks Reputasi PR</p>
+                                            <h3 class="text-3xl font-extrabold text-bps-navy mt-1.5 flex items-baseline gap-1 tabular-nums">
+                                                <span id="kpiReputationScore" class="counter-value">0</span><span class="text-sm text-slate-400 font-normal">/10</span>
+                                            </h3>
+                                        </div>
+                                        <div class="p-2.5 bg-[#06182E]/10 dark:bg-sky-500/15 border border-[#06182E]/15 dark:border-sky-400/20 text-bps-navy rounded-xl shrink-0">
+                                            <i data-lucide="award" class="w-5 h-5"></i>
+                                        </div>
                                     </div>
-                                    <div class="p-2.5 bg-[#06182E]/10 dark:bg-sky-500/15 border border-[#06182E]/15 dark:border-sky-400/20 text-bps-navy rounded-xl">
-                                        <i data-lucide="award" class="w-5 h-5"></i>
-                                    </div>
+                                    <div id="sparkline-reputasi" class="sparkline-container mb-3"></div>
                                 </div>
-                                <div id="sparkline-reputasi" class="sparkline-container mb-3"></div>
-                                <div class="flex items-center justify-between text-xs text-bps-greenDark font-semibold pt-3 border-t border-slate-200/60">
-                                    <span id="kpiReputationLabel" class="flex items-center"><i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Menghitung skor...</span>
-                                    <span class="text-bps-navy font-semibold opacity-0 group-hover:opacity-100 transition">Detail &rarr;</span>
+                                <div class="flex items-center justify-between gap-2 text-xs text-bps-greenDark font-semibold pt-3 border-t border-slate-200/60">
+                                    <span id="kpiReputationLabel" class="flex items-center truncate"><i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1 shrink-0"></i> Menghitung skor...</span>
+                                    <span class="text-bps-navy font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Detail &rarr;</span>
                                 </div>
                             </div>
 
-                            <div id="card-atensi" onclick="filterByCard('atensi')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-orange/60 cursor-pointer group kpi-card relative">
+                            <div id="card-atensi" onclick="filterByCard('atensi')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-orange/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
                                 <div class="kpi-tooltip" id="tooltip-atensi">Atensi: 0 Netral & 0 Negatif</div>
-                                <div class="flex justify-between items-start mb-3">
-                                    <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-orangeDark transition">Atensi &amp; Mitigasi Isu</p>
-                                        <h3 class="text-3xl font-extrabold text-bps-orange mt-1.5 flex items-baseline gap-1 tabular-nums">
-                                            <span id="kpiAttentionCount" class="counter-value">0</span><span class="text-sm text-slate-400 font-normal"> berita</span>
-                                        </h3>
+                                <div>
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-bps-orangeDark transition">Atensi &amp; Mitigasi Isu</p>
+                                            <h3 class="text-3xl font-extrabold text-bps-orange mt-1.5 flex items-baseline gap-1 tabular-nums">
+                                                <span id="kpiAttentionCount" class="counter-value">0</span><span class="text-sm text-slate-400 font-normal"> berita</span>
+                                            </h3>
+                                        </div>
+                                        <div class="p-2.5 bg-[#EB891B]/12 border border-[#EB891B]/20 text-bps-orange rounded-xl shrink-0">
+                                            <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                                        </div>
                                     </div>
-                                    <div class="p-2.5 bg-[#EB891B]/12 border border-[#EB891B]/20 text-bps-orange rounded-xl">
-                                        <i data-lucide="alert-circle" class="w-5 h-5"></i>
-                                    </div>
+                                    <div id="sparkline-atensi" class="sparkline-container mb-3"></div>
                                 </div>
-                                <div id="sparkline-atensi" class="sparkline-container mb-3"></div>
-                                <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-200/60">
-                                    <span id="kpiAttentionDetail" class="font-medium text-slate-600 tabular-nums">Netral / Negatif perlu pantauan</span>
-                                    <span class="text-bps-orangeDark font-semibold opacity-0 group-hover:opacity-100 transition">Mitigasi &rarr;</span>
+                                <div class="flex items-center justify-between gap-2 text-xs text-slate-500 pt-3 border-t border-slate-200/60">
+                                    <span id="kpiAttentionDetail" class="font-medium text-slate-600 tabular-nums truncate">Netral / Negatif perlu pantauan</span>
+                                    <span class="text-bps-orangeDark font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Mitigasi &rarr;</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 2-COL: TREN LIPUTAN + RUWAI INSIGHTS PANEL (NO OVERLAP) -->
+                        <!-- 2-COL: TREN LIPUTAN + RUWAI INSIGHTS PANEL -->
                         <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
-                            <div class="glass-card p-5 sm:p-6 rounded-2xl xl:col-span-2 flex flex-col justify-between">
+                            <div class="glass-card p-5 sm:p-6 rounded-2xl xl:col-span-2 flex flex-col justify-between h-full">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                     <div>
                                         <h3 class="font-bold text-slate-900 text-base">Tren Liputan Harian</h3>
@@ -670,8 +753,7 @@
                                 </div>
                             </div>
 
-                            <!-- RUWAI INSIGHTS PANEL -->
-                            <div class="insights-panel p-5 sm:p-6 rounded-2xl flex flex-col justify-between">
+                            <div class="insights-panel p-5 sm:p-6 rounded-2xl flex flex-col justify-between h-full">
                                 <div class="relative z-10">
                                     <div class="flex items-center justify-between mb-4">
                                         <div class="flex items-center gap-2.5">
@@ -703,9 +785,9 @@
                             </div>
                         </div>
 
-                        <!-- 2-COL: DISTRIBUSI MEDIA + INDEKS REPUTASI DETAIL -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                            <div class="glass-card p-5 sm:p-6 rounded-2xl">
+                        <!-- 2-COL: DISTRIBUSI MEDIA + INDEKS REPUTASI DETAIL (SYMMETRIC HEIGHT) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+                            <div class="glass-card p-5 sm:p-6 rounded-2xl flex flex-col justify-between h-full">
                                 <div class="flex items-center justify-between mb-4">
                                     <div>
                                         <h3 class="font-bold text-slate-900 text-base">Distribusi Media Partner</h3>
@@ -713,17 +795,19 @@
                                     </div>
                                     <span class="text-[11px] font-semibold text-slate-500 glass-pill-surface px-2.5 py-1 rounded-lg">Top 5 &amp; Lainnya</span>
                                 </div>
-                                <div class="h-68 relative flex items-center justify-center">
+                                <div id="mediaChartContainer" class="h-72 relative flex items-center justify-center my-auto">
                                     <canvas id="mediaShareChart"></canvas>
-                                    <!-- Center Overlay Doughnut -->
-                                    <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-7">
+                                    <!-- Center Overlay Doughnut (Lower z-index than floating tooltip) -->
+                                    <div class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center pb-8">
                                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Rilis</span>
                                         <span id="doughnutCenterTotal" class="text-2xl font-extrabold text-bps-navy tabular-nums">0</span>
                                     </div>
+                                    <!-- High-Contrast Floating Glass Tooltip -->
+                                    <div id="mediaChartCustomTooltip"></div>
                                 </div>
                             </div>
 
-                            <div class="glass-card p-5 sm:p-6 rounded-2xl flex flex-col justify-between">
+                            <div class="glass-card p-5 sm:p-6 rounded-2xl flex flex-col justify-between h-full">
                                 <div>
                                     <div class="flex items-center justify-between mb-5">
                                         <div>
@@ -775,7 +859,7 @@
                             </div>
                         </div>
 
-                        <!-- 3-COL: TOPIK TRENDING CARDS (KLIKABLE UNTUK MEDIA INSIGHT PER TOPIK) -->
+                        <!-- 3-COL: TOPIK TRENDING CARDS (SYMMETRIC STRETCH) -->
                         <div>
                             <div class="flex items-center justify-between mb-3.5">
                                 <div>
@@ -783,35 +867,41 @@
                                     <p class="text-xs text-slate-500">Klik kartu topik untuk melihat daftar media &amp; rincian berita</p>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="topicTrendingCards">
-                                <div onclick="openTopicMediaModalByRank(0)" class="topic-card glass-card p-5 rounded-2xl cursor-pointer group">
-                                    <div class="flex items-center justify-between mb-3">
-                                        <span class="w-8 h-8 bg-bps-blue/15 border border-bps-blue/25 text-bps-blue rounded-xl flex items-center justify-center font-extrabold text-sm">1</span>
-                                        <span class="text-[11px] font-semibold text-bps-blue group-hover:underline">Lihat Media &rarr;</span>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch" id="topicTrendingCards">
+                                <div onclick="openTopicMediaModalByRank(0)" class="topic-card glass-card p-5 rounded-2xl cursor-pointer group flex flex-col justify-between h-full">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="w-8 h-8 bg-bps-blue/15 border border-bps-blue/25 text-bps-blue rounded-xl flex items-center justify-center font-extrabold text-sm">1</span>
+                                            <span class="text-[11px] font-semibold text-bps-blue group-hover:underline">Lihat Media &rarr;</span>
+                                        </div>
+                                        <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     </div>
-                                    <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     <div class="flex items-center justify-between text-xs pt-2.5 border-t border-slate-200/60">
                                         <span class="text-slate-600 font-semibold tabular-nums" id="topic1Count">0 liputan</span>
                                         <span class="px-2.5 py-0.5 bg-slate-100 rounded-full text-slate-600 font-semibold" id="topic1Sentiment">-</span>
                                     </div>
                                 </div>
-                                <div onclick="openTopicMediaModalByRank(1)" class="topic-card glass-card p-5 rounded-2xl cursor-pointer group">
-                                    <div class="flex items-center justify-between mb-3">
-                                        <span class="w-8 h-8 bg-bps-green/15 border border-bps-green/25 text-bps-greenDark rounded-xl flex items-center justify-center font-extrabold text-sm">2</span>
-                                        <span class="text-[11px] font-semibold text-bps-greenDark group-hover:underline">Lihat Media &rarr;</span>
+                                <div onclick="openTopicMediaModalByRank(1)" class="topic-card glass-card p-5 rounded-2xl cursor-pointer group flex flex-col justify-between h-full">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="w-8 h-8 bg-bps-green/15 border border-bps-green/25 text-bps-greenDark rounded-xl flex items-center justify-center font-extrabold text-sm">2</span>
+                                            <span class="text-[11px] font-semibold text-bps-greenDark group-hover:underline">Lihat Media &rarr;</span>
+                                        </div>
+                                        <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     </div>
-                                    <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     <div class="flex items-center justify-between text-xs pt-2.5 border-t border-slate-200/60">
                                         <span class="text-slate-600 font-semibold tabular-nums" id="topic2Count">0 liputan</span>
                                         <span class="px-2.5 py-0.5 bg-slate-100 rounded-full text-slate-600 font-semibold" id="topic2Sentiment">-</span>
                                     </div>
                                 </div>
-                                <div onclick="openTopicMediaModalByRank(2)" class="topic-card glass-card p-5 rounded-2xl cursor-pointer group">
-                                    <div class="flex items-center justify-between mb-3">
-                                        <span class="w-8 h-8 bg-bps-orange/15 border border-bps-orange/25 text-bps-orange rounded-xl flex items-center justify-center font-extrabold text-sm">3</span>
-                                        <span class="text-[11px] font-semibold text-bps-orangeDark group-hover:underline">Lihat Media &rarr;</span>
+                                <div onclick="openTopicMediaModalByRank(2)" class="topic-card glass-card p-5 rounded-2xl cursor-pointer group flex flex-col justify-between h-full">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="w-8 h-8 bg-bps-orange/15 border border-bps-orange/25 text-bps-orange rounded-xl flex items-center justify-center font-extrabold text-sm">3</span>
+                                            <span class="text-[11px] font-semibold text-bps-orangeDark group-hover:underline">Lihat Media &rarr;</span>
+                                        </div>
+                                        <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     </div>
-                                    <h4 class="font-bold text-slate-900 text-base mb-3 leading-snug">-</h4>
                                     <div class="flex items-center justify-between text-xs pt-2.5 border-t border-slate-200/60">
                                         <span class="text-slate-600 font-semibold tabular-nums" id="topic3Count">0 liputan</span>
                                         <span class="px-2.5 py-0.5 bg-slate-100 rounded-full text-slate-600 font-semibold" id="topic3Sentiment">-</span>
@@ -887,26 +977,30 @@
 
                     </div>
 
-                    <!-- SECTION 2: NEWS MONITORING TABLE -->
+                    <!-- SECTION 2: NEWS MONITORING TABLE (ELEGANT GLASS + GLOW LIGHT) -->
                     <div id="section-news" class="space-y-5 hidden section-fade-in">
-                        <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-4">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-5">
+                            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                                 <div>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="w-2 h-2 rounded-full bg-bps-blue shadow-[0_0_10px_#008FD5]"></span>
+                                        <span class="text-[10px] font-bold uppercase tracking-widest text-bps-blue">Live Media Stream</span>
+                                    </div>
                                     <h3 class="font-bold text-slate-900 text-lg">Direktori &amp; Kliping Media</h3>
                                     <p class="text-xs text-slate-500">Arsip pemberitaan terverifikasi beserta analisis sentimen dan rekomendasi tindak lanjut</p>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <div class="relative min-w-[220px]">
-                                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                        <input type="text" id="searchInput" onkeyup="filterNewsTable()" placeholder="Cari judul atau media..." class="w-full pl-9 pr-3 py-1.5 text-xs glass-pill-surface rounded-xl focus:outline-none focus:ring-2 focus:ring-bps-blue">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5">
+                                    <div class="relative sm:col-span-2 lg:w-60">
+                                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-bps-blue"></i>
+                                        <input type="text" id="searchInput" onkeyup="filterNewsTable()" placeholder="Cari judul atau media..." class="w-full pl-9 pr-3 py-2 text-xs glass-pill-surface rounded-xl focus:outline-none focus:ring-2 focus:ring-bps-blue">
                                     </div>
-                                    <select id="sentimentFilter" onchange="filterNewsTable()" class="glass-pill-surface text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
+                                    <select id="sentimentFilter" onchange="filterNewsTable()" class="glass-pill-surface text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
                                         <option value="ALL">Semua Sentimen</option>
                                         <option value="Positif">Positif</option>
                                         <option value="Netral">Netral</option>
                                         <option value="Negatif">Negatif</option>
                                     </select>
-                                    <select id="topicFilter" onchange="filterNewsTable()" class="glass-pill-surface text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
+                                    <select id="topicFilter" onchange="filterNewsTable()" class="glass-pill-surface text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
                                         <option value="ALL">Semua Topik</option>
                                         <option value="Pertumbuhan Ekonomi">Pertumbuhan Ekonomi</option>
                                         <option value="Ketenagakerjaan & Kemiskinan">Ketenagakerjaan &amp; Kemiskinan</option>
@@ -915,30 +1009,35 @@
                                         <option value="Inflasi & Harga">Inflasi &amp; Harga</option>
                                         <option value="Isu Daerah & Umum">Isu Daerah &amp; Umum</option>
                                     </select>
-                                    <button onclick="resetNewsFilters()" class="glass-btn-action px-3 py-1.5 text-xs font-semibold text-slate-600 glass-pill-surface hover:bg-slate-200/70 rounded-xl inline-flex items-center gap-1" title="Reset semua filter">
-                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Reset</span>
+                                    <button onclick="resetNewsFilters()" class="glass-btn-action px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 glass-pill-surface hover:border-bps-blue/50 rounded-xl inline-flex items-center justify-center gap-1.5" title="Reset semua filter">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-bps-blue"></i><span>Reset</span>
                                     </button>
                                 </div>
                             </div>
-                            <div class="overflow-x-auto rounded-xl border border-slate-200/70">
-                                <table class="w-full text-left text-xs text-slate-700">
-                                    <thead class="bg-slate-50/80 backdrop-blur-md text-slate-600 uppercase text-[11px] tracking-wider font-bold border-b border-slate-200/70">
-                                        <tr>
-                                            <th class="px-4 py-3.5">Tanggal</th>
-                                            <th class="px-4 py-3.5">Judul Artikel Berita</th>
-                                            <th class="px-4 py-3.5">Media Outlet</th>
-                                            <th class="px-4 py-3.5">Topik</th>
-                                            <th class="px-4 py-3.5 text-center">Sentimen</th>
-                                            <th class="px-4 py-3.5 text-right">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="newsTableBody" class="divide-y divide-slate-200/60 bg-white/50">
-                                        <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Memuat data berita dari database...</td></tr>
-                                    </tbody>
-                                </table>
+
+                            <!-- ELEGANT GLASS + GLOW TABLE CONTAINER -->
+                            <div class="glass-monitoring-table-wrap rounded-2xl">
+                                <div class="relative z-10 overflow-x-auto">
+                                    <table class="w-full text-left text-xs text-slate-700 dark:text-slate-200 border-collapse">
+                                        <thead class="glass-table-head text-slate-700 dark:text-sky-200 uppercase text-[10px] tracking-wider font-extrabold">
+                                            <tr>
+                                                <th class="px-4 py-3.5 whitespace-nowrap w-28">Tanggal</th>
+                                                <th class="px-4 py-3.5 min-w-[260px]">Judul Artikel Berita</th>
+                                                <th class="px-4 py-3.5 whitespace-nowrap">Media Outlet</th>
+                                                <th class="px-4 py-3.5 whitespace-nowrap">Topik</th>
+                                                <th class="px-4 py-3.5 text-center whitespace-nowrap">Sentimen</th>
+                                                <th class="px-4 py-3.5 text-right whitespace-nowrap">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="newsTableBody" class="divide-y divide-slate-200/50 dark:divide-sky-500/15">
+                                            <tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">Memuat data berita dari database...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
+
                             <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
-                                <span id="showingCount" class="tabular-nums">Menampilkan 0 dari 0 berita</span>
+                                <span id="showingCount" class="tabular-nums font-medium">Menampilkan 0 dari 0 berita</span>
                                 <span class="text-slate-400">Urutan: Terbaru di atas</span>
                             </div>
                         </div>
@@ -988,29 +1087,29 @@
                                         <i data-lucide="send" class="w-3.5 h-3.5"></i><span>Proses Penyusunan Draf</span>
                                     </button>
                                 </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5 border-t border-slate-200/60">
-                                    <div class="p-4 rounded-xl glass-pill-surface">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5 border-t border-slate-200/60 items-stretch">
+                                    <div class="p-4 rounded-xl glass-pill-surface flex flex-col justify-between h-full">
                                         <div class="flex items-center gap-2 mb-1.5">
                                             <span class="w-5 h-5 rounded-md bg-bps-blue text-white text-[11px] font-bold flex items-center justify-center">1</span>
                                             <span class="text-xs font-bold text-slate-800">Unggah Materi</span>
                                         </div>
                                         <p class="text-xs text-slate-500 leading-relaxed">Berkas bahan paparan rilis diarsipkan langsung ke repositori kerja Humas.</p>
                                     </div>
-                                    <div class="p-4 rounded-xl glass-pill-surface">
+                                    <div class="p-4 rounded-xl glass-pill-surface flex flex-col justify-between h-full">
                                         <div class="flex items-center gap-2 mb-1.5">
                                             <span class="w-5 h-5 rounded-md bg-bps-navy dark:bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center">2</span>
                                             <span class="text-xs font-bold text-slate-800">Ekstraksi Indikator</span>
                                         </div>
                                         <p class="text-xs text-slate-500 leading-relaxed">Sistem menyusun narasi data storytelling dan kutipan resmi Kepala BPS.</p>
                                     </div>
-                                    <div class="p-4 rounded-xl glass-pill-surface">
+                                    <div class="p-4 rounded-xl glass-pill-surface flex flex-col justify-between h-full">
                                         <div class="flex items-center gap-2 mb-1.5">
                                             <span class="w-5 h-5 rounded-md bg-bps-green text-white text-[11px] font-bold flex items-center justify-center">3</span>
                                             <span class="text-xs font-bold text-slate-800">Format Tata Naskah</span>
                                         </div>
                                         <p class="text-xs text-slate-500 leading-relaxed">Draf otomatis terformat rapi pada dokumen siap sunting di Google Drive.</p>
                                     </div>
-                                    <div class="p-4 rounded-xl glass-pill-surface">
+                                    <div class="p-4 rounded-xl glass-pill-surface flex flex-col justify-between h-full">
                                         <div class="flex items-center gap-2 mb-1.5">
                                             <span class="w-5 h-5 rounded-md bg-bps-orange text-white text-[11px] font-bold flex items-center justify-center">4</span>
                                             <span class="text-xs font-bold text-slate-800">Notifikasi Tim Humas</span>
@@ -1034,29 +1133,35 @@
                                     <p class="text-xs text-slate-500">Dual-route API Gateway yang melayani Dashboard Utama dan Virtual Office secara bersamaan</p>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-5 border-t border-slate-200/60">
-                                <div class="space-y-2 glass-pill-surface p-4 rounded-xl">
-                                    <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm">
-                                        <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 flex items-center justify-center text-xs">1</span>
-                                        <span>Spreadsheet Internal</span>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-5 border-t border-slate-200/60 items-stretch">
+                                <div class="space-y-2 glass-pill-surface p-4 rounded-xl flex flex-col justify-between h-full">
+                                    <div>
+                                        <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm mb-2">
+                                            <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 flex items-center justify-center text-xs">1</span>
+                                            <span>Spreadsheet Internal</span>
+                                        </div>
+                                        <p class="text-xs text-slate-500 leading-relaxed">Database monitoring dan status agent disimpan secara tertutup di Google Drive BPS Provinsi Lampung.</p>
                                     </div>
-                                    <p class="text-xs text-slate-500 leading-relaxed">Database monitoring dan status agent disimpan secara tertutup di Google Drive BPS Provinsi Lampung.</p>
                                     <div class="bg-white/70 dark:bg-slate-900/70 p-2 rounded-lg border border-slate-200/70 font-mono text-[11px] text-slate-700">🔒 Tab: Monitoring, Agent_State &amp; Latest_BRS</div>
                                 </div>
-                                <div class="space-y-2 bg-[#008FD5]/[0.06] p-4 rounded-xl border border-[#008FD5]/25">
-                                    <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm">
-                                        <span class="w-5 h-5 rounded-full bg-[#008FD5]/20 text-bps-blue flex items-center justify-center text-xs">2</span>
-                                        <span>Apps Script Web App</span>
+                                <div class="space-y-2 bg-[#008FD5]/[0.06] p-4 rounded-xl border border-[#008FD5]/25 flex flex-col justify-between h-full">
+                                    <div>
+                                        <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm mb-2">
+                                            <span class="w-5 h-5 rounded-full bg-[#008FD5]/20 text-bps-blue flex items-center justify-center text-xs">2</span>
+                                            <span>Apps Script Web App</span>
+                                        </div>
+                                        <p class="text-xs text-slate-500 leading-relaxed">Jalur default menyuplai data grafik, jalur <code>?mode=agents</code> menyuplai status agen dengan Session Token.</p>
                                     </div>
-                                    <p class="text-xs text-slate-500 leading-relaxed">Jalur default menyuplai data grafik, jalur <code>?mode=agents</code> menyuplai status agen dengan Session Token.</p>
                                     <div class="bg-white/70 dark:bg-slate-900/70 p-2 rounded-lg border border-[#008FD5]/20 font-mono text-[11px] text-bps-blue">⚡ GET .../exec (OTP Session Token)</div>
                                 </div>
-                                <div class="space-y-2 bg-[#68B92E]/[0.06] p-4 rounded-xl border border-[#68B92E]/25">
-                                    <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm">
-                                        <span class="w-5 h-5 rounded-full bg-[#68B92E]/20 text-bps-greenDark flex items-center justify-center text-xs">3</span>
-                                        <span>Visualisasi Real-Time</span>
+                                <div class="space-y-2 bg-[#68B92E]/[0.06] p-4 rounded-xl border border-[#68B92E]/25 flex flex-col justify-between h-full">
+                                    <div>
+                                        <div class="flex items-center space-x-2 text-slate-900 font-bold text-xs sm:text-sm mb-2">
+                                            <span class="w-5 h-5 rounded-full bg-[#68B92E]/20 text-bps-greenDark flex items-center justify-center text-xs">3</span>
+                                            <span>Visualisasi Real-Time</span>
+                                        </div>
+                                        <p class="text-xs text-slate-500 leading-relaxed">Dashboard menghitung metrik, sentimen, dan rentang tanggal grafik langsung dari payload JSON terbaru.</p>
                                     </div>
-                                    <p class="text-xs text-slate-500 leading-relaxed">Dashboard menghitung metrik, sentimen, dan rentang tanggal grafik langsung dari payload JSON terbaru.</p>
                                     <div class="bg-white/70 dark:bg-slate-900/70 p-2 rounded-lg border border-[#68B92E]/20 font-mono text-[11px] text-bps-greenDark">🌐 Chart.js + Liquid Glass UI</div>
                                 </div>
                             </div>
@@ -1099,7 +1204,7 @@
         </footer>
     </div>
 
-    <!-- MODAL MEDIA INSIGHT TOPIK (KLIKABLE DARI ISU TERPOPULER & TOPIK TRENDING) -->
+    <!-- MODAL MEDIA INSIGHT TOPIK -->
     <div id="topicMediaModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeTopicMediaModal()">
         <div class="glass-modal-panel rounded-2xl max-w-2xl w-full overflow-hidden animate-portal-enter">
             <div class="bg-gradient-to-r from-bps-navy via-bps-blueDark to-bps-blue text-white px-5 py-4 flex items-center justify-between border-b border-white/15">
@@ -1115,7 +1220,6 @@
                 <button onclick="closeTopicMediaModal()" class="text-white/75 hover:text-white p-1 rounded-lg hover:bg-white/10 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
-                <!-- Ringkasan Singkat -->
                 <div class="grid grid-cols-3 gap-2.5 text-center">
                     <div class="glass-pill-surface p-3 rounded-xl">
                         <span class="text-[10px] uppercase font-bold text-slate-500 block">Total Berita</span>
@@ -1131,7 +1235,6 @@
                     </div>
                 </div>
 
-                <!-- Breakdown Per Media Outlet -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold text-slate-800">Daftar Media yang Memberitakan</span>
@@ -1140,7 +1243,6 @@
                     <div id="topicModalMediaChips" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <!-- Daftar Berita Terkait -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold text-slate-800" id="topicModalArticlesHeader">Daftar Liputan Berita</span>
@@ -1241,7 +1343,7 @@
             const tickColor = isDark ? '#94A3B8' : '#64748B';
             const legendColor = isDark ? '#CBD5E1' : '#334155';
             const gridColor = isDark ? 'rgba(148, 163, 184, 0.10)' : 'rgba(148, 163, 184, 0.16)';
-            const tooltipBg = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(6, 24, 46, 0.92)';
+            const tooltipBg = isDark ? 'rgba(4, 14, 28, 0.96)' : 'rgba(6, 24, 46, 0.96)';
             if (sentimentChart) {
                 sentimentChart.options.plugins.legend.labels.color = legendColor;
                 sentimentChart.options.plugins.tooltip.backgroundColor = tooltipBg;
@@ -1252,7 +1354,6 @@
             }
             if (mediaChart) {
                 mediaChart.options.plugins.legend.labels.color = legendColor;
-                mediaChart.options.plugins.tooltip.backgroundColor = tooltipBg;
                 mediaChart.update('none');
             }
         }
@@ -1420,7 +1521,6 @@
             trendEl.textContent = `${sharePct}% pangsa topik`;
         }
 
-        /* MEDIA INSIGHT INTERACTIVE MODAL */
         function openHotIssueMediaModal() {
             if (!currentHotTopicName) {
                 showToast('Data isu terpopuler belum tersedia.');
@@ -1443,7 +1543,6 @@
             }
             activeModalTopicName = topicName;
 
-            // Hitung breakdown per media
             const mediaMap = {};
             const sentCounts = { Positif: 0, Netral: 0, Negatif: 0 };
             topicArticles.forEach(item => {
@@ -1464,7 +1563,6 @@
             toneEl.textContent = dominantTone;
             toneEl.className = `text-sm font-extrabold mt-1 block ${dominantTone === 'Positif' ? 'text-bps-greenDark' : dominantTone === 'Negatif' ? 'text-bps-orangeDark' : 'text-bps-blue'}`;
 
-            // Render Media Outlet Chips (Klikable untuk filter berita di modal)
             const chipsContainer = document.getElementById('topicModalMediaChips');
             chipsContainer.innerHTML = sortedMedia.map(([mediaName, info]) => {
                 const safeMediaAttr = mediaName.replace(/'/g, "\\'");
@@ -1852,7 +1950,6 @@
             function animateLoop(now) {
                 const elapsedSec = (now - startTime) / 1000;
 
-                // 1. Breathing wave animation pada Line Chart
                 if (sentimentChart && sentimentChart.data && sentimentChart.data.datasets.length === 3) {
                     const wavePos = basePos.map((v, i) => v === 0 ? 0 : Math.max(0.15, v + Math.sin(elapsedSec * 2.1 + i * 0.75) * 0.22));
                     const waveNet = baseNet.map((v, i) => v === 0 ? 0 : Math.max(0.15, v + Math.cos(elapsedSec * 1.8 + i * 0.85) * 0.18));
@@ -1862,13 +1959,11 @@
                     sentimentChart.data.datasets[1].data = waveNet;
                     sentimentChart.data.datasets[2].data = waveNeg;
 
-                    // Pulse point radius
                     const pulseRadius = 3.5 + Math.sin(elapsedSec * 3.2) * 1.1;
                     sentimentChart.data.datasets[0].pointRadius = pulseRadius;
                     sentimentChart.update('none');
                 }
 
-                // 2. Slow orbital rotation pada Doughnut Chart
                 if (mediaChart && mediaChart.options) {
                     mediaChart.options.rotation = (elapsedSec * 14) % 360;
                     mediaChart.update('none');
@@ -1880,6 +1975,56 @@
             chartLoopAnimFrameId = requestAnimationFrame(animateLoop);
         }
 
+        /* HIGH-CONTRAST EXTERNAL TOOLTIP HANDLER FOR DOUGHNUT CHART */
+        function externalMediaTooltipHandler(context) {
+            const { chart, tooltip } = context;
+            const tooltipEl = document.getElementById('mediaChartCustomTooltip');
+            if (!tooltipEl) return;
+
+            if (tooltip.opacity === 0) {
+                tooltipEl.style.opacity = '0';
+                return;
+            }
+
+            if (tooltip.dataPoints && tooltip.dataPoints.length > 0) {
+                const dp = tooltip.dataPoints[0];
+                const label = dp.label || '';
+                const val = dp.parsed || 0;
+                const dataset = dp.dataset.data || [];
+                const total = dataset.reduce((a, b) => a + b, 0) || 1;
+                const pct = ((val / total) * 100).toFixed(1);
+                const swatchColor = Array.isArray(dp.dataset.backgroundColor)
+                    ? dp.dataset.backgroundColor[dp.dataIndex]
+                    : '#008FD5';
+
+                tooltipEl.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+                        <span style="width:10px;height:10px;border-radius:9999px;background:${swatchColor};box-shadow:0 0 8px ${swatchColor};flex-shrink:0;"></span>
+                        <strong style="color:#FFFFFF;font-size:12.5px;letter-spacing:-0.01em;">${label}</strong>
+                    </div>
+                    <div style="color:#BAE6FD;font-size:11.5px;padding-left:18px;font-weight:600;">
+                        ${val} berita <span style="color:#38BDF8;font-family:'JetBrains Mono',monospace;">(${pct}%)</span>
+                    </div>
+                `;
+            }
+
+            const container = document.getElementById('mediaChartContainer');
+            const maxWidth = container ? container.clientWidth : 340;
+            const tipWidth = tooltipEl.offsetWidth || 220;
+
+            let leftPos = tooltip.caretX - tipWidth / 2;
+            if (leftPos < 8) leftPos = 8;
+            if (leftPos + tipWidth > maxWidth - 8) leftPos = maxWidth - tipWidth - 8;
+
+            // Posisikan di atas kursor (atau di bawah jika terlalu dekat atas) agar tidak pernah menimpa "TOTAL RILIS" di tengah
+            let topPos = tooltip.caretY - 68;
+            if (topPos < 4) topPos = tooltip.caretY + 16;
+
+            tooltipEl.style.left = `${leftPos}px`;
+            tooltipEl.style.top = `${topPos}px`;
+            tooltipEl.style.opacity = '1';
+        }
+
         function renderCharts(trendLabels, trendPos, trendNet, trendNeg, mediaLabels, mediaValues) {
             if (sentimentChart) sentimentChart.destroy();
             if (mediaChart) mediaChart.destroy();
@@ -1887,7 +2032,7 @@
             const tickColor = isDark ? '#94A3B8' : '#64748B';
             const legendColor = isDark ? '#CBD5E1' : '#334155';
             const gridColor = isDark ? 'rgba(148, 163, 184, 0.10)' : 'rgba(148, 163, 184, 0.16)';
-            const tooltipBg = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(6, 24, 46, 0.92)';
+            const tooltipBg = isDark ? 'rgba(4, 14, 28, 0.96)' : 'rgba(6, 24, 46, 0.96)';
 
             const wrapper = document.getElementById('sentimentChartWrapper'), scrollContainer = document.getElementById('sentimentScrollContainer');
             if (wrapper && scrollContainer) { const minWidth = Math.max(scrollContainer.clientWidth, trendLabels.length * 64); wrapper.style.width = `${minWidth}px`; }
@@ -1978,15 +2123,15 @@
                         },
                         tooltip: {
                             backgroundColor: tooltipBg,
-                            titleColor: '#F8FAFC',
+                            titleColor: '#FFFFFF',
                             bodyColor: '#E2E8F0',
-                            borderColor: 'rgba(255, 255, 255, 0.16)',
+                            borderColor: 'rgba(56, 189, 248, 0.4)',
                             borderWidth: 1,
                             padding: 12,
                             cornerRadius: 12,
                             usePointStyle: true,
                             titleFont: { family: '"Plus Jakarta Sans"', size: 12, weight: '700' },
-                            bodyFont: { family: '"Plus Jakarta Sans"', size: 11, weight: '500' },
+                            bodyFont: { family: '"Plus Jakarta Sans"', size: 11, weight: '600' },
                             callbacks: {
                                 label: function(ctx) {
                                     const dsIdx = ctx.datasetIndex;
@@ -2023,7 +2168,7 @@
                     labels: mediaLabels,
                     datasets: [{
                         data: mediaValues,
-                        backgroundColor: ['#008FD5', '#68B92E', '#06182E', '#EB891B', '#38BDF8', '#94A3B8'],
+                        backgroundColor: ['#008FD5', '#68B92E', '#1E3A8A', '#EB891B', '#38BDF8', '#94A3B8'],
                         borderWidth: 0,
                         borderRadius: 8,
                         spacing: 4,
@@ -2047,21 +2192,8 @@
                             }
                         },
                         tooltip: {
-                            backgroundColor: tooltipBg,
-                            titleColor: '#F8FAFC',
-                            bodyColor: '#E2E8F0',
-                            borderColor: 'rgba(255, 255, 255, 0.16)',
-                            borderWidth: 1,
-                            padding: 12,
-                            cornerRadius: 12,
-                            callbacks: {
-                                label: function(ctx) {
-                                    const val = ctx.parsed || 0;
-                                    const sum = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
-                                    const pct = ((val / sum) * 100).toFixed(1);
-                                    return ` ${ctx.label}: ${val} berita (${pct}%)`;
-                                }
-                            }
+                            enabled: false,
+                            external: externalMediaTooltipHandler
                         }
                     }
                 }
@@ -2072,22 +2204,70 @@
 
         function renderNewsTable(data) {
             const tbody = document.getElementById('newsTableBody'); tbody.innerHTML = '';
-            if (data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada berita yang sesuai dengan filter.</td></tr>`; document.getElementById('showingCount').innerText = `Menampilkan 0 dari ${allNewsData.length} berita`; return; }
+            if (data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">Tidak ada berita yang sesuai dengan filter.</td></tr>`; document.getElementById('showingCount').innerText = `Menampilkan 0 dari ${allNewsData.length} berita`; return; }
             data.forEach(item => {
-                const badgeColor = item.sentiment === 'Positif' ? 'bg-[#68B92E]/15 text-bps-greenDark border border-[#68B92E]/30' : (item.sentiment === 'Negatif' ? 'bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30' : 'bg-slate-200/70 text-slate-700 border border-slate-300/70'), safeHref = getSafeUrl(item.link);
-                const tr = document.createElement('tr'); tr.className = 'hover:bg-white/80 dark:hover:bg-slate-800/60 transition';
-                const tdDate = document.createElement('td'); tdDate.className = 'px-4 py-3.5 whitespace-nowrap text-slate-500 font-mono text-[11px] tabular-nums'; tdDate.textContent = item.date;
-                const tdTitle = document.createElement('td'); tdTitle.className = 'px-4 py-3.5 font-semibold text-slate-900 max-w-md'; const titleLink = document.createElement('a'); titleLink.href = safeHref; titleLink.target = '_blank'; titleLink.rel = 'noopener noreferrer'; titleLink.className = 'hover:text-bps-blue hover:underline transition'; titleLink.textContent = item.title; tdTitle.appendChild(titleLink);
-                const tdMedia = document.createElement('td'); tdMedia.className = 'px-4 py-3.5 whitespace-nowrap'; const mediaSpan = document.createElement('span'); mediaSpan.className = 'font-semibold text-slate-700'; mediaSpan.textContent = item.media; tdMedia.appendChild(mediaSpan);
-                const tdTopic = document.createElement('td'); tdTopic.className = 'px-4 py-3.5 whitespace-nowrap'; const topicSpan = document.createElement('span'); topicSpan.className = 'bg-[#008FD5]/12 text-bps-blue border border-[#008FD5]/20 px-2.5 py-0.5 rounded-md text-[11px] font-semibold'; topicSpan.textContent = item.topic; tdTopic.appendChild(topicSpan);
-                const tdSentiment = document.createElement('td'); tdSentiment.className = 'px-4 py-3.5 whitespace-nowrap text-center'; const sentimentSpan = document.createElement('span'); sentimentSpan.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeColor}`; sentimentSpan.textContent = item.sentiment; tdSentiment.appendChild(sentimentSpan);
-                const tdAction = document.createElement('td'); tdAction.className = 'px-4 py-3.5 whitespace-nowrap text-right'; const actionWrap = document.createElement('div'); actionWrap.className = 'inline-flex items-center gap-2';
-                const analysisBtn = document.createElement('button'); analysisBtn.type = 'button'; analysisBtn.className = 'px-2.5 py-1 rounded-lg bg-[#008FD5]/12 text-bps-blue hover:bg-[#008FD5]/20 border border-[#008FD5]/20 font-semibold text-xs inline-flex items-center gap-1 transition'; analysisBtn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Analisis</span>'; analysisBtn.addEventListener('click', () => openAnalysisModal(item.id));
-                const extLink = document.createElement('a'); extLink.href = safeHref; extLink.target = '_blank'; extLink.rel = 'noopener noreferrer'; extLink.className = 'text-slate-400 hover:text-bps-blue p-1.5 rounded-lg hover:bg-slate-200/60 transition'; extLink.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
-                actionWrap.append(analysisBtn, extLink); tdAction.appendChild(actionWrap);
-                tr.append(tdDate, tdTitle, tdMedia, tdTopic, tdSentiment, tdAction); tbody.appendChild(tr);
+                const badgeColor = item.sentiment === 'Positif'
+                    ? 'bg-[#68B92E]/15 text-bps-greenDark dark:text-emerald-300 border border-[#68B92E]/40 shadow-[0_0_12px_rgba(104,185,46,0.22)]'
+                    : (item.sentiment === 'Negatif'
+                        ? 'bg-[#EB891B]/15 text-bps-orangeDark dark:text-amber-300 border border-[#EB891B]/40 shadow-[0_0_12px_rgba(235,137,27,0.22)]'
+                        : 'bg-sky-500/12 text-slate-700 dark:text-sky-200 border border-sky-400/30');
+                const safeHref = getSafeUrl(item.link);
+                const tr = document.createElement('tr'); tr.className = 'monitoring-row group';
+
+                const tdDate = document.createElement('td');
+                tdDate.className = 'px-4 py-3.5 whitespace-nowrap text-slate-500 dark:text-sky-300/80 font-mono text-[11px] tabular-nums';
+                tdDate.textContent = item.date;
+
+                const tdTitle = document.createElement('td');
+                tdTitle.className = 'px-4 py-3.5 font-semibold text-slate-900 dark:text-slate-100 max-w-md leading-snug';
+                const titleLink = document.createElement('a');
+                titleLink.href = safeHref; titleLink.target = '_blank'; titleLink.rel = 'noopener noreferrer';
+                titleLink.className = 'hover:text-bps-blue dark:hover:text-sky-300 hover:underline transition';
+                titleLink.textContent = item.title;
+                tdTitle.appendChild(titleLink);
+
+                const tdMedia = document.createElement('td');
+                tdMedia.className = 'px-4 py-3.5 whitespace-nowrap';
+                const mediaSpan = document.createElement('span');
+                mediaSpan.className = 'font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5';
+                mediaSpan.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-bps-blue/70"></span>${item.media}`;
+                tdMedia.appendChild(mediaSpan);
+
+                const tdTopic = document.createElement('td');
+                tdTopic.className = 'px-4 py-3.5 whitespace-nowrap';
+                const topicSpan = document.createElement('span');
+                topicSpan.className = 'bg-[#008FD5]/15 text-bps-blue dark:text-sky-300 border border-[#008FD5]/30 px-2.5 py-1 rounded-lg text-[11px] font-semibold shadow-[0_0_10px_rgba(0,143,213,0.15)]';
+                topicSpan.textContent = item.topic;
+                tdTopic.appendChild(topicSpan);
+
+                const tdSentiment = document.createElement('td');
+                tdSentiment.className = 'px-4 py-3.5 whitespace-nowrap text-center';
+                const sentimentSpan = document.createElement('span');
+                sentimentSpan.className = `px-2.5 py-1 rounded-full text-[11px] font-bold inline-block ${badgeColor}`;
+                sentimentSpan.textContent = item.sentiment;
+                tdSentiment.appendChild(sentimentSpan);
+
+                const tdAction = document.createElement('td');
+                tdAction.className = 'px-4 py-3.5 whitespace-nowrap text-right';
+                const actionWrap = document.createElement('div');
+                actionWrap.className = 'inline-flex items-center gap-1.5';
+                const analysisBtn = document.createElement('button');
+                analysisBtn.type = 'button';
+                analysisBtn.className = 'px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#008FD5]/20 to-sky-400/15 text-bps-blue dark:text-sky-300 hover:from-[#008FD5] hover:to-[#0073AD] hover:text-white border border-[#008FD5]/35 font-semibold text-xs inline-flex items-center gap-1 transition shadow-sm';
+                analysisBtn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Analisis</span>';
+                analysisBtn.addEventListener('click', () => openAnalysisModal(item.id));
+                const extLink = document.createElement('a');
+                extLink.href = safeHref; extLink.target = '_blank'; extLink.rel = 'noopener noreferrer';
+                extLink.className = 'text-slate-400 hover:text-bps-blue dark:hover:text-sky-300 p-1.5 rounded-xl glass-pill-surface hover:border-bps-blue/40 transition';
+                extLink.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
+                actionWrap.append(analysisBtn, extLink);
+                tdAction.appendChild(actionWrap);
+
+                tr.append(tdDate, tdTitle, tdMedia, tdTopic, tdSentiment, tdAction);
+                tbody.appendChild(tr);
             });
-            document.getElementById('showingCount').innerText = `Menampilkan ${data.length} dari ${allNewsData.length} berita`; lucide.createIcons();
+            document.getElementById('showingCount').innerText = `Menampilkan ${data.length} dari ${allNewsData.length} berita`;
+            lucide.createIcons();
         }
 
         function filterNewsTable() { const searchVal = document.getElementById('searchInput').value.toLowerCase(), sentimentVal = document.getElementById('sentimentFilter').value, topicVal = document.getElementById('topicFilter').value; renderNewsTable(allNewsData.filter(item => (item.title.toLowerCase().includes(searchVal) || item.media.toLowerCase().includes(searchVal)) && (sentimentVal === 'ALL' || item.sentiment === sentimentVal) && (topicVal === 'ALL' || item.topic === topicVal))); }
@@ -2107,10 +2287,8 @@
             const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
             if (!session) { logoutSession(); return; }
 
-            // Buka dashboard secara instan tanpa menunggu response Apps Script
             unlockPortal(session);
 
-            // Revalidasi token & role di latar belakang secara non-blocking
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
