@@ -720,7 +720,7 @@
                                         <p class="text-xs text-slate-500">Pergerakan volume &amp; tone media periode pemantauan aktif</p>
                                     </div>
                                     <span class="inline-flex items-center gap-1.5 text-[11px] bg-[#008FD5]/12 text-bps-blue px-3 py-1 rounded-full font-semibold border border-[#008FD5]/25">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-bps-blue"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-bps-blue animate-pulse"></span>
                                         Pulse Stream
                                     </span>
                                 </div>
@@ -1980,16 +1980,57 @@
             safeCreateIcons();
         }
 
-        /* PLUGIN DENYUT GLOW LIGHT (RINGAN DI HP) */
+        /* HELPER INTERPOLASI KURVA SPLINE UNTUK ALIRAN AIR CAHAYA */
+        function traceBezierPath(ctx, points) {
+            ctx.beginPath();
+            points.forEach((pt, i) => {
+                if (i === 0) {
+                    ctx.moveTo(pt.x, pt.y);
+                } else {
+                    const prev = points[i - 1];
+                    if (pt.cp1x !== undefined && prev.cp2x !== undefined) {
+                        ctx.bezierCurveTo(prev.cp2x, prev.cp2y, pt.cp1x, pt.cp1y, pt.x, pt.y);
+                    } else {
+                        ctx.lineTo(pt.x, pt.y);
+                    }
+                }
+            });
+        }
+
+        function sampleCurveYAtX(points, targetX) {
+            for (let i = 0; i < points.length - 1; i++) {
+                const p0 = points[i];
+                const p1 = points[i + 1];
+                if (targetX >= p0.x && targetX <= p1.x) {
+                    const span = p1.x - p0.x;
+                    const t = span > 0 ? (targetX - p0.x) / span : 0;
+                    if (p1.cp1x !== undefined && p0.cp2x !== undefined) {
+                        const mt = 1 - t;
+                        return (
+                            mt * mt * mt * p0.y +
+                            3 * mt * mt * t * p0.cp2y +
+                            3 * mt * t * t * p1.cp1y +
+                            t * t * t * p1.y
+                        );
+                    }
+                    return p0.y + (p1.y - p0.y) * t;
+                }
+            }
+            return null;
+        }
+
+        /* PLUGIN GELOMBANG GLOW LIGHT MENGALIR PERLAHAN SEPERTI AIR DALAM SELANG HINGGA KE UJUNG */
         const travelingGlowPulsePlugin = {
             id: 'travelingGlowPulse',
             afterDatasetsDraw(chart) {
                 if (chart.canvas.id !== 'sentimentTrendChart') return;
-                const { ctx } = chart;
+                const { ctx, chartArea } = chart;
+                if (!chartArea) return;
+
                 const palette = [
-                    { core: '#A3E635', glow: 'rgba(104, 185, 46, 0.85)' },
-                    { core: '#7DD3FC', glow: 'rgba(0, 143, 213, 0.85)' },
-                    { core: '#FDBA74', glow: 'rgba(235, 137, 27, 0.80)' }
+                    { core: '#D9F99D', mid: 'rgba(104, 185, 46, 0.90)', glow: 'rgba(104, 185, 46, 0.55)' },
+                    { core: '#BAE6FD', mid: 'rgba(0, 143, 213, 0.90)', glow: 'rgba(0, 143, 213, 0.55)' },
+                    { core: '#FED7AA', mid: 'rgba(235, 137, 27, 0.88)', glow: 'rgba(235, 137, 27, 0.50)' }
                 ];
 
                 chart.data.datasets.forEach((ds, dsIdx) => {
@@ -1997,58 +2038,91 @@
                     if (!meta || meta.hidden || !meta.data || meta.data.length < 2) return;
 
                     const points = meta.data;
-                    const maxSeg = points.length - 1;
-                    const phase = (pulseProgress + dsIdx * 0.16) % 1;
-                    const exactPos = phase * maxSeg;
-                    const segIdx = Math.min(Math.floor(exactPos), maxSeg - 1);
-                    const t = exactPos - segIdx;
+                    const startX = points[0].x;
+                    const endX = points[points.length - 1].x;
+                    const spanX = endX - startX;
+                    if (spanX <= 4) return;
 
-                    const p0 = points[segIdx];
-                    const p1 = points[segIdx + 1];
-                    if (!p0 || !p1) return;
-
-                    const x = p0.x + (p1.x - p0.x) * t;
-                    const y = p0.y + (p1.y - p0.y) * t;
                     const col = palette[dsIdx] || palette[0];
 
+                    // Fase aliran perlahan dengan offset antar selang
+                    const phase = (pulseProgress + dsIdx * 0.18) % 1;
+                    // Easing organik agar aliran air meluncur lembut hingga menyentuh ujung kanan
+                    const easedPhase = phase < 0.5
+                        ? 2 * phase * phase
+                        : 1 - Math.pow(-2 * phase + 2, 2) / 2;
+
+                    const waveLength = Math.max(75, Math.min(140, spanX * 0.34));
+                    const headX = startX + easedPhase * (spanX + waveLength * 0.65);
+                    const tailX = headX - waveLength;
+
                     ctx.save();
-                    const tailX = p0.x + (p1.x - p0.x) * Math.max(0, t - 0.35);
-                    const tailY = p0.y + (p1.y - p0.y) * Math.max(0, t - 0.35);
-                    const trailGrad = ctx.createLinearGradient(tailX, tailY, x, y);
-                    trailGrad.addColorStop(0, 'rgba(255,255,255,0)');
-                    trailGrad.addColorStop(1, col.glow);
-                    ctx.strokeStyle = trailGrad;
-                    ctx.lineWidth = 3.5;
+
+                    // Klip area render tepat dari pangkal hingga ke ujung kanan kurva
+                    ctx.beginPath();
+                    ctx.rect(startX - 8, chartArea.top - 12, spanX + 16, (chartArea.bottom - chartArea.top) + 24);
+                    ctx.clip();
+
+                    // 1. Lapisan aura lembut di sekeliling selang saat dilewati gelombang air
+                    const outerGrad = ctx.createLinearGradient(tailX, 0, headX + 12, 0);
+                    outerGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0)');
+                    outerGrad.addColorStop(0.45, col.glow);
+                    outerGrad.addColorStop(0.85, col.mid);
+                    outerGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0)');
+
+                    ctx.strokeStyle = outerGrad;
+                    ctx.lineWidth = 7.5;
                     ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(tailX, tailY);
-                    ctx.lineTo(x, y);
+                    ctx.lineJoin = 'round';
+                    traceBezierPath(ctx, points);
                     ctx.stroke();
 
-                    ctx.fillStyle = col.glow.replace(/0\.\d+\)/, '0.28)');
-                    ctx.beginPath();
-                    ctx.arc(x, y, 7.5, 0, Math.PI * 2);
-                    ctx.fill();
+                    // 2. Lapisan inti cahaya mengalir di dalam selang (core liquid stream)
+                    const coreGrad = ctx.createLinearGradient(tailX + waveLength * 0.2, 0, headX + 6, 0);
+                    coreGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0)');
+                    coreGrad.addColorStop(0.55, col.core);
+                    coreGrad.addColorStop(0.86, '#FFFFFF');
+                    coreGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0)');
 
-                    ctx.fillStyle = col.core;
-                    ctx.beginPath();
-                    ctx.arc(x, y, 4, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.beginPath();
-                    ctx.arc(x, y, 1.6, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    const lastPt = points[maxSeg];
-                    const beaconWave = (pulseProgress * 2 + dsIdx * 0.3) % 1;
-                    const beaconRadius = 4 + beaconWave * 10;
-                    const beaconAlpha = (1 - beaconWave) * 0.60;
-                    ctx.strokeStyle = col.glow.replace(/0\.\d+\)/, `${beaconAlpha.toFixed(2)})`);
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath();
-                    ctx.arc(lastPt.x, lastPt.y, beaconRadius, 0, Math.PI * 2);
+                    ctx.strokeStyle = coreGrad;
+                    ctx.lineWidth = 3.0;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    traceBezierPath(ctx, points);
                     ctx.stroke();
+
+                    // 3. Kepala aliran cahaya (droplet) yang menelusuri kurva hingga ke titik ujung
+                    const clampedHeadX = Math.min(headX, endX);
+                    if (clampedHeadX >= startX && headX <= endX + 18) {
+                        const headY = sampleCurveYAtX(points, clampedHeadX);
+                        if (headY !== null) {
+                            const fadeOut = headX > endX ? Math.max(0, 1 - (headX - endX) / 18) : 1;
+                            ctx.globalAlpha = fadeOut;
+
+                            ctx.fillStyle = col.glow;
+                            ctx.beginPath();
+                            ctx.arc(clampedHeadX, headY, 7, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.beginPath();
+                            ctx.arc(clampedHeadX, headY, 2.4, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.globalAlpha = 1;
+                        }
+                    }
+
+                    // 4. Riak glow lembut di titik ujung kanan ketika aliran air mencapai ujung selang
+                    const lastPt = points[points.length - 1];
+                    const tipProximity = 1 - Math.min(1, Math.abs(headX - endX) / 48);
+                    if (tipProximity > 0.05) {
+                        const rippleRadius = 4.5 + (1 - tipProximity) * 9;
+                        ctx.strokeStyle = col.mid.replace(/0\.\d+\)/, `${(tipProximity * 0.65).toFixed(2)})`);
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(lastPt.x, lastPt.y, rippleRadius, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
 
                     ctx.restore();
                 });
@@ -2060,10 +2134,11 @@
             let lastTs = performance.now();
             function step(now) {
                 const dt = (now - lastTs) / 1000;
-                if (dt >= 0.032) {
+                if (dt >= 0.028) {
                     lastTs = now;
                     if (isTrendChartVisible && !isUserScrolling && !document.hidden) {
-                        pulseProgress = (pulseProgress + dt * 0.36) % 1;
+                        // Aliran perlahan (~4.5 detik dari pangkal hingga ujung kanan)
+                        pulseProgress = (pulseProgress + dt * 0.22) % 1;
                         if (sentimentChart) sentimentChart.draw();
                     }
                 }
@@ -2159,15 +2234,15 @@
 
             const ctxLine = document.getElementById('sentimentTrendChart').getContext('2d');
             const gradPos = ctxLine.createLinearGradient(0, 0, 0, 280);
-            gradPos.addColorStop(0, 'rgba(104, 185, 46, 0.28)');
+            gradPos.addColorStop(0, 'rgba(104, 185, 46, 0.24)');
             gradPos.addColorStop(1, 'rgba(104, 185, 46, 0.0)');
 
             const gradNet = ctxLine.createLinearGradient(0, 0, 0, 280);
-            gradNet.addColorStop(0, 'rgba(0, 143, 213, 0.18)');
+            gradNet.addColorStop(0, 'rgba(0, 143, 213, 0.16)');
             gradNet.addColorStop(1, 'rgba(0, 143, 213, 0.0)');
 
             const gradNeg = ctxLine.createLinearGradient(0, 0, 0, 280);
-            gradNeg.addColorStop(0, 'rgba(235, 137, 27, 0.18)');
+            gradNeg.addColorStop(0, 'rgba(235, 137, 27, 0.16)');
             gradNeg.addColorStop(1, 'rgba(235, 137, 27, 0.0)');
 
             const peakVal = Math.max(...trendPos, ...trendNet, ...trendNeg, 3);
@@ -2178,9 +2253,9 @@
                 data: {
                     labels: trendLabels,
                     datasets: [
-                        { label: 'Positif', data: trendPos, borderColor: '#68B92E', backgroundColor: gradPos, fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: '#68B92E', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 },
-                        { label: 'Netral', data: trendNet, borderColor: '#008FD5', backgroundColor: gradNet, fill: true, tension: 0.4, borderWidth: 2.1, pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#008FD5', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 },
-                        { label: 'Negatif', data: trendNeg, borderColor: '#EB891B', backgroundColor: gradNeg, fill: true, tension: 0.4, borderWidth: 2.1, pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#EB891B', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 }
+                        { label: 'Positif', data: trendPos, borderColor: 'rgba(104, 185, 46, 0.72)', backgroundColor: gradPos, fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: '#68B92E', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 },
+                        { label: 'Netral', data: trendNet, borderColor: 'rgba(0, 143, 213, 0.72)', backgroundColor: gradNet, fill: true, tension: 0.4, borderWidth: 2.2, pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#008FD5', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 },
+                        { label: 'Negatif', data: trendNeg, borderColor: 'rgba(235, 137, 27, 0.72)', backgroundColor: gradNeg, fill: true, tension: 0.4, borderWidth: 2.2, pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#EB891B', pointBorderColor: '#FFFFFF', pointBorderWidth: 1.5 }
                     ]
                 },
                 options: {
