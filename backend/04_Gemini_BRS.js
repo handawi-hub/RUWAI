@@ -558,15 +558,22 @@ function buildContentPackPrompt_(context, embargo) {
     ? `Jadwal Rilis Resmi: ${embargo.releaseAtWib} (Status Embargo: ${embargo.isEmbargoed ? 'YA - EMBARGO AKTIF' : 'TIDAK / SUDAH RILIS'}).`
     : 'Jadwal Rilis Resmi: Segera / Tanpa Embargo.';
 
+  const embargoRule = embargo.isEmbargoed
+    ? `5. ATURAN EMBARGO KETAT: Status embargo AKTIF hingga ${embargo.releaseAtWib}. DILARANG membingkai narasi seolah data sudah resmi dirilis atau bebas dikutip publik sebelum ${embargo.releaseAtWib}. Gunakan framing materi siap rilis terjadwal (mis. "dijadwalkan rilis pada ${embargo.releaseAtWib}"), dan jangan mengubah tahun atau tanggal rilis di luar ${embargo.releaseAtWib}.\n`
+    : `5. KETEPATAN WAKTU RILIS: Pertahankan tanggal dan periode rilis persis sesuai data input${embargo.releaseAtWib ? ` (${embargo.releaseAtWib})` : ''}. Jangan memunculkan tahun, bulan, atau tanggal yang menyimpang dari materi sumber.\n`;
+
   return (
     'Anda adalah Public Relations Strategist dan Data Storyteller senior di Humas BPS Provinsi Lampung.\n' +
     'Susunlah Multi-Channel Content Pack Berita Resmi Statistik (BRS) versi 7.1.0.\n' +
     'OUTPUT WAJIB: Kembalikan HANYA 1 objek JSON murni yang valid sesuai skema v7.1.0 di bawah ini — TANPA blok markdown (```json atau ```), TANPA teks pembuka atau penutup, TANPA komentar, TANPA trailing comma, dan escape setiap newline di dalam nilai string sebagai \\n.\n\n' +
-    'ATURAN KETAT KONTEN:\n' +
-    '1. DILARANG menulis kop surat, header "SIARAN PERS", "BPS PROVINSI LAMPUNG", "BADAN PUSAT STATISTIK", "Nomor : ...", atau markup markdown (*, **, #) pada field teks.\n' +
-    '2. Gaya penulisan pressRelease menggunakan data storytelling Humas BPS Provinsi Lampung (informatif, akurat, piramida terbalik, relevan bagi masyarakat dan pengambil kebijakan Lampung).\n' +
-    '3. pressRelease.headQuote WAJIB berupa kutipan langsung resmi Kepala BPS Provinsi Lampung, Bapak Ahmadriswan Nasution, yang kontekstual terhadap angka/temuan rilis ini.\n' +
-    '4. Seluruh angka harus konsisten dengan materi sumber; jangan mengarang indikator di luar konteks.\n\n' +
+    'ATURAN KETAT GAYA BAHASA KEHUMASAN & ANTI-"AI SLOP":\n' +
+    '1. DILARANG menulis kop surat, header "SIARAN PERS", "BPS PROVINSI LAMPUNG", "BADAN PUSAT STATISTIK", "Nomor : ...", atau markup markdown (*, **, # pada heading) di dalam field teks.\n' +
+    '2. Bahasa Indonesia baku (EYD V), jernih, objektif, lugas, dan bernilai publik (data storytelling khas Humas BPS Provinsi Lampung dengan struktur piramida terbalik).\n' +
+    '3. DILARANG KERAS memakai frasa klise AI/promosional seperti: "kabar gembira", "tidak bisa dipungkiri", "tak dapat dipungkiri", "dalam era...", "di era...", "mari bersama-sama", "sinergi yang berjalan efektif", "tonggak sejarah", "luar biasa", "fantastis", "sangat menggembirakan", "sejatinya", atau tanda seru beruntun (!!, !!!).\n' +
+    '4. KETEPATAN DATA: Seluruh angka, satuan (%, poin, indeks, rupiah, ton, dll.), komoditas, wilayah, dan periode waktu WAJIB mengikuti materi sumber secara ketat tanpa mengada-ada atau menambah indikator di luar input.\n' +
+    embargoRule +
+    '6. KUTIPAN KEPALA BPS: pressRelease.headQuote WAJIB menggunakan nama dan jabatan resmi "Kepala BPS Provinsi Lampung, Ahmadriswan Nasution", berisi kutipan substantif, wajar, dan bermakna strategis/kontekstual (tidak sekadar mengulang kalimat dari lead atau body).\n' +
+    '7. KANAL MEDIA SOSIAL & TAGAR: Pada instagramCarousel.caption dan instagramCarousel.hashtags, setiap tagar WAJIB diawali tanda "#" (mis. #BPSLampung, #BeritaResmiStatistik, #DataMencerdaskanBangsa) dan tidak boleh ada kata tagar yang kehilangan "#" di akhir caption maupun saat digabung. Buat reelsScript, xThread (maks 280 karakter/post), infographicBrief, dan executiveBrief ringkas, tajam, mudah dipindai, serta memakai istilah statistik yang dipahami publik secara wajar.\n\n' +
     `Kategori/Indikator: ${context.category}\n` +
     `Judul/Topik Rilis: ${context.title}\n` +
     `${embargoInfo}\n` +
@@ -574,21 +581,21 @@ function buildContentPackPrompt_(context, embargo) {
     'STRUKTUR JSON WAJIB:\n' +
     '{\n' +
     '  "pressRelease": {\n' +
-    '    "headline": "Judul berita utama tanpa kop/awalan",\n' +
-    '    "lead": "Paragraf pembuka piramida terbalik (Bandar Lampung, ...)",\n' +
-    '    "body": "Narasi lengkap 2-4 paragraf mengalir tanpa bullet mentah",\n' +
-    '    "headQuote": "Kutipan resmi Kepala BPS Provinsi Lampung Ahmadriswan Nasution..."\n' +
+    '    "headline": "Judul berita utama ringkas, informatif, tanpa kop/awalan",\n' +
+    '    "lead": "Paragraf pembuka piramida terbalik (BANDAR LAMPUNG — ...)",\n' +
+    '    "body": "Narasi lengkap 2-4 paragraf mengalir, objektif, tanpa bullet mentah",\n' +
+    '    "headQuote": "Kepala BPS Provinsi Lampung, Ahmadriswan Nasution, ..."\n' +
     '  },\n' +
     '  "instagramCarousel": {\n' +
     '    "slides": [\n' +
     '      { "slideNo": 1, "headline": "...", "statHighlight": "...", "visualNote": "..." }\n' +
     '    ],\n' +
-    '    "caption": "Caption IG engaging + ajakan cek lampung.bps.go.id",\n' +
+    '    "caption": "Caption IG informatif, jernih, ajakan cek lampung.bps.go.id, diakhiri tagar berawalan #",\n' +
     '    "hashtags": ["#BPSLampung", "#BeritaResmiStatistik", "#DataMencerdaskanBangsa"]\n' +
     '  },\n' +
     '  "reelsScript": {\n' +
-    '    "hook3s": "Kalimat pembuka 3 detik pertama yang kuat",\n' +
-    '    "voiceoverScript": "Naskah voiceover singkat padat 30-60 detik",\n' +
+    '    "hook3s": "Kalimat pembuka 3 detik pertama berbasis fakta, tanpa clickbait",\n' +
+    '    "voiceoverScript": "Naskah voiceover singkat padat 30-60 detik dengan istilah statistik yang mudah dipahami",\n' +
     '    "durationSec": 45,\n' +
     '    "visualCues": ["Cue visual 1", "Cue visual 2"]\n' +
     '  },\n' +
@@ -596,15 +603,15 @@ function buildContentPackPrompt_(context, embargo) {
     '    "posts": ["1/ ...", "2/ ...", "3/ ..."]\n' +
     '  },\n' +
     '  "infographicBrief": {\n' +
-    '    "title": "Judul infografis",\n' +
+    '    "title": "Judul infografis ringkas",\n' +
     '    "keyMetrics": [\n' +
     '      { "label": "Nama Indikator", "value": "Nilai", "delta": "Perubahan/Arah" }\n' +
     '    ],\n' +
-    '    "layoutNotes": "Arahan hierarki visual, warna BPS, dan penekanan angka"\n' +
+    '    "layoutNotes": "Arahan hierarki visual, warna korporat BPS, dan penekanan angka"\n' +
     '  },\n' +
     '  "executiveBrief": {\n' +
     '    "summaryBullets": ["Poin kunci 1", "Poin kunci 2", "Poin kunci 3"],\n' +
-    '    "mediaAngle": "Sudut pandang utama untuk pitch ke media lokal Lampung"\n' +
+    '    "mediaAngle": "Sudut pandang utama yang tajam dan relevan untuk media Lampung"\n' +
     '  }\n' +
     '}'
   );
@@ -623,7 +630,7 @@ function callGeminiContentPack_(promptText, fileData, mimeType) {
   const payload = {
     contents: [{ parts: parts }],
     generationConfig: {
-      temperature: 0.3,
+      temperature: 0.25,
       maxOutputTokens: 16384,
       responseMimeType: 'application/json'
     }
@@ -777,19 +784,146 @@ function stripBrsArtifacts_(text, applyHeaderClean) {
     .trim();
 }
 
+function sanitizeContentText_(text, options) {
+  const opts = options || {};
+  let out = stripBrsArtifacts_(text, Boolean(opts.cleanHeader));
+  if (!out) return '';
+
+  out = out
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/[^\S\n]{2,}/g, ' ')
+    .replace(/ +\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]+([,.;:?!])/g, '$1')
+    .replace(/!{2,}/g, '!');
+
+  if (opts.formalTone) {
+    out = out.replace(/!/g, '.').replace(/\.{2,}/g, '.');
+  }
+
+  if (opts.singleLine) {
+    out = out.replace(/\s+/g, ' ');
+  }
+
+  out = out.trim();
+
+  if (opts.maxLen && Number(opts.maxLen) > 0) {
+    out = truncateAtWordOrSentence_(out, Number(opts.maxLen));
+  }
+
+  return out;
+}
+
+function normalizeHashtags_(rawHashtags, fallbackHashtags) {
+  const rawItems = Array.isArray(rawHashtags)
+    ? rawHashtags
+    : (typeof rawHashtags === 'string' ? rawHashtags.split(/[\s,]+/) : []);
+
+  const tokens = [];
+  rawItems.forEach(item => {
+    String(item || '')
+      .replace(/#(?=[A-Za-z0-9_])/g, ' #')
+      .split(/[\s,]+/)
+      .forEach(part => {
+        const cleaned = part.replace(/^[^#A-Za-z0-9_]+|[^A-Za-z0-9_]+$/g, '').replace(/^#+/, '');
+        if (cleaned && /[A-Za-z0-9]/.test(cleaned)) {
+          tokens.push('#' + cleaned);
+        }
+      });
+  });
+
+  const seen = {};
+  const unique = [];
+  tokens.forEach(tag => {
+    const key = tag.toLowerCase();
+    if (!seen[key]) {
+      seen[key] = true;
+      unique.push(tag);
+    }
+  });
+
+  if (unique.length > 0) return unique;
+  return Array.isArray(fallbackHashtags) ? fallbackHashtags.slice() : ['#BPSLampung', '#BeritaResmiStatistik'];
+}
+
+function normalizeCaptionHashtags_(caption, hashtags) {
+  let out = sanitizeContentText_(caption, { maxLen: 2000 });
+  if (!out) return '';
+
+  // Pisahkan tagar yang menempel (#BPSLampung#Lampung -> #BPSLampung #Lampung) dan rapikan ##
+  out = out
+    .replace(/([A-Za-z0-9_])#([A-Za-z0-9_])/g, '$1 #$2')
+    .replace(/#{2,}([A-Za-z0-9_])/g, '#$1');
+
+  const knownSet = {};
+  (hashtags || []).forEach(h => {
+    const stem = String(h || '').replace(/^#+/, '').toLowerCase();
+    if (stem) knownSet[stem] = true;
+  });
+
+  const fixTagLine = (line) => {
+    const tokens = line.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return '';
+
+    const hasHashToken = tokens.some(t => /^#[A-Za-z0-9_]+/.test(t));
+    const tagLikeCount = tokens.filter(t => {
+      const bare = t.replace(/^#+/, '').replace(/[,.;:]+$/, '');
+      return Boolean(knownSet[bare.toLowerCase()]) || /^[A-Z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*$/.test(bare);
+    }).length;
+
+    if (!hasHashToken && !(tokens.length >= 2 && tagLikeCount >= Math.ceil(tokens.length * 0.6))) {
+      return line;
+    }
+
+    let seenHashInLine = false;
+    return tokens.map(tok => {
+      const bare = tok.replace(/^#+/, '').replace(/[,.;:]+$/, '');
+      if (!bare || !/^[A-Za-z0-9_]+$/.test(bare)) return tok;
+      if (tok.startsWith('#')) {
+        seenHashInLine = true;
+        return '#' + bare;
+      }
+      if (seenHashInLine || knownSet[bare.toLowerCase()] || /^[A-Z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*$/.test(bare)) {
+        return '#' + bare;
+      }
+      return tok;
+    }).join(' ');
+  };
+
+  const lines = out.split('\n');
+  if (lines.length > 0) {
+    lines[lines.length - 1] = fixTagLine(lines[lines.length - 1]);
+  }
+  out = lines.join('\n');
+
+  // Tangani kasus tagar di ekor kalimat yang sama (mis. "... di lampung.bps.go.id. #BPSLampung DataMencerdaskanBangsa")
+  out = out.replace(/(#[A-Za-z0-9_]+(?:\s+#?[A-Za-z0-9_]+)+)$/gm, (segment) => fixTagLine(segment));
+
+  return out.replace(/[^\S\n]{2,}/g, ' ').trim();
+}
+
 function normalizeContentPack_(parsed, context, embargo) {
   const fallback = buildFallbackContentPack_(context, embargo);
   const src = (parsed && typeof parsed === 'object') ? parsed : {};
 
   const prSrc = (src.pressRelease && typeof src.pressRelease === 'object') ? src.pressRelease : {};
   const pressRelease = {
-    headline: stripBrsArtifacts_(prSrc.headline, true) || fallback.pressRelease.headline,
-    lead: stripBrsArtifacts_(prSrc.lead, true) || fallback.pressRelease.lead,
-    body: stripBrsArtifacts_(prSrc.body, true) || fallback.pressRelease.body,
-    headQuote: stripBrsArtifacts_(prSrc.headQuote, false) || fallback.pressRelease.headQuote
+    headline: sanitizeContentText_(prSrc.headline, { cleanHeader: true, singleLine: true, formalTone: true, maxLen: 180 }) || fallback.pressRelease.headline,
+    lead: sanitizeContentText_(prSrc.lead, { cleanHeader: true, formalTone: true, maxLen: 600 }) || fallback.pressRelease.lead,
+    body: sanitizeContentText_(prSrc.body, { cleanHeader: true, formalTone: true, maxLen: 4000 }) || fallback.pressRelease.body,
+    headQuote: sanitizeContentText_(prSrc.headQuote, { formalTone: true, maxLen: 650 }) || fallback.pressRelease.headQuote
   };
   if (!/ahmadriswan\s+nasution/i.test(pressRelease.headQuote)) {
-    pressRelease.headQuote = `Kepala BPS Provinsi Lampung, Ahmadriswan Nasution, menyampaikan: "${pressRelease.headQuote}"`;
+    pressRelease.headQuote = truncateAtWordOrSentence_(
+      `Kepala BPS Provinsi Lampung, Ahmadriswan Nasution, menyampaikan, "${pressRelease.headQuote.replace(/^"+|"+$/g, '')}"`,
+      650
+    );
+  } else if (!/kepala\s+bps\s+provinsi\s+lampung/i.test(pressRelease.headQuote)) {
+    pressRelease.headQuote = pressRelease.headQuote.replace(
+      /ahmadriswan\s+nasution/i,
+      'Kepala BPS Provinsi Lampung, Ahmadriswan Nasution'
+    );
   }
 
   const igSrc = (src.instagramCarousel && typeof src.instagramCarousel === 'object') ? src.instagramCarousel : {};
@@ -798,34 +932,32 @@ function normalizeContentPack_(parsed, context, embargo) {
     .filter(s => s && typeof s === 'object')
     .map((s, idx) => ({
       slideNo: Number(s.slideNo) || (idx + 1),
-      headline: stripBrsArtifacts_(s.headline, false) || `Poin Utama ${idx + 1}`,
-      statHighlight: stripBrsArtifacts_(s.statHighlight, false) || '-',
-      visualNote: stripBrsArtifacts_(s.visualNote, false) || 'Gunakan palet biru-oranye BPS dengan tipografi angka besar.'
+      headline: sanitizeContentText_(s.headline, { singleLine: true, maxLen: 90 }) || `Poin Utama ${idx + 1}`,
+      statHighlight: sanitizeContentText_(s.statHighlight, { singleLine: true, maxLen: 80 }) || '-',
+      visualNote: sanitizeContentText_(s.visualNote, { singleLine: true, maxLen: 180 }) || 'Gunakan palet biru-oranye BPS dengan tipografi angka besar.'
     }));
 
-  let hashtags = [];
-  if (Array.isArray(igSrc.hashtags)) {
-    hashtags = igSrc.hashtags.map(h => String(h || '').trim()).filter(Boolean);
-  } else if (typeof igSrc.hashtags === 'string') {
-    hashtags = igSrc.hashtags.split(/\s+/).map(h => h.trim()).filter(Boolean);
-  }
-  hashtags = hashtags.map(h => (h.startsWith('#') ? h : '#' + h));
+  const hashtags = normalizeHashtags_(igSrc.hashtags, fallback.instagramCarousel.hashtags);
+  const rawCaption = sanitizeContentText_(igSrc.caption, { maxLen: 2000 }) || fallback.instagramCarousel.caption;
+  const caption = normalizeCaptionHashtags_(rawCaption, hashtags) || fallback.instagramCarousel.caption;
 
   const instagramCarousel = {
     slides: slides.length > 0 ? slides : fallback.instagramCarousel.slides,
-    caption: stripBrsArtifacts_(igSrc.caption, false) || fallback.instagramCarousel.caption,
-    hashtags: hashtags.length > 0 ? hashtags : fallback.instagramCarousel.hashtags
+    caption: caption,
+    hashtags: hashtags
   };
 
   const reelsSrc = (src.reelsScript && typeof src.reelsScript === 'object') ? src.reelsScript : {};
   const rawCues = Array.isArray(reelsSrc.visualCues)
     ? reelsSrc.visualCues
     : (typeof reelsSrc.visualCues === 'string' ? reelsSrc.visualCues.split('\n') : []);
-  const visualCues = rawCues.map(c => stripBrsArtifacts_(c, false)).filter(Boolean);
+  const visualCues = rawCues
+    .map(c => sanitizeContentText_(c, { singleLine: true, maxLen: 200 }))
+    .filter(Boolean);
 
   const reelsScript = {
-    hook3s: stripBrsArtifacts_(reelsSrc.hook3s, false) || fallback.reelsScript.hook3s,
-    voiceoverScript: stripBrsArtifacts_(reelsSrc.voiceoverScript, false) || fallback.reelsScript.voiceoverScript,
+    hook3s: sanitizeContentText_(reelsSrc.hook3s, { singleLine: true, maxLen: 180 }) || fallback.reelsScript.hook3s,
+    voiceoverScript: sanitizeContentText_(reelsSrc.voiceoverScript, { maxLen: 1200 }) || fallback.reelsScript.voiceoverScript,
     durationSec: Number(reelsSrc.durationSec) > 0 ? Number(reelsSrc.durationSec) : fallback.reelsScript.durationSec,
     visualCues: visualCues.length > 0 ? visualCues : fallback.reelsScript.visualCues
   };
@@ -834,7 +966,9 @@ function normalizeContentPack_(parsed, context, embargo) {
   const rawPosts = Array.isArray(xSrc.posts)
     ? xSrc.posts
     : (typeof xSrc.posts === 'string' ? xSrc.posts.split(/\n{2,}/) : []);
-  const posts = rawPosts.map(p => stripBrsArtifacts_(p, false)).filter(Boolean);
+  const posts = rawPosts
+    .map(p => sanitizeContentText_(p, { singleLine: true, maxLen: 280 }))
+    .filter(Boolean);
 
   const xThread = {
     posts: posts.length > 0 ? posts : fallback.xThread.posts
@@ -845,26 +979,28 @@ function normalizeContentPack_(parsed, context, embargo) {
   const keyMetrics = rawMetrics
     .filter(m => m && typeof m === 'object')
     .map(m => ({
-      label: stripBrsArtifacts_(m.label, false) || 'Indikator Utama',
-      value: stripBrsArtifacts_(m.value, false) || '-',
-      delta: stripBrsArtifacts_(m.delta, false) || '-'
+      label: sanitizeContentText_(m.label, { singleLine: true, maxLen: 80 }) || 'Indikator Utama',
+      value: sanitizeContentText_(m.value, { singleLine: true, maxLen: 60 }) || '-',
+      delta: sanitizeContentText_(m.delta, { singleLine: true, maxLen: 60 }) || '-'
     }));
 
   const infographicBrief = {
-    title: stripBrsArtifacts_(infoSrc.title, false) || fallback.infographicBrief.title,
+    title: sanitizeContentText_(infoSrc.title, { singleLine: true, maxLen: 140 }) || fallback.infographicBrief.title,
     keyMetrics: keyMetrics.length > 0 ? keyMetrics : fallback.infographicBrief.keyMetrics,
-    layoutNotes: stripBrsArtifacts_(infoSrc.layoutNotes, false) || fallback.infographicBrief.layoutNotes
+    layoutNotes: sanitizeContentText_(infoSrc.layoutNotes, { maxLen: 500 }) || fallback.infographicBrief.layoutNotes
   };
 
   const execSrc = (src.executiveBrief && typeof src.executiveBrief === 'object') ? src.executiveBrief : {};
   const rawBullets = Array.isArray(execSrc.summaryBullets)
     ? execSrc.summaryBullets
     : (typeof execSrc.summaryBullets === 'string' ? execSrc.summaryBullets.split('\n') : []);
-  const summaryBullets = rawBullets.map(b => stripBrsArtifacts_(b, false).replace(/^[-•]\s*/, '')).filter(Boolean);
+  const summaryBullets = rawBullets
+    .map(b => sanitizeContentText_(String(b || '').replace(/^[-•]\s*/, ''), { singleLine: true, formalTone: true, maxLen: 260 }))
+    .filter(Boolean);
 
   const executiveBrief = {
     summaryBullets: summaryBullets.length > 0 ? summaryBullets : fallback.executiveBrief.summaryBullets,
-    mediaAngle: stripBrsArtifacts_(execSrc.mediaAngle, false) || fallback.executiveBrief.mediaAngle
+    mediaAngle: sanitizeContentText_(execSrc.mediaAngle, { formalTone: true, maxLen: 350 }) || fallback.executiveBrief.mediaAngle
   };
 
   return {
@@ -878,7 +1014,11 @@ function normalizeContentPack_(parsed, context, embargo) {
 }
 
 function truncateAtWordOrSentence_(text, maxLen) {
-  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  const clean = String(text || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   const limit = Number(maxLen) > 0 ? Number(maxLen) : 200;
   if (!clean || clean.length <= limit) return clean;
 
@@ -897,7 +1037,7 @@ function truncateAtWordOrSentence_(text, maxLen) {
   // Jika tidak ada akhir kalimat yang pas, potong pada batas kata + elipsis
   const wordBudget = Math.max(1, limit - 3);
   const wordWindow = clean.slice(0, wordBudget + 1);
-  const lastSpace = wordWindow.lastIndexOf(' ');
+  const lastSpace = Math.max(wordWindow.lastIndexOf(' '), wordWindow.lastIndexOf('\n'));
   let cut = (lastSpace > Math.floor(wordBudget * 0.4))
     ? wordWindow.slice(0, lastSpace).trim()
     : clean.slice(0, wordBudget).trim();
@@ -908,33 +1048,41 @@ function truncateAtWordOrSentence_(text, maxLen) {
 }
 
 function buildFallbackContentPack_(context, embargo) {
-  const judul = stripBrsArtifacts_(context.title, true) || 'Rilis Berita Resmi Statistik BPS Provinsi Lampung';
-  const ringkas = stripBrsArtifacts_(context.sourceText, true) ||
-    `BPS Provinsi Lampung merilis perkembangan indikator ${context.category} sebagai rujukan perencanaan pembangunan daerah.`;
-  const rilisLabel = embargo.releaseAtWib ? `pada ${embargo.releaseAtWib}` : 'secara resmi';
+  const judul = sanitizeContentText_(context.title, { cleanHeader: true, singleLine: true, formalTone: true, maxLen: 180 }) || 'Rilis Berita Resmi Statistik BPS Provinsi Lampung';
+  const ringkas = sanitizeContentText_(context.sourceText, { cleanHeader: true, formalTone: true }) ||
+    `BPS Provinsi Lampung mencatat perkembangan indikator ${context.category} sebagai rujukan perencanaan pembangunan daerah.`;
+  const rilisLabel = embargo.isEmbargoed && embargo.releaseAtWib
+    ? `yang dijadwalkan rilis pada ${embargo.releaseAtWib}`
+    : (embargo.releaseAtWib ? `pada ${embargo.releaseAtWib}` : 'secara resmi');
   const ringkasVoiceover = truncateAtWordOrSentence_(ringkas, 220);
   const ringkasThread = truncateAtWordOrSentence_(ringkas, 230);
   const ringkasBullet = truncateAtWordOrSentence_(ringkas, 180);
+  const ctaCaption = embargo.isEmbargoed && embargo.releaseAtWib
+    ? `Materi siap rilis untuk publikasi mulai ${embargo.releaseAtWib} melalui lampung.bps.go.id.`
+    : 'Simak ringkasan data resmi BPS Provinsi Lampung dan unduh naskah lengkapnya di lampung.bps.go.id.';
+  const ctaThread = embargo.isEmbargoed && embargo.releaseAtWib
+    ? `3/ Materi ini berstatus embargo hingga ${embargo.releaseAtWib}. Publikasi resmi akan tersedia di lampung.bps.go.id sesuai jadwal rilis.`
+    : '3/ Unduh publikasi dan tabel lengkap Berita Resmi Statistik melalui lampung.bps.go.id.';
 
   return {
     pressRelease: {
       headline: judul,
-      lead: `BANDAR LAMPUNG — Badan Pusat Statistik (BPS) Provinsi Lampung menyampaikan rilis ${judul} ${rilisLabel} sebagai gambaran kondisi statistik terkini di Provinsi Lampung.`,
-      body: `${ringkas}\n\nData statistik resmi ini diharapkan menjadi referensi utama bagi pemerintah daerah, pelaku usaha, akademisi, dan masyarakat dalam mengambil keputusan berbasis data di Provinsi Lampung.`,
-      headQuote: `Kepala BPS Provinsi Lampung, Ahmadriswan Nasution, menegaskan bahwa rilis "${judul}" mencerminkan dinamika ekonomi dan sosial Lampung yang perlu dicermati bersama sebagai landasan kebijakan pembangunan yang tepat sasaran.`
+      lead: `BANDAR LAMPUNG — Badan Pusat Statistik (BPS) Provinsi Lampung menyusun rilis ${judul} ${rilisLabel} sebagai gambaran kondisi statistik terkini di Provinsi Lampung.`,
+      body: `${ringkas}\n\nData statistik resmi tersebut menjadi rujukan bagi pemerintah daerah, pelaku usaha, akademisi, dan masyarakat dalam merumuskan kebijakan serta keputusan berbasis data di Provinsi Lampung.`,
+      headQuote: `Kepala BPS Provinsi Lampung, Ahmadriswan Nasution, menyatakan bahwa indikator pada rilis "${judul}" memberikan pijakan objektif bagi pemangku kepentingan di Lampung dalam membaca arah pergerakan ekonomi dan sosial daerah secara terukur.`
     },
     instagramCarousel: {
       slides: [
         {
           slideNo: 1,
-          headline: judul,
+          headline: truncateAtWordOrSentence_(judul, 90),
           statHighlight: context.category,
           visualNote: 'Cover biru navy BPS dengan judul tebal dan aksen oranye.'
         },
         {
           slideNo: 2,
           headline: 'Sorotan Data Lampung',
-          statHighlight: 'Rilis Resmi BPS',
+          statHighlight: embargo.isEmbargoed ? 'Materi Terjadwal' : 'Rilis Resmi BPS',
           visualNote: 'Tampilkan ringkasan indikator utama dengan ikon grafik.'
         },
         {
@@ -944,12 +1092,12 @@ function buildFallbackContentPack_(context, embargo) {
           visualNote: 'Call-to-action unduh Berita Resmi Statistik lengkap.'
         }
       ],
-      caption: `${judul}. Simak ringkasan data resmi BPS Provinsi Lampung dan unduh naskah lengkapnya di lampung.bps.go.id.`,
+      caption: `${judul}. ${ctaCaption} #BPSLampung #BeritaResmiStatistik #DataMencerdaskanBangsa #Lampung`,
       hashtags: ['#BPSLampung', '#BeritaResmiStatistik', '#DataMencerdaskanBangsa', '#Lampung']
     },
     reelsScript: {
-      hook3s: `Sudah tahu perkembangan terbaru ${judul} di Provinsi Lampung?`,
-      voiceoverScript: `BPS Provinsi Lampung merilis ${judul}. ${ringkasVoiceover} Cek data lengkapnya di laman resmi BPS Provinsi Lampung.`,
+      hook3s: `Bagaimana perkembangan terbaru ${judul} di Provinsi Lampung?`,
+      voiceoverScript: `BPS Provinsi Lampung menyajikan data ${judul}. ${ringkasVoiceover} Data lengkap tersedia di laman resmi BPS Provinsi Lampung.`,
       durationSec: 45,
       visualCues: [
         '0-3s: Judul besar dan animasi angka sorotan utama',
@@ -959,13 +1107,13 @@ function buildFallbackContentPack_(context, embargo) {
     },
     xThread: {
       posts: [
-        `1/ [BRS BPS Lampung] ${judul}. Berikut poin utama yang perlu Anda ketahui. 🧵`,
-        `2/ ${ringkasThread}`,
-        `3/ Unduh publikasi dan tabel lengkap Berita Resmi Statistik melalui lampung.bps.go.id.`
+        truncateAtWordOrSentence_(`1/ [BRS BPS Lampung] ${judul}. Berikut ringkasan indikator utamanya.`, 280),
+        truncateAtWordOrSentence_(`2/ ${ringkasThread}`, 280),
+        truncateAtWordOrSentence_(ctaThread, 280)
       ]
     },
     infographicBrief: {
-      title: judul,
+      title: truncateAtWordOrSentence_(judul, 140),
       keyMetrics: [
         { label: context.category, value: 'Data Resmi', delta: embargo.isEmbargoed ? 'Embargo' : 'Tersedia' }
       ],
@@ -973,11 +1121,11 @@ function buildFallbackContentPack_(context, embargo) {
     },
     executiveBrief: {
       summaryBullets: [
-        `Topik rilis: ${judul}`,
+        truncateAtWordOrSentence_(`Topik rilis: ${judul}`, 260),
         ringkasBullet,
         embargo.releaseAtWib ? `Jadwal rilis: ${embargo.releaseAtWib}` : 'Siap didiseminasikan ke media mitra Lampung'
       ],
-      mediaAngle: `Dampak indikator ${context.category} terhadap daya beli, ekonomi daerah, dan kebijakan publik di Provinsi Lampung.`
+      mediaAngle: `Relevansi indikator ${context.category} terhadap daya beli, ekonomi daerah, dan kebijakan publik di Provinsi Lampung.`
     }
   };
 }
