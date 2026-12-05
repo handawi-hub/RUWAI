@@ -2548,7 +2548,7 @@
                     const t = span > 0 ? (targetX - p0.x) / span : 0;
                     if (p1.cp1x !== undefined && p0.cp2x !== undefined) {
                         const mt = 1 - t;
-                        return (mt ** 3) * p0.y + 3 * (mt ** 2) * t * p0.cp2y + 3 * mt * (t ** 2) * p1.cp1y + (t ** 3) p1.y;
+                      return (mt ** 3) * p0.y + 3 * (mt ** 2) * t * p0.cp2y + 3 * mt * (t ** 2) * p1.cp1y + (t ** 3) * p1.y;
                     }
                     return p0.y + (p1.y - p0.y) * t;
                 }
