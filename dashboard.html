@@ -672,7 +672,7 @@
                             </div>
                         </div>
 
-                        <!-- KPI GRID 4 CARDS (DESKRIPSI SINGKAT + PERIODE BULAN + PERBANDINGAN ANTAR BULAN) -->
+                        <!-- KPI GRID 4 CARDS -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5 items-stretch">
                             <!-- CARD 1: TOTAL LIPUTAN MEDIA -->
                             <div id="card-total" onclick="filterByCard('total')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-blue/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
@@ -810,7 +810,7 @@
                     </div>
 
                     <!-- =========================================================
-                         TAB 2: RUWAI INSIGHTS (HALAMAN TERSENDIRI + NARASI PENJELASAN)
+                         TAB 2: RUWAI INSIGHTS
                          ========================================================= -->
                     <div id="section-insights" class="hidden space-y-6 section-fade-in">
                         <div class="insights-panel p-6 sm:p-7 rounded-2xl">
@@ -828,14 +828,12 @@
                                     <span id="insightsPeriodBadge" class="px-3 py-1 rounded-full bg-white/10 text-xs font-mono text-sky-300 border border-white/15 tabular-nums">Periode: Memuat...</span>
                                 </div>
 
-                                <!-- 4 Poin Sorotan Utama -->
                                 <div id="insightsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-5">
                                     <div class="insight-item p-4 rounded-xl">
                                         <p class="text-xs text-white/80">Memuat insight...</p>
                                     </div>
                                 </div>
 
-                                <!-- Blok Narasi Eksekutif & Rekomendasi Komunikasi -->
                                 <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.07] border border-sky-400/25 space-y-3">
                                     <div class="flex items-center gap-2 text-sky-300 text-xs font-bold uppercase tracking-wider">
                                         <i data-lucide="book-open-check" class="w-4 h-4"></i>
@@ -897,14 +895,14 @@
                     </div>
 
                     <!-- =========================================================
-                         TAB 4: INDEKS REPUTASI DETAIL (MOM + NARASI + TEORI KPI PR INTERNASIONAL)
+                         TAB 4: INDEKS REPUTASI DETAIL (METODOLOGI JUJUR & AKADEMIS)
                          ========================================================= -->
                     <div id="section-reputasi" class="hidden space-y-6 section-fade-in">
                         <div class="glass-card p-6 sm:p-7 rounded-2xl space-y-6">
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div>
                                     <h2 class="font-bold text-slate-900 text-lg">Indeks Reputasi Detail</h2>
-                                    <p class="text-xs text-slate-500">Evaluasi kuantitatif citra pemberitaan BPS Provinsi Lampung berdasarkan bobot sentimen</p>
+                                    <p class="text-xs text-slate-500">Evaluasi kuantitatif citra pemberitaan BPS Provinsi Lampung berdasarkan pembobotan tonalitas berita</p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span id="repPeriodBadge" class="text-xs font-mono font-semibold text-slate-600 glass-pill-surface px-3 py-1.5 rounded-xl tabular-nums">Periode: -</span>
@@ -916,7 +914,7 @@
                             <div class="space-y-4">
                                 <div>
                                     <div class="flex justify-between text-xs sm:text-sm mb-2">
-                                        <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-bps-green"></span>Sentimen Positif / <em>Favorable</em> (Bobot 10.0)</span>
+                                        <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-bps-green"></span>Sentimen Positif / Apresiatif (Bobot 10,0)</span>
                                         <span class="font-bold text-bps-greenDark tabular-nums" id="repPosPct">0%</span>
                                     </div>
                                     <div class="h-3 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
@@ -925,7 +923,7 @@
                                 </div>
                                 <div>
                                     <div class="flex justify-between text-xs sm:text-sm mb-2">
-                                        <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-bps-blue"></span>Sentimen Netral / <em>Factual</em> (Bobot 7.5)</span>
+                                        <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-bps-blue"></span>Sentimen Netral / Informatif-Faktual (Bobot 7,5)</span>
                                         <span class="font-bold text-bps-blue tabular-nums" id="repNetPct">0%</span>
                                     </div>
                                     <div class="h-3 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
@@ -934,7 +932,7 @@
                                 </div>
                                 <div>
                                     <div class="flex justify-between text-xs sm:text-sm mb-2">
-                                        <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-bps-orange"></span>Sentimen Negatif / <em>Unfavorable</em> (Bobot 2.0)</span>
+                                        <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-bps-orange"></span>Sentimen Negatif / Kritis (Bobot 2,0)</span>
                                         <span class="font-bold text-bps-orange tabular-nums" id="repNegPct">0%</span>
                                     </div>
                                     <div class="h-3 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
@@ -967,41 +965,41 @@
                                 </p>
                             </div>
 
-                            <!-- Landasan Teori KPI Public Relations Internasional -->
+                            <!-- Metodologi & Dasar Konseptual (Jujur Secara Akademis & Defensible untuk Laporan Pimpinan) -->
                             <div class="p-4 sm:p-5 rounded-2xl glass-pill-surface space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-2 text-bps-navy text-xs font-bold uppercase tracking-wider">
-                                        <i data-lucide="graduation-cap" class="w-4 h-4 text-bps-blue"></i>
-                                        <span>Metodologi &amp; Landasan Teori KPI Public Relations Internasional</span>
+                                        <i data-lucide="book-open" class="w-4 h-4 text-bps-blue"></i>
+                                        <span>Metodologi &amp; Dasar Penyusunan Indeks Reputasi RUWAI</span>
                                     </div>
-                                    <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-md bg-bps-blue/10 text-bps-blue font-semibold">AMEC • IPR • Macnamara</span>
+                                    <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-md bg-bps-blue/10 text-bps-blue font-semibold">AMEC 3.0 • IPR • Kalibrasi BPS</span>
                                 </div>
                                 <p class="text-xs text-slate-600 leading-relaxed">
-                                    Formula pembobotan Indeks Reputasi PR pada RUWAI tidak ditetapkan secara arbitrer, melainkan merujuk pada tiga standar pengukuran komunikasi publik internasional:
+                                    Indeks Reputasi PR pada RUWAI merupakan <strong>indikator komposit internal Humas BPS Provinsi Lampung</strong> yang mengadaptasi prinsip evaluasi komunikasi publik internasional ke dalam karakteristik pemberitaan lembaga statistik resmi:
                                 </p>
                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                                     <div class="p-3.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/70 space-y-1">
                                         <p class="font-bold text-bps-navy">1. AMEC Barcelona Principles 3.0</p>
-                                        <p class="text-slate-600 leading-relaxed">Prinsip ke-1 &amp; ke-4 menekankan pengukuran <em>qualitative tone &amp; sentiment</em> sebagai indikator dampak komunikasi (<em>outcomes</em>), menggantikan metrik usang seperti AVE.</p>
+                                        <p class="text-slate-600 leading-relaxed">Merujuk pada Prinsip ke-1 dan ke-4 <em>International Association for the Measurement and Evaluation of Communication</em> (AMEC) yang menempatkan analisis kualitas tonalitas (<em>tone &amp; sentiment</em>) sebagai tolok ukur kinerja PR menggantikan metrik kuantitatif semu seperti AVE.</p>
                                     </div>
                                     <div class="p-3.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/70 space-y-1">
-                                        <p class="font-bold text-bps-navy">2. IPR Media Favorability Index</p>
-                                        <p class="text-slate-600 leading-relaxed"><em>Institute for Public Relations</em> mengelompokkan tonality ke dalam 3 kelas: <strong>Favorable/Positif (10,0)</strong>, <strong>Neutral/Factual (7,5)</strong> karena rilis statistik resmi bersifat informatif-objektif, dan <strong>Unfavorable/Negatif (2,0)</strong> sebagai penalti risiko reputasi.</p>
+                                        <p class="font-bold text-bps-navy">2. Klasifikasi Tonalitas (IPR)</p>
+                                        <p class="text-slate-600 leading-relaxed">Mengadopsi pengelompokan <em>media content analysis</em> dari <em>Institute for Public Relations</em> (IPR) ke dalam tiga kategori: <strong>Positif (<em>Favorable</em>)</strong>, <strong>Netral (<em>Neutral/Factual</em>)</strong>, dan <strong>Negatif (<em>Unfavorable</em>)</strong>.</p>
                                     </div>
                                     <div class="p-3.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/70 space-y-1">
-                                        <p class="font-bold text-bps-navy">3. Macnamara’s PR Evaluation Pyramid</p>
-                                        <p class="text-slate-600 leading-relaxed">Mengonversi distribusi <em>media content analysis</em> ke skala indeks 0–10: skor <strong>&ge; 8,5</strong> (<em>Sangat Baik / High Trust</em>), <strong>7,0–8,4</strong> (<em>Kondusif / Stabil</em>), dan <strong>&lt; 7,0</strong> (<em>Perlu Atensi &amp; Mitigasi</em>).</p>
+                                        <p class="font-bold text-bps-navy">3. Parameter Kalibrasi Internal BPS</p>
+                                        <p class="text-slate-600 leading-relaxed">Karena rilis Berita Resmi Statistik (BRS) bersifat objektif-faktual, kategori <strong>Netral</strong> diberi bobot konstruktif <strong>7,5</strong> (bukan 5,0), <strong>Positif</strong> berbobot <strong>10,0</strong>, dan <strong>Negatif</strong> berbobot <strong>2,0</strong> sebagai sinyal peringatan dini. Rentang evaluasi ditetapkan: <strong>&ge; 8,5</strong> (<em>Sangat Baik</em>), <strong>7,0–8,4</strong> (<em>Kondusif</em>), dan <strong>&lt; 7,0</strong> (<em>Perlu Atensi</em>).</p>
                                     </div>
                                 </div>
                                 <div class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 font-mono text-[11px] text-slate-700 overflow-x-auto">
-                                    Formula: Indeks Reputasi = [ (N_Positif &times; 10,0) + (N_Netral &times; 7,5) + (N_Negatif &times; 2,0) ] &divide; Total Liputan
+                                    Formula Komposit (Skala 0–10): Indeks = [ (N_Positif &times; 10,0) + (N_Netral &times; 7,5) + (N_Negatif &times; 2,0) ] &divide; Total Liputan
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- =========================================================
-                         TAB 5: TOPIK TRENDING (PERIODE LIVE + NARASI PENJELAS)
+                         TAB 5: TOPIK TRENDING
                          ========================================================= -->
                     <div id="section-topik" class="hidden space-y-6 section-fade-in">
                         <div class="glass-card p-6 sm:p-7 rounded-2xl space-y-5">
@@ -1058,7 +1056,6 @@
                                 </div>
                             </div>
 
-                            <!-- Narasi Penjelas Dinamika Topik -->
                             <div class="p-4 sm:p-5 rounded-2xl glass-pill-surface space-y-2">
                                 <div class="flex items-center gap-2 text-bps-navy text-xs font-bold uppercase tracking-wider">
                                     <i data-lucide="message-square-text" class="w-4 h-4 text-bps-orange"></i>
@@ -1556,7 +1553,7 @@
         let currentHotTopicName = '';
         let topRankedTopicsList = [];
         let activeModalTopicName = '';
-        let selectedMonthKey = 'CURRENT'; // Default otomatis selalu bulan berjalan (live)
+        let selectedMonthKey = 'CURRENT';
 
         /* SMART PULSE LOOP STATE */
         let pulseAnimFrameId = null;
@@ -1792,7 +1789,6 @@
                 monthCounts[mk] = (monthCounts[mk] || 0) + 1;
             });
 
-            // Tambahkan bulan kalender sekarang meskipun datanya baru masuk
             const now = new Date();
             const calendarCurrentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             if (!(calendarCurrentKey in monthCounts) && now.getFullYear() >= 2026) {
@@ -1876,7 +1872,6 @@
             const sortedKeysAsc = Object.keys(monthBuckets).sort();
             const latestMonthKey = sortedKeysAsc[sortedKeysAsc.length - 1];
 
-            // Mode Kumulatif Tahun
             if (selectedMonthKey === 'ALL_YEAR') {
                 const sortedAll = [...validItems].sort((a, b) => a.sortKey - b.sortKey);
                 const firstD = sortedAll[0].date;
@@ -1896,7 +1891,6 @@
                 };
             }
 
-            // Mode Bulanan (Default: CURRENT = bulan berjalan terbaru)
             const targetKey = (selectedMonthKey === 'CURRENT' || !monthBuckets[selectedMonthKey])
                 ? latestMonthKey
                 : selectedMonthKey;
@@ -2323,8 +2317,8 @@
                     return;
                 }
                 const scoreNum = parseFloat(repScore);
-                const kategori = scoreNum >= 8.5 ? 'Sangat Baik (High Public Trust)' : scoreNum >= 7.0 ? 'Kondusif (Stabil)' : 'Perlu Atensi';
-                interpEl.textContent = `Dengan skor terbobot ${repScore}/10 pada ${ctx.periodLabel} (${ctx.dateSpanStr}), reputasi pemberitaan BPS Provinsi Lampung berada pada kategori "${kategori}". Proporsi sentimen positif sebesar ${posPct.toFixed(1)}% ditambah liputan netral-faktual ${netPct.toFixed(1)}% menjaga stabilitas citra data resmi, sementara porsi sentimen negatif yang terjaga di angka ${negPct.toFixed(1)}% meminimalkan risiko disinformasi publik.`;
+                const kategori = scoreNum >= 8.5 ? 'Sangat Baik' : scoreNum >= 7.0 ? 'Kondusif' : 'Perlu Atensi';
+                interpEl.textContent = `Dengan skor terbobot ${repScore}/10 pada ${ctx.periodLabel} (${ctx.dateSpanStr}), kinerja citra pemberitaan BPS Provinsi Lampung berada pada kategori "${kategori}". Proporsi sentimen positif sebesar ${posPct.toFixed(1)}% ditambah liputan informatif-faktual ${netPct.toFixed(1)}% menjaga stabilitas kredibilitas data resmi, sementara porsi sentimen negatif yang terkendali di angka ${negPct.toFixed(1)}% meminimalkan risiko disinformasi publik.`;
             }
         }
 
@@ -2451,7 +2445,6 @@
             isFetchingMonitoring = true;
             const icon = document.getElementById('syncIcon'); if (icon) icon.classList.add('animate-spin');
             setConnectionStatus('loading', 'Menarik data...');
-            // Sinkronisasi live otomatis setiap 30 detik agar berita baru hasil crawling langsung muncul
             if (!intervalsStarted) { intervalsStarted = true; setInterval(fetchAgentStates, 6000); setInterval(() => fetchLiveMonitoringData(false), 30000); }
             const controller = new AbortController(), timeoutId = setTimeout(() => controller.abort(), 15000);
             try {
@@ -2535,7 +2528,6 @@
             if (Math.abs((netral + negatif) - previousKPI.atensi) > 2) triggerPulseGlow('card-atensi');
             previousKPI = { total, positif: parseFloat(posPct), reputasi: parseFloat(repScore), atensi: netral + negatif };
 
-            // Update Periode & Perbandingan Antar Bulan di semua 4 KPI Card
             document.querySelectorAll('.kpi-period-pill').forEach(el => {
                 el.textContent = `Periode: ${ctx.periodLabel}`;
             });
