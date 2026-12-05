@@ -357,6 +357,17 @@
             pointer-events: none;
         }
 
+        /* HERO DROPDOWN SELECT */
+        .hero-month-select {
+            background-color: rgba(6, 24, 46, 0.55) !important;
+            border: 1px solid rgba(125, 211, 252, 0.40) !important;
+            color: #FFFFFF !important;
+        }
+        .hero-month-select option {
+            background-color: #06182E !important;
+            color: #F8FAFC !important;
+        }
+
         /* INSIGHTS PANEL */
         .insights-panel {
             position: relative;
@@ -420,7 +431,7 @@
         html.dark .bg-slate-100 { background-color: rgba(30, 41, 59, 0.85) !important; }
         html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/70, html.dark .border-slate-300 { border-color: rgba(51, 65, 85, 0.6) !important; }
         html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(51, 65, 85, 0.5) !important; }
-        html.dark input, html.dark select { background-color: rgba(15, 23, 42, 0.85) !important; border-color: rgba(51, 65, 85, 0.8) !important; color: #F1F5F9 !important; }
+        html.dark input:not(.hero-month-select), html.dark select:not(.hero-month-select) { background-color: rgba(15, 23, 42, 0.85) !important; border-color: rgba(51, 65, 85, 0.8) !important; color: #F1F5F9 !important; }
         html.dark input::placeholder { color: #64748B !important; }
 
         /* MOBILE FIX (< 640px) */
@@ -561,20 +572,26 @@
                                 </nav>
                             </div>
 
-                            <!-- Periode & Update -->
+                            <!-- Periode & Filter Bulan + Live Update -->
                             <div class="relative z-10 pt-3.5 border-t border-slate-200/60 dark:border-slate-700/60">
-                                <div class="glass-pill-surface p-3 rounded-xl space-y-2">
+                                <div class="glass-pill-surface p-3 rounded-xl space-y-2.5">
                                     <div>
-                                        <div class="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
-                                            <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
-                                            <span>Periode Pantauan</span>
-                                        </div>
-                                        <p id="dateRangeText" class="text-[11px] font-bold text-slate-800 tabular-nums pl-5 mt-0.5">Memuat...</p>
+                                        <label for="sidebarMonthFilter" class="flex items-center justify-between text-[10px] font-semibold text-slate-500 mb-1">
+                                            <span class="flex items-center gap-1.5">
+                                                <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
+                                                <span>Periode Analisis</span>
+                                            </span>
+                                            <span class="text-[9px] font-bold text-bps-greenDark uppercase">Live</span>
+                                        </label>
+                                        <select id="sidebarMonthFilter" onchange="onGlobalMonthChange(this.value)" class="w-full text-[11px] font-bold text-slate-800 glass-pill-surface rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                                            <option value="CURRENT">Bulan Berjalan (Live)</option>
+                                        </select>
+                                        <p id="dateRangeText" class="text-[10px] font-mono text-slate-500 tabular-nums mt-1.5 px-0.5">Memuat rentang...</p>
                                     </div>
                                     <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
                                         <span class="text-slate-500 flex items-center gap-1.5">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-bps-green"></span>
-                                            Update
+                                            <span class="w-1.5 h-1.5 rounded-full bg-bps-green animate-pulse"></span>
+                                            Live Crawler
                                         </span>
                                         <strong id="lastUpdateText" class="text-slate-800 font-semibold tabular-nums">-</strong>
                                     </div>
@@ -593,23 +610,43 @@
                          ========================================================= -->
                     <div id="section-dashboard" class="space-y-6 section-fade-in">
 
-                        <!-- HERO CARD: ISU HOT TERPOPULER + PERIODE LIVE -->
+                        <!-- HERO CARD: ISU HOT BULAN BERJALAN + DROPDOWN BULAN + LIVE STREAM -->
                         <div id="heroHotIssue" class="hero-card-gradient rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden">
                             <div class="relative z-10">
-                                <div class="flex flex-wrap items-center gap-2.5 mb-3.5">
-                                    <span class="px-3 py-1 bg-white/15 border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
-                                        <i data-lucide="flame" class="w-3.5 h-3.5 text-bps-orange"></i>
-                                        Isu Terpopuler
-                                    </span>
-                                    <span id="hotIssuePeriodBadge" class="px-3 py-1 bg-sky-950/50 border border-sky-300/30 rounded-full text-xs font-mono font-semibold text-sky-200 inline-flex items-center gap-1.5 tabular-nums">
+                                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-3 py-1 bg-white/15 border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
+                                            <i data-lucide="flame" class="w-3.5 h-3.5 text-bps-orange"></i>
+                                            Isu Terpopuler
+                                        </span>
+                                        <span id="heroLiveStreamBadge" class="px-2.5 py-1 bg-emerald-500/20 border border-emerald-300/35 rounded-full text-[11px] font-semibold text-emerald-200 inline-flex items-center gap-1.5">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping"></span>
+                                            <span>Live Update</span>
+                                        </span>
+                                        <span id="hotIssueCount" class="px-3 py-1 bg-bps-orange/90 border border-white/20 rounded-full text-xs font-bold tabular-nums shadow-sm">0 liputan</span>
+                                    </div>
+
+                                    <!-- DROPDOWN PILIH BULAN DI HERO CARD -->
+                                    <div class="flex items-center gap-2">
+                                        <label for="heroMonthFilter" class="text-[11px] font-semibold text-sky-200 hidden sm:inline">Periode Bulan:</label>
+                                        <div class="relative">
+                                            <select id="heroMonthFilter" onchange="onGlobalMonthChange(this.value)" aria-label="Pilih Bulan Pemantauan Isu" class="hero-month-select text-xs font-bold rounded-xl pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-300 cursor-pointer appearance-none shadow-sm">
+                                                <option value="CURRENT">Bulan Berjalan (Live)</option>
+                                            </select>
+                                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-sky-200 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2">
+                                    <span id="hotIssuePeriodBadge" class="inline-flex items-center gap-1.5 text-xs font-mono text-sky-200/95 tabular-nums">
                                         <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-sky-300"></i>
-                                        <span>Periode: Memuat...</span>
+                                        <span>Rentang Data: Memuat...</span>
                                     </span>
-                                    <span id="hotIssueCount" class="px-3 py-1 bg-bps-orange/90 border border-white/20 rounded-full text-xs font-bold tabular-nums shadow-sm">0 liputan</span>
                                 </div>
 
                                 <h2 id="hotIssueTitle" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight mb-3">Memuat data isu terpopuler...</h2>
-                                <p id="hotIssueDesc" class="text-sm sm:text-[15px] text-white/85 mb-6 max-w-3xl leading-relaxed">Sistem sedang menganalisis topik pemberitaan terbanyak dari database monitoring media.</p>
+                                <p id="hotIssueDesc" class="text-sm sm:text-[15px] text-white/85 mb-6 max-w-3xl leading-relaxed">Sistem sedang menganalisis topik pemberitaan terbanyak pada bulan berjalan dari database monitoring media.</p>
 
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/15">
                                     <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -635,7 +672,7 @@
                             </div>
                         </div>
 
-                        <!-- KPI GRID 4 CARDS (DENGAN DESKRIPSI SINGKAT, PERIODE AKTIF & PERBANDINGAN ANTAR BULAN) -->
+                        <!-- KPI GRID 4 CARDS (DESKRIPSI SINGKAT + PERIODE BULAN + PERBANDINGAN ANTAR BULAN) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5 items-stretch">
                             <!-- CARD 1: TOTAL LIPUTAN MEDIA -->
                             <div id="card-total" onclick="filterByCard('total')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-blue/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
@@ -654,7 +691,7 @@
                                     </div>
                                     <p class="text-[11px] text-slate-500 leading-relaxed mb-2.5">Akumulasi artikel daring yang memuat rilis data maupun kegiatan BPS Provinsi Lampung.</p>
                                     <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
-                                        <span class="kpi-period-pill text-[10px] font-mono font-semibold text-slate-500 glass-pill-surface px-2 py-0.5 rounded-md tabular-nums">Periode: -</span>
+                                        <span class="kpi-period-pill text-[10px] font-mono font-semibold text-slate-500 glass-pill-surface px-2 py-0.5 rounded-md tabular-nums">Bulan: -</span>
                                         <span id="mom-total" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 tabular-nums">MoM: -</span>
                                     </div>
                                     <div id="sparkline-total" class="sparkline-container mb-3"></div>
@@ -682,7 +719,7 @@
                                     </div>
                                     <p class="text-[11px] text-slate-500 leading-relaxed mb-2.5">Proporsi pemberitaan bernada apresiatif dan mendukung kredibilitas statistik resmi.</p>
                                     <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
-                                        <span class="kpi-period-pill text-[10px] font-mono font-semibold text-slate-500 glass-pill-surface px-2 py-0.5 rounded-md tabular-nums">Periode: -</span>
+                                        <span class="kpi-period-pill text-[10px] font-mono font-semibold text-slate-500 glass-pill-surface px-2 py-0.5 rounded-md tabular-nums">Bulan: -</span>
                                         <span id="mom-positif" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 tabular-nums">MoM: -</span>
                                     </div>
                                     <div id="sparkline-positif" class="sparkline-container mb-3"></div>
@@ -710,7 +747,7 @@
                                     </div>
                                     <p class="text-[11px] text-slate-500 leading-relaxed mb-2.5">Skor kualitas citra kelembagaan terbobot dari rasio sentimen positif, netral, dan negatif.</p>
                                     <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
-                                        <span class="kpi-period-pill text-[10px] font-mono font-semibold text-slate-500 glass-pill-surface px-2 py-0.5 rounded-md tabular-nums">Periode: -</span>
+                                        <span class="kpi-period-pill text-[10px] font-mono font-semibold text-slate-500 glass-pill-surface px-2 py-0.5 rounded-md tabular-nums">Bulan: -</span>
                                         <span id="mom-reputasi" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 tabular-nums">MoM: -</span>
                                     </div>
                                     <div id="sparkline-reputasi" class="sparkline-container mb-3"></div>
@@ -738,7 +775,7 @@
                                     </div>
                                     <p class="text-[11px] text-slate-500 leading-relaxed mb-2.5">Jumlah liputan netral maupun kritis yang perlu dicermati untuk kesiapan klarifikasi Humas.</p>
                                     <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
-                                        <span class="kpi-period-pill text-[10px] font-mono font-semibold text-slate-500 glass-pill-surface px-2 py-0.5 rounded-md tabular-nums">Periode: -</span>
+                                        <span class="kpi-period-pill text-[10px] font-mono font-semibold text-slate-500 glass-pill-surface px-2 py-0.5 rounded-md tabular-nums">Bulan: -</span>
                                         <span id="mom-atensi" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 tabular-nums">MoM: -</span>
                                     </div>
                                     <div id="sparkline-atensi" class="sparkline-container mb-3"></div>
@@ -755,7 +792,7 @@
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                 <div>
                                     <h3 class="font-bold text-slate-900 text-base">Tren Liputan Harian</h3>
-                                    <p class="text-xs text-slate-500">Pergerakan volume &amp; tone media periode pemantauan aktif</p>
+                                    <p id="trendChartSubtitle" class="text-xs text-slate-500">Pergerakan volume &amp; tone media pada bulan terpilih</p>
                                 </div>
                                 <span class="inline-flex items-center gap-1.5 text-[11px] bg-[#008FD5]/12 text-bps-blue px-3 py-1 rounded-full font-semibold border border-[#008FD5]/25">
                                     <span class="w-1.5 h-1.5 rounded-full bg-bps-blue animate-pulse"></span>
@@ -909,9 +946,9 @@
                             <!-- Skor Akhir & Perbandingan Antar Bulan -->
                             <div class="pt-5 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-4">
                                 <div>
-                                    <span class="text-sm font-bold text-slate-800 block">Skor Reputasi Terbobot (Kumulatif Aktif)</span>
+                                    <span class="text-sm font-bold text-slate-800 block">Skor Reputasi Terbobot</span>
                                     <span class="text-xs text-slate-500 mt-0.5 block" id="repFinalLabel">Menghitung...</span>
-                                    <span class="text-xs font-medium text-bps-blue mt-1 block tabular-nums" id="repMomComparisonText">Perbandingan bulan berjalan vs bulan lalu sedang dihitung...</span>
+                                    <span class="text-xs font-medium text-bps-blue mt-1 block tabular-nums" id="repMomComparisonText">Perbandingan antar bulan sedang dihitung...</span>
                                 </div>
                                 <div class="px-5 py-3 rounded-2xl glass-pill-surface flex items-baseline gap-1.5">
                                     <span class="text-3xl font-extrabold text-bps-navy tabular-nums" id="repFinalScore">0.0</span>
@@ -1347,7 +1384,7 @@
                         <i data-lucide="newspaper" class="w-4 h-4 text-sky-200"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] uppercase tracking-wider text-sky-200 font-bold block">Media Insight Topik</span>
+                        <span id="topicModalPeriodSubtitle" class="text-[10px] uppercase tracking-wider text-sky-200 font-bold block">Media Insight Topik</span>
                         <h4 id="topicModalTitle" class="font-bold text-sm sm:text-base leading-tight">Pertumbuhan Ekonomi</h4>
                     </div>
                 </div>
@@ -1513,12 +1550,13 @@
         const RUWAI_KEYS = { loginPage: 'index.html', token: 'ruwai_token', email: 'ruwai_email', role: 'ruwai_role', satker: 'ruwai_satker', session: 'ruwai_session', cacheNews: 'ruwai_cached_news_v1' };
         const START_MONITORING_TS = new Date(2026, 0, 1).getTime();
 
-        let allNewsData = [], sentimentChart = null, mediaChart = null, selectedFileBase64 = null, selectedFileMeta = null;
+        let allNewsData = [], activePeriodNewsData = [], sentimentChart = null, mediaChart = null, selectedFileBase64 = null, selectedFileMeta = null;
         let intervalsStarted = false, isPortalUnlocked = false;
         let previousKPI = { total: 0, positif: 0, reputasi: 0, atensi: 0 };
         let currentHotTopicName = '';
         let topRankedTopicsList = [];
         let activeModalTopicName = '';
+        let selectedMonthKey = 'CURRENT'; // Default otomatis selalu bulan berjalan (live)
 
         /* SMART PULSE LOOP STATE */
         let pulseAnimFrameId = null;
@@ -1572,6 +1610,7 @@
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed) && parsed.length > 0) {
                     allNewsData = parsed;
+                    populateMonthDropdownOptions(allNewsData);
                     updateDashboardMetricsAndCharts(allNewsData);
                     renderNewsTable(allNewsData);
                     return true;
@@ -1727,94 +1766,192 @@
 
         function triggerPulseGlow(cardId) { const card = document.getElementById(cardId); if (!card) return; card.classList.add('pulse-glow'); setTimeout(() => card.classList.remove('pulse-glow'), 3600); }
 
-        /* HELPER PERHITUNGAN PERIODE LIVE & PERBANDINGAN ANTAR BULAN (MoM) */
-        const MONTH_NAMES_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        /* =========================================================
+           MANAJEMEN PERIODE BULANAN (DEFAULT BULAN BERJALAN + DROPDOWN)
+           ========================================================= */
+        const MONTH_NAMES_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const MONTH_NAMES_FULL_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-        function getMonthlyComparisonMetrics(data) {
+        function getMonthKeyFromSortKey(sortKey) {
+            const d = new Date(sortKey);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function formatMonthLabel(monthKey, full = false) {
+            const [y, m] = monthKey.split('-');
+            const mIdx = parseInt(m, 10) - 1;
+            const name = full ? (MONTH_NAMES_FULL_ID[mIdx] || m) : (MONTH_NAMES_SHORT_ID[mIdx] || m);
+            return `${name} ${y}`;
+        }
+
+        function populateMonthDropdownOptions(data) {
+            const validItems = data.filter(d => d.sortKey > 0);
+            const monthCounts = {};
+            validItems.forEach(item => {
+                const mk = getMonthKeyFromSortKey(item.sortKey);
+                monthCounts[mk] = (monthCounts[mk] || 0) + 1;
+            });
+
+            // Tambahkan bulan kalender sekarang meskipun datanya baru masuk
+            const now = new Date();
+            const calendarCurrentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            if (!(calendarCurrentKey in monthCounts) && now.getFullYear() >= 2026) {
+                monthCounts[calendarCurrentKey] = 0;
+            }
+
+            const sortedKeysDesc = Object.keys(monthCounts).sort().reverse();
+            const latestKey = sortedKeysDesc[0] || calendarCurrentKey;
+
+            const buildOptionsHtml = (isCompact) => {
+                let html = '';
+                sortedKeysDesc.forEach((mk, idx) => {
+                    const cnt = monthCounts[mk];
+                    const fullLbl = formatMonthLabel(mk, !isCompact);
+                    if (idx === 0) {
+                        html += `<option value="CURRENT">${fullLbl} — Bulan Berjalan (${cnt})</option>`;
+                    } else {
+                        html += `<option value="${mk}">${fullLbl} (${cnt} berita)</option>`;
+                    }
+                });
+                html += `<option value="ALL_YEAR">Kumulatif Tahun 2026 (${validItems.length} berita)</option>`;
+                return html;
+            };
+
+            const heroSelect = document.getElementById('heroMonthFilter');
+            const sidebarSelect = document.getElementById('sidebarMonthFilter');
+
+            if (heroSelect) {
+                heroSelect.innerHTML = buildOptionsHtml(false);
+                heroSelect.value = selectedMonthKey;
+            }
+            if (sidebarSelect) {
+                sidebarSelect.innerHTML = buildOptionsHtml(true);
+                sidebarSelect.value = selectedMonthKey;
+            }
+            return { sortedKeysDesc, latestKey };
+        }
+
+        function onGlobalMonthChange(newVal) {
+            selectedMonthKey = newVal || 'CURRENT';
+            const heroSelect = document.getElementById('heroMonthFilter');
+            const sidebarSelect = document.getElementById('sidebarMonthFilter');
+            if (heroSelect && heroSelect.value !== selectedMonthKey) heroSelect.value = selectedMonthKey;
+            if (sidebarSelect && sidebarSelect.value !== selectedMonthKey) sidebarSelect.value = selectedMonthKey;
+
+            updateDashboardMetricsAndCharts(allNewsData);
+
+            const labelText = heroSelect ? heroSelect.options[heroSelect.selectedIndex]?.text : selectedMonthKey;
+            showToast(`Menampilkan analisis isu: ${labelText}`);
+        }
+
+        function getScopedPeriodContext(data) {
             const validItems = data.filter(d => d.sortKey > 0);
             if (validItems.length === 0) {
                 return {
-                    periodStr: '01/01/2026 – Sekarang',
-                    curLabel: 'Bulan Ini',
-                    prevLabel: 'Bulan Lalu',
+                    scopedData: [],
+                    periodLabel: 'Bulan Berjalan',
+                    dateSpanStr: 'Belum ada berita',
+                    isCurrentMonth: true,
                     hasPrev: false,
-                    curTotal: 0, prevTotal: 0, diffTotal: 0,
-                    curPosPct: 0, prevPosPct: 0, diffPosPct: 0,
-                    curRep: 0, prevRep: 0, diffRep: 0,
-                    curAtensi: 0, prevAtensi: 0, diffAtensi: 0,
+                    prevLabel: 'Bulan Lalu',
+                    diffTotal: 0, diffPosPct: 0, diffRep: 0, diffAtensi: 0,
+                    curRep: 0, prevRep: 0,
                     curTopTopic: '-', prevTopTopic: '-'
                 };
             }
 
-            const sortedAsc = [...validItems].sort((a, b) => a.sortKey - b.sortKey);
-            const firstDate = sortedAsc[0].date;
-            const lastDate = sortedAsc[sortedAsc.length - 1].date;
-            const periodStr = firstDate === lastDate ? firstDate : `${firstDate} – ${lastDate}`;
-
-            const latestDateObj = new Date(sortedAsc[sortedAsc.length - 1].sortKey);
-            const curYear = latestDateObj.getFullYear();
-            const curMonth = latestDateObj.getMonth();
-
-            // Kelompokkan berdasarkan bulan (YYYY-MM) yang ada datanya
             const monthBuckets = {};
-            sortedAsc.forEach(item => {
-                const d = new Date(item.sortKey);
-                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                if (!monthBuckets[key]) {
-                    monthBuckets[key] = {
-                        year: d.getFullYear(),
-                        month: d.getMonth(),
-                        label: `${MONTH_NAMES_ID[d.getMonth()]} ${d.getFullYear()}`,
-                        items: []
-                    };
-                }
-                monthBuckets[key].items.push(item);
+            validItems.forEach(item => {
+                const mk = getMonthKeyFromSortKey(item.sortKey);
+                if (!monthBuckets[mk]) monthBuckets[mk] = [];
+                monthBuckets[mk].push(item);
             });
 
-            const sortedKeys = Object.keys(monthBuckets).sort();
-            const curKey = `${curYear}-${String(curMonth + 1).padStart(2, '0')}`;
-            const curBucket = monthBuckets[curKey] || monthBuckets[sortedKeys[sortedKeys.length - 1]];
-            const curIdx = sortedKeys.indexOf(curKey);
-            const prevBucket = curIdx > 0 ? monthBuckets[sortedKeys[curIdx - 1]] : null;
-
-            function calcStats(items) {
-                const t = items.length;
-                if (t === 0) return { total: 0, posPct: 0, rep: 0, atensi: 0, topTopic: '-' };
-                const pos = items.filter(x => x.sentiment === 'Positif').length;
-                const net = items.filter(x => x.sentiment === 'Netral').length;
-                const neg = items.filter(x => x.sentiment === 'Negatif').length;
-                const posPct = (pos / t) * 100;
-                const rep = ((pos * 10) + (net * 7.5) + (neg * 2)) / t;
-                const atensi = net + neg;
-                const tc = {};
-                items.forEach(x => { tc[x.topic] = (tc[x.topic] || 0) + 1; });
-                const topTopic = Object.entries(tc).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
-                return { total: t, posPct, rep, atensi, topTopic };
+            const now = new Date();
+            const calendarCurrentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            if (!(calendarCurrentKey in monthBuckets) && now.getFullYear() >= 2026) {
+                monthBuckets[calendarCurrentKey] = [];
             }
 
-            const curStats = calcStats(curBucket.items);
-            const prevStats = prevBucket ? calcStats(prevBucket.items) : null;
+            const sortedKeysAsc = Object.keys(monthBuckets).sort();
+            const latestMonthKey = sortedKeysAsc[sortedKeysAsc.length - 1];
+
+            // Mode Kumulatif Tahun
+            if (selectedMonthKey === 'ALL_YEAR') {
+                const sortedAll = [...validItems].sort((a, b) => a.sortKey - b.sortKey);
+                const firstD = sortedAll[0].date;
+                const lastD = sortedAll[sortedAll.length - 1].date;
+                const span = firstD === lastD ? firstD : `${firstD} – ${lastD}`;
+                const st = computeSliceStats(sortedAll);
+                return {
+                    scopedData: sortedAll,
+                    periodLabel: 'Kumulatif 2026',
+                    dateSpanStr: span,
+                    isCurrentMonth: false,
+                    hasPrev: false,
+                    prevLabel: '-',
+                    diffTotal: 0, diffPosPct: 0, diffRep: 0, diffAtensi: 0,
+                    curRep: st.rep, prevRep: 0,
+                    curTopTopic: st.topTopic, prevTopTopic: '-'
+                };
+            }
+
+            // Mode Bulanan (Default: CURRENT = bulan berjalan terbaru)
+            const targetKey = (selectedMonthKey === 'CURRENT' || !monthBuckets[selectedMonthKey])
+                ? latestMonthKey
+                : selectedMonthKey;
+            const isCurrentMonth = (targetKey === latestMonthKey);
+            const targetIdx = sortedKeysAsc.indexOf(targetKey);
+            const prevKey = targetIdx > 0 ? sortedKeysAsc[targetIdx - 1] : null;
+
+            const scopedData = [...(monthBuckets[targetKey] || [])].sort((a, b) => b.sortKey - a.sortKey);
+            const prevData = prevKey ? (monthBuckets[prevKey] || []) : [];
+
+            let dateSpanStr = formatMonthLabel(targetKey, true);
+            if (scopedData.length > 0) {
+                const asc = [...scopedData].sort((a, b) => a.sortKey - b.sortKey);
+                dateSpanStr = asc[0].date === asc[asc.length - 1].date
+                    ? asc[0].date
+                    : `${asc[0].date} – ${asc[asc.length - 1].date}`;
+            } else {
+                dateSpanStr = `01/${targetKey.split('-')[1]}/${targetKey.split('-')[0]} – Hari Ini (Menunggu Rilis)`;
+            }
+
+            const curStats = computeSliceStats(scopedData);
+            const prevStats = prevKey ? computeSliceStats(prevData) : null;
 
             return {
-                periodStr,
-                curLabel: curBucket.label,
-                prevLabel: prevBucket ? prevBucket.label : 'Bulan Sebelumnya',
-                hasPrev: Boolean(prevBucket && prevStats.total > 0),
-                curTotal: curStats.total,
-                prevTotal: prevStats ? prevStats.total : 0,
+                scopedData,
+                periodLabel: formatMonthLabel(targetKey, false),
+                periodFullLabel: formatMonthLabel(targetKey, true),
+                dateSpanStr,
+                isCurrentMonth,
+                hasPrev: Boolean(prevKey && prevStats && prevStats.total > 0),
+                prevLabel: prevKey ? formatMonthLabel(prevKey, false) : 'Bulan Lalu',
                 diffTotal: prevStats ? (curStats.total - prevStats.total) : 0,
-                curPosPct: curStats.posPct,
-                prevPosPct: prevStats ? prevStats.posPct : 0,
                 diffPosPct: prevStats ? (curStats.posPct - prevStats.posPct) : 0,
+                diffRep: prevStats ? (curStats.rep - prevStats.rep) : 0,
+                diffAtensi: prevStats ? (curStats.atensi - prevStats.atensi) : 0,
                 curRep: curStats.rep,
                 prevRep: prevStats ? prevStats.rep : 0,
-                diffRep: prevStats ? (curStats.rep - prevStats.rep) : 0,
-                curAtensi: curStats.atensi,
-                prevAtensi: prevStats ? prevStats.atensi : 0,
-                diffAtensi: prevStats ? (curStats.atensi - prevStats.atensi) : 0,
                 curTopTopic: curStats.topTopic,
                 prevTopTopic: prevStats ? prevStats.topTopic : '-'
             };
+        }
+
+        function computeSliceStats(items) {
+            const t = items.length;
+            if (t === 0) return { total: 0, posPct: 0, rep: 0, atensi: 0, topTopic: '-' };
+            const pos = items.filter(x => x.sentiment === 'Positif').length;
+            const net = items.filter(x => x.sentiment === 'Netral').length;
+            const neg = items.filter(x => x.sentiment === 'Negatif').length;
+            const posPct = (pos / t) * 100;
+            const rep = ((pos * 10) + (net * 7.5) + (neg * 2)) / t;
+            const atensi = net + neg;
+            const tc = {};
+            items.forEach(x => { tc[x.topic] = (tc[x.topic] || 0) + 1; });
+            const topTopic = Object.entries(tc).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+            return { total: t, posPct, rep, atensi, topTopic };
         }
 
         function formatMomBadge(el, diffVal, unitSuffix, prevLabel, invertGood = false, decimals = 0) {
@@ -1835,38 +1972,55 @@
                 : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30 tabular-nums';
         }
 
-        function updateHotIssue(data, mom) {
-            if (!data || data.length === 0) return;
+        function updateHotIssue(scopedData, ctx) {
+            const liveBadge = document.getElementById('heroLiveStreamBadge');
+            if (liveBadge) {
+                liveBadge.classList.toggle('hidden', !ctx.isCurrentMonth);
+                liveBadge.classList.toggle('inline-flex', ctx.isCurrentMonth);
+            }
+
+            const periodBadge = document.getElementById('hotIssuePeriodBadge');
+            if (periodBadge) {
+                periodBadge.innerHTML = `<i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-sky-300"></i><span>${ctx.periodLabel} (${ctx.dateSpanStr})</span>`;
+            }
+
+            if (!scopedData || scopedData.length === 0) {
+                currentHotTopicName = '';
+                document.getElementById('hotIssueTitle').textContent = `Belum Ada Liputan pada ${ctx.periodLabel}`;
+                document.getElementById('hotIssueCount').textContent = '0 liputan';
+                document.getElementById('hotIssueMedia').textContent = '0 media outlet';
+                document.getElementById('hotIssueSentiment').textContent = 'Sentimen: -';
+                document.getElementById('hotIssueTrend').textContent = '0% pangsa topik';
+                document.getElementById('hotIssueDesc').textContent = `Belum tercatat pemberitaan baru pada periode ${ctx.periodLabel}. Gunakan dropdown di kanan atas untuk meninjau arsip isu bulan-bulan sebelumnya.`;
+                return;
+            }
+
             const topicCounts = {}, topicSentiments = {};
-            data.forEach(item => { const t = item.topic; topicCounts[t] = (topicCounts[t] || 0) + 1; if (!topicSentiments[t]) topicSentiments[t] = { Positif: 0, Netral: 0, Negatif: 0 }; topicSentiments[t][item.sentiment]++; });
+            scopedData.forEach(item => { const t = item.topic; topicCounts[t] = (topicCounts[t] || 0) + 1; if (!topicSentiments[t]) topicSentiments[t] = { Positif: 0, Netral: 0, Negatif: 0 }; topicSentiments[t][item.sentiment]++; });
             const sortedTopics = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]);
-            if (sortedTopics.length === 0) return;
             const [hotTopic, hotCount] = sortedTopics[0];
             currentHotTopicName = hotTopic;
             const sentiments = topicSentiments[hotTopic];
             const dominantSentiment = Object.entries(sentiments).sort((a, b) => b[1] - a[1])[0][0];
-            const uniqueMedia = new Set(data.filter(d => d.topic === hotTopic).map(d => d.media.toLowerCase().trim())).size;
-            const sharePct = ((hotCount / data.length) * 100).toFixed(1);
+            const uniqueMedia = new Set(scopedData.filter(d => d.topic === hotTopic).map(d => d.media.toLowerCase().trim())).size;
+            const sharePct = ((hotCount / scopedData.length) * 100).toFixed(1);
 
-            const periodBadge = document.getElementById('hotIssuePeriodBadge');
-            if (periodBadge) {
-                periodBadge.innerHTML = `<i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-sky-300"></i><span>Periode: ${mom.periodStr}</span>`;
-            }
-
-            const momNote = mom.hasPrev
-                ? ` Pada bulan berjalan (${mom.curLabel}), topik paling menonjol adalah "${mom.curTopTopic}" dibanding "${mom.prevTopTopic}" pada ${mom.prevLabel}.`
+            const shiftNote = (ctx.hasPrev && ctx.prevTopTopic && ctx.prevTopTopic !== '-')
+                ? (ctx.prevTopTopic === hotTopic
+                    ? ` Topik ini tetap bertahan sebagai sorotan utama sejak ${ctx.prevLabel}.`
+                    : ` Bergeser dari "${ctx.prevTopTopic}" yang mendominasi pada ${ctx.prevLabel}.`)
                 : '';
 
             document.getElementById('hotIssueTitle').textContent = hotTopic;
             document.getElementById('hotIssueCount').textContent = `${hotCount} liputan`;
             document.getElementById('hotIssueMedia').textContent = `${uniqueMedia} media outlet`;
             document.getElementById('hotIssueSentiment').textContent = `Sentimen: ${dominantSentiment}`;
-            document.getElementById('hotIssueDesc').textContent = `Sepanjang periode ${mom.periodStr}, topik "${hotTopic}" mendominasi pemberitaan dengan ${hotCount} artikel (${sharePct}% dari total liputan) di ${uniqueMedia} media, didominasi nada ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).${momNote}`;
+            document.getElementById('hotIssueDesc').textContent = `Pada ${ctx.periodLabel} (${ctx.dateSpanStr}), topik "${hotTopic}" mendominasi pemberitaan dengan ${hotCount} artikel (${sharePct}% dari total liputan bulan ini) di ${uniqueMedia} media, didominasi nada ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).${shiftNote}`;
             document.getElementById('hotIssueTrend').textContent = `${sharePct}% pangsa topik`;
         }
 
         function openHotIssueMediaModal() {
-            if (!currentHotTopicName) { showToast('Data isu terpopuler belum tersedia.'); return; }
+            if (!currentHotTopicName) { showToast('Belum ada berita pada periode bulan yang dipilih.'); return; }
             openTopicMediaModal(currentHotTopicName);
         }
 
@@ -1877,8 +2031,9 @@
         }
 
         function openTopicMediaModal(topicName) {
-            const topicArticles = allNewsData.filter(d => d.topic === topicName);
-            if (topicArticles.length === 0) { showToast(`Belum ada rincian berita untuk topik "${topicName}".`); return; }
+            const sourcePool = activePeriodNewsData.length > 0 ? activePeriodNewsData : allNewsData;
+            const topicArticles = sourcePool.filter(d => d.topic === topicName);
+            if (topicArticles.length === 0) { showToast(`Belum ada rincian berita untuk topik "${topicName}" pada periode ini.`); return; }
             activeModalTopicName = topicName;
 
             const mediaMap = {};
@@ -1893,6 +2048,11 @@
 
             const sortedMedia = Object.entries(mediaMap).sort((a, b) => b[1].count - a[1].count);
             const dominantTone = Object.entries(sentCounts).sort((a, b) => b[1] - a[1])[0][0];
+
+            const periodSub = document.getElementById('topicModalPeriodSubtitle');
+            const heroSel = document.getElementById('heroMonthFilter');
+            const curPeriodName = heroSel ? heroSel.options[heroSel.selectedIndex]?.text.split('—')[0].trim() : 'Bulan Berjalan';
+            if (periodSub) periodSub.textContent = `Media Insight Topik • ${curPeriodName}`;
 
             document.getElementById('topicModalTitle').textContent = topicName;
             document.getElementById('topicModalTotalNews').textContent = topicArticles.length;
@@ -1924,7 +2084,8 @@
         function renderTopicModalArticles(selectedMediaName) {
             const resetBtn = document.getElementById('topicModalResetFilterBtn');
             const headerEl = document.getElementById('topicModalArticlesHeader');
-            let filtered = allNewsData.filter(d => d.topic === activeModalTopicName);
+            const sourcePool = activePeriodNewsData.length > 0 ? activePeriodNewsData : allNewsData;
+            let filtered = sourcePool.filter(d => d.topic === activeModalTopicName);
 
             if (selectedMediaName) {
                 filtered = filtered.filter(d => d.media.trim() === selectedMediaName);
@@ -1984,44 +2145,51 @@
             showToast(`Menampilkan direktori berita topik: ${topic}`);
         }
 
-        function updateInsights(data, mom) {
-            if (!data || data.length === 0) return;
-            const total = data.length;
-            const positif = data.filter(d => d.sentiment === 'Positif').length;
-            const netral = data.filter(d => d.sentiment === 'Netral').length;
-            const negatif = data.filter(d => d.sentiment === 'Negatif').length;
+        function updateInsights(scopedData, ctx) {
+            const periodBadge = document.getElementById('insightsPeriodBadge');
+            if (periodBadge) periodBadge.textContent = `${ctx.periodLabel} (${ctx.dateSpanStr})`;
+
+            const insightsList = document.getElementById('insightsList');
+            const narrativeMain = document.getElementById('insightsNarrativeMain');
+            const narrativeAction = document.getElementById('insightsNarrativeAction');
+
+            if (!scopedData || scopedData.length === 0) {
+                insightsList.innerHTML = `<div class="insight-item p-4 rounded-xl col-span-2"><p class="text-xs text-white/80">Belum ada artikel yang terpantau pada ${ctx.periodLabel}. Pilih bulan sebelumnya pada dropdown untuk melihat analisis historis.</p></div>`;
+                if (narrativeMain) narrativeMain.textContent = `Pada periode ${ctx.periodLabel}, sistem masih menunggu masuknya aliran berita terbaru dari crawler.`;
+                if (narrativeAction) narrativeAction.textContent = `Rekomendasi Humas: Siapkan siaran pers dan materi infografis menjelang jadwal rilis Berita Resmi Statistik (BRS) bulan berjalan.`;
+                return;
+            }
+
+            const total = scopedData.length;
+            const positif = scopedData.filter(d => d.sentiment === 'Positif').length;
+            const netral = scopedData.filter(d => d.sentiment === 'Netral').length;
+            const negatif = scopedData.filter(d => d.sentiment === 'Negatif').length;
             const posPct = total > 0 ? ((positif / total) * 100).toFixed(1) : '0.0';
             const netPct = total > 0 ? ((netral / total) * 100).toFixed(1) : '0.0';
-            const uniqueMediaCount = new Set(data.map(d => d.media.toLowerCase().trim())).size;
+            const uniqueMediaCount = new Set(scopedData.map(d => d.media.toLowerCase().trim())).size;
 
             const mediaCounts = {};
-            data.forEach(d => { mediaCounts[d.media] = (mediaCounts[d.media] || 0) + 1; });
+            scopedData.forEach(d => { mediaCounts[d.media] = (mediaCounts[d.media] || 0) + 1; });
             const topMediaEntry = Object.entries(mediaCounts).sort((a, b) => b[1] - a[1])[0];
             const topMediaName = topMediaEntry ? topMediaEntry[0] : '-';
             const topMediaCount = topMediaEntry ? topMediaEntry[1] : 0;
             const topMediaShare = total > 0 ? ((topMediaCount / total) * 100).toFixed(1) : '0.0';
 
-            const periodBadge = document.getElementById('insightsPeriodBadge');
-            if (periodBadge) periodBadge.textContent = `Periode: ${mom.periodStr}`;
-
-            const insightsList = document.getElementById('insightsList');
             const insights = [
-                { icon: 'trending-up', color: 'text-bps-green', text: `Total ${total} artikel terpantau dari ${uniqueMediaCount} media daring sepanjang ${mom.periodStr}.` },
+                { icon: 'trending-up', color: 'text-bps-green', text: `Total ${total} artikel terpantau dari ${uniqueMediaCount} media daring pada ${ctx.periodLabel}.` },
                 { icon: 'smile', color: 'text-sky-400', text: `Sentimen positif mencapai ${posPct}% (${positif} artikel) dan netral-faktual ${netPct}% (${netral} artikel).` },
                 { icon: 'alert-circle', color: 'text-bps-orange', text: `${negatif} artikel bersentimen negatif terdeteksi dan masuk radar pemantauan narasi.` },
                 { icon: 'newspaper', color: 'text-indigo-300', text: `Media paling aktif memberitakan: ${topMediaName} (${topMediaCount} berita / ${topMediaShare}%).` }
             ];
             insightsList.innerHTML = insights.map(i => `<div class="insight-item p-4 rounded-xl flex items-start gap-3"><i data-lucide="${i.icon}" class="w-4 h-4 ${i.color} mt-0.5 shrink-0"></i><p class="text-xs sm:text-[13px] text-white/90 leading-relaxed">${i.text}</p></div>`).join('');
 
-            const narrativeMain = document.getElementById('insightsNarrativeMain');
-            const narrativeAction = document.getElementById('insightsNarrativeAction');
             if (narrativeMain) {
-                narrativeMain.textContent = `Sepanjang periode ${mom.periodStr}, pemberitaan BPS Provinsi Lampung menunjukkan tingkat penerimaan publik yang sehat dengan kombinasi ${posPct}% liputan apresiatif dan ${netPct}% kutipan data faktual yang sesuai dengan naskah Berita Resmi Statistik (BRS). Konsentrasi distribusi berita bertumpu pada ${topMediaName} (${topMediaShare}% dari total liputan), menandakan efektivitas diseminasi rilis pada kanal media utama di Lampung.`;
+                narrativeMain.textContent = `Pada ${ctx.periodLabel} (${ctx.dateSpanStr}), pemberitaan BPS Provinsi Lampung menunjukkan tingkat penerimaan publik yang sehat dengan kombinasi ${posPct}% liputan apresiatif dan ${netPct}% kutipan data faktual sesuai naskah Berita Resmi Statistik (BRS). Konsentrasi distribusi berita bertumpu pada ${topMediaName} (${topMediaShare}% dari total liputan), menandakan efektivitas diseminasi rilis pada kanal media utama di Lampung.`;
             }
             if (narrativeAction) {
                 const negAdvice = negatif > 0
                     ? `Terdapat ${negatif} pemberitaan bernada kritis/negatif yang perlu ditinjau konteksnya untuk menyiapkan poin klarifikasi atau infografis edukatif pendamping.`
-                    : `Tidak ditemukan pemberitaan bernada negatif pada periode ini; pertahankan pola komunikasi proaktif melalui infografis ringkas dan kutipan strategis pimpinan.`;
+                    : `Tidak ditemukan pemberitaan bernada negatif pada bulan ini; pertahankan pola komunikasi proaktif melalui infografis ringkas dan kutipan strategis pimpinan.`;
                 narrativeAction.textContent = `Rekomendasi Humas: Perluas jejaring distribusi siaran pers ke media lokal kabupaten/kota di luar 5 media utama agar pemerataan jangkauan informasi statistik semakin luas. ${negAdvice}`;
             }
 
@@ -2034,7 +2202,7 @@
             const colors = ['#008FD5', '#68B92E', '#1E3A8A', '#EB891B', '#38BDF8'];
             const top5 = sortedMedia.slice(0, 5);
             if (top5.length === 0) {
-                container.innerHTML = '<div class="glass-pill-surface p-3 rounded-xl text-xs text-slate-500">Belum ada data media.</div>';
+                container.innerHTML = '<div class="glass-pill-surface p-3 rounded-xl text-xs text-slate-500">Belum ada data media pada periode ini.</div>';
                 return;
             }
             container.innerHTML = top5.map(([name, count], idx) => {
@@ -2055,24 +2223,48 @@
             }).join('');
         }
 
-        function updateTopicTrending(data, mom) {
-            if (!data || data.length === 0) return;
+        function updateTopicTrending(scopedData, ctx) {
+            const periodBadge = document.getElementById('topikPeriodBadge');
+            if (periodBadge) periodBadge.textContent = `${ctx.periodLabel} (${ctx.dateSpanStr})`;
+
+            const summaryEl = document.getElementById('topikNarrativeSummary');
+            if (!scopedData || scopedData.length === 0) {
+                topRankedTopicsList = [];
+                [1, 2, 3].forEach(num => {
+                    const countEl = document.getElementById(`topic${num}Count`);
+                    const sentimentEl = document.getElementById(`topic${num}Sentiment`);
+                    const cardTitle = countEl?.closest('.topic-card')?.querySelector('h4');
+                    if (countEl) countEl.textContent = '0 liputan';
+                    if (sentimentEl) sentimentEl.textContent = '-';
+                    if (cardTitle) cardTitle.textContent = 'Belum ada topik';
+                });
+                if (summaryEl) summaryEl.textContent = `Belum ada topik yang terpantau pada ${ctx.periodLabel}.`;
+                return;
+            }
+
             const topicCounts = {}, topicSentiments = {};
-            data.forEach(item => { const t = item.topic; topicCounts[t] = (topicCounts[t] || 0) + 1; if (!topicSentiments[t]) topicSentiments[t] = { Positif: 0, Netral: 0, Negatif: 0 }; topicSentiments[t][item.sentiment]++; });
+            scopedData.forEach(item => { const t = item.topic; topicCounts[t] = (topicCounts[t] || 0) + 1; if (!topicSentiments[t]) topicSentiments[t] = { Positif: 0, Netral: 0, Negatif: 0 }; topicSentiments[t][item.sentiment]++; });
             const sortedAll = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]);
             const sortedTopics = sortedAll.slice(0, 3);
             topRankedTopicsList = sortedTopics.map(t => t[0]);
 
-            const periodBadge = document.getElementById('topikPeriodBadge');
-            if (periodBadge) periodBadge.textContent = `Periode: ${mom.periodStr}`;
-
-            sortedTopics.forEach(([topic, count], idx) => {
-                const sentiments = topicSentiments[topic];
-                const dominantSentiment = Object.entries(sentiments).sort((a, b) => b[1] - a[1])[0][0];
-                const num = idx + 1;
+            [1, 2, 3].forEach((num, idx) => {
+                const entry = sortedTopics[idx];
                 const countEl = document.getElementById(`topic${num}Count`);
                 const sentimentEl = document.getElementById(`topic${num}Sentiment`);
                 const cardTitle = countEl?.closest('.topic-card')?.querySelector('h4');
+                if (!entry) {
+                    if (countEl) countEl.textContent = '0 liputan';
+                    if (sentimentEl) {
+                        sentimentEl.textContent = '-';
+                        sentimentEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/70 text-slate-600';
+                    }
+                    if (cardTitle) cardTitle.textContent = 'Tidak ada topik tambahan';
+                    return;
+                }
+                const [topic, count] = entry;
+                const sentiments = topicSentiments[topic];
+                const dominantSentiment = Object.entries(sentiments).sort((a, b) => b[1] - a[1])[0][0];
                 if (countEl) countEl.textContent = `${count} liputan`;
                 if (sentimentEl) {
                     sentimentEl.textContent = dominantSentiment;
@@ -2081,19 +2273,18 @@
                 if (cardTitle) cardTitle.textContent = topic;
             });
 
-            const summaryEl = document.getElementById('topikNarrativeSummary');
             if (summaryEl && sortedTopics.length > 0) {
                 const top3Sum = sortedTopics.reduce((acc, cur) => acc + cur[1], 0);
-                const top3Share = ((top3Sum / data.length) * 100).toFixed(1);
+                const top3Share = ((top3Sum / scopedData.length) * 100).toFixed(1);
                 const listDesc = sortedTopics.map(([t, c], i) => `#${i + 1} ${t} (${c} liputan)`).join(', ');
-                const momShift = mom.hasPrev
-                    ? ` Pada bulan berjalan (${mom.curLabel}), fokus pemberitaan dipimpin oleh "${mom.curTopTopic}", bergeser dari "${mom.prevTopTopic}" pada ${mom.prevLabel}.`
+                const momShift = ctx.hasPrev
+                    ? ` Dibandingkan ${ctx.prevLabel} yang didominasi "${ctx.prevTopTopic}", fokus pemberitaan ${ctx.periodLabel} dipimpin oleh "${ctx.curTopTopic}".`
                     : '';
-                summaryEl.textContent = `Selama periode pemantauan aktif (${mom.periodStr}), tiga topik teratas yaitu ${listDesc} menyumbang ${top3Share}% dari keseluruhan pemberitaan (${top3Sum} dari ${data.length} artikel).${momShift} Klik pada salah satu kartu topik di atas untuk menelusuri media outlet yang paling intens mengangkat isu tersebut.`;
+                summaryEl.textContent = `Pada ${ctx.periodLabel} (${ctx.dateSpanStr}), tiga topik teratas yaitu ${listDesc} menyumbang ${top3Share}% dari keseluruhan pemberitaan (${top3Sum} dari ${scopedData.length} artikel).${momShift} Klik pada salah satu kartu topik di atas untuk menelusuri media outlet yang paling intens mengangkat isu tersebut.`;
             }
         }
 
-        function updateReputationBars(positif, netral, negatif, total, repScore, mom) {
+        function updateReputationBars(positif, netral, negatif, total, repScore, ctx) {
             const posPct = total > 0 ? (positif / total) * 100 : 0, netPct = total > 0 ? (netral / total) * 100 : 0, negPct = total > 0 ? (negatif / total) * 100 : 0;
             document.getElementById('repPosPct').textContent = posPct.toFixed(1) + '%';
             document.getElementById('repNetPct').textContent = netPct.toFixed(1) + '%';
@@ -2105,30 +2296,35 @@
             });
 
             const repPeriodBadge = document.getElementById('repPeriodBadge');
-            if (repPeriodBadge) repPeriodBadge.textContent = `Periode: ${mom.periodStr}`;
+            if (repPeriodBadge) repPeriodBadge.textContent = `${ctx.periodLabel} (${ctx.dateSpanStr})`;
 
             const repMomBadge = document.getElementById('repMomBadge');
-            if (mom.hasPrev) {
-                formatMomBadge(repMomBadge, mom.diffRep, ' poin', mom.prevLabel, false, 1);
+            if (ctx.hasPrev) {
+                formatMomBadge(repMomBadge, ctx.diffRep, ' poin', ctx.prevLabel, false, 1);
             } else if (repMomBadge) {
-                repMomBadge.textContent = `Periode ${mom.curLabel}`;
+                repMomBadge.textContent = ctx.periodLabel;
+                repMomBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 tabular-nums';
             }
 
             const repMomText = document.getElementById('repMomComparisonText');
             if (repMomText) {
-                if (mom.hasPrev) {
-                    const deltaSign = mom.diffRep >= 0 ? '+' : '';
-                    repMomText.textContent = `Perbandingan Bulanan: ${mom.curLabel} meraih ${mom.curRep.toFixed(1)}/10 vs ${mom.prevLabel} sebesar ${mom.prevRep.toFixed(1)}/10 (${deltaSign}${mom.diffRep.toFixed(1)} poin).`;
+                if (ctx.hasPrev) {
+                    const deltaSign = ctx.diffRep >= 0 ? '+' : '';
+                    repMomText.textContent = `Perbandingan Bulanan: ${ctx.periodLabel} meraih ${ctx.curRep.toFixed(1)}/10 vs ${ctx.prevLabel} sebesar ${ctx.prevRep.toFixed(1)}/10 (${deltaSign}${ctx.diffRep.toFixed(1)} poin).`;
                 } else {
-                    repMomText.textContent = `Skor bulan berjalan (${mom.curLabel}): ${mom.curRep.toFixed(1)}/10.`;
+                    repMomText.textContent = `Skor periode terpilih (${ctx.periodLabel}): ${ctx.curRep.toFixed(1)}/10.`;
                 }
             }
 
             const interpEl = document.getElementById('repNarrativeInterpretation');
             if (interpEl) {
+                if (total === 0) {
+                    interpEl.textContent = `Belum ada data liputan yang dihitung pada ${ctx.periodLabel}.`;
+                    return;
+                }
                 const scoreNum = parseFloat(repScore);
                 const kategori = scoreNum >= 8.5 ? 'Sangat Baik (High Public Trust)' : scoreNum >= 7.0 ? 'Kondusif (Stabil)' : 'Perlu Atensi';
-                interpEl.textContent = `Dengan skor terbobot ${repScore}/10 pada periode ${mom.periodStr}, reputasi pemberitaan BPS Provinsi Lampung berada pada kategori "${kategori}". Proporsi sentimen positif sebesar ${posPct.toFixed(1)}% ditambah liputan netral-faktual ${netPct.toFixed(1)}% menjaga stabilitas citra data resmi, sementara porsi sentimen negatif yang terjaga rendah di angka ${negPct.toFixed(1)}% meminimalkan risiko disinformasi publik.`;
+                interpEl.textContent = `Dengan skor terbobot ${repScore}/10 pada ${ctx.periodLabel} (${ctx.dateSpanStr}), reputasi pemberitaan BPS Provinsi Lampung berada pada kategori "${kategori}". Proporsi sentimen positif sebesar ${posPct.toFixed(1)}% ditambah liputan netral-faktual ${netPct.toFixed(1)}% menjaga stabilitas citra data resmi, sementara porsi sentimen negatif yang terjaga di angka ${negPct.toFixed(1)}% meminimalkan risiko disinformasi publik.`;
             }
         }
 
@@ -2172,13 +2368,14 @@
             switchTab('news');
             const sentimentSelect = document.getElementById('sentimentFilter'), topicSelect = document.getElementById('topicFilter'), searchInput = document.getElementById('searchInput');
             if (searchInput) searchInput.value = ''; if (topicSelect) topicSelect.value = 'ALL';
-            if (cardType === 'positif') { if (sentimentSelect) sentimentSelect.value = 'Positif'; filterNewsTable(); }
-            else if (cardType === 'atensi') { if (sentimentSelect) sentimentSelect.value = 'ALL'; renderNewsTable(allNewsData.filter(item => item.sentiment === 'Netral' || item.sentiment === 'Negatif')); }
-            else { if (sentimentSelect) sentimentSelect.value = 'ALL'; filterNewsTable(); }
+            const pool = activePeriodNewsData.length > 0 ? activePeriodNewsData : allNewsData;
+            if (cardType === 'positif') { if (sentimentSelect) sentimentSelect.value = 'Positif'; renderNewsTable(pool.filter(item => item.sentiment === 'Positif')); }
+            else if (cardType === 'atensi') { if (sentimentSelect) sentimentSelect.value = 'ALL'; renderNewsTable(pool.filter(item => item.sentiment === 'Netral' || item.sentiment === 'Negatif')); }
+            else { if (sentimentSelect) sentimentSelect.value = 'ALL'; renderNewsTable(pool); }
             showToast(`Menampilkan rilis data untuk kategori: ${cardType.toUpperCase()}`);
         }
 
-        function resetNewsFilters() { const s = document.getElementById('searchInput'), sf = document.getElementById('sentimentFilter'), tf = document.getElementById('topicFilter'); if (s) s.value = ''; if (sf) sf.value = 'ALL'; if (tf) tf.value = 'ALL'; renderNewsTable(allNewsData); showToast('Filter berita dikembalikan ke semua data.'); }
+        function resetNewsFilters() { const s = document.getElementById('searchInput'), sf = document.getElementById('sentimentFilter'), tf = document.getElementById('topicFilter'); if (s) s.value = ''; if (sf) sf.value = 'ALL'; if (tf) tf.value = 'ALL'; renderNewsTable(allNewsData); showToast('Filter berita dikembalikan ke semua data (tahun 2026).'); }
 
         function handleFileSelected(input) {
             if (input.files && input.files[0]) {
@@ -2254,7 +2451,8 @@
             isFetchingMonitoring = true;
             const icon = document.getElementById('syncIcon'); if (icon) icon.classList.add('animate-spin');
             setConnectionStatus('loading', 'Menarik data...');
-            if (!intervalsStarted) { intervalsStarted = true; setInterval(fetchAgentStates, 6000); setInterval(() => fetchLiveMonitoringData(false), 60000); }
+            // Sinkronisasi live otomatis setiap 30 detik agar berita baru hasil crawling langsung muncul
+            if (!intervalsStarted) { intervalsStarted = true; setInterval(fetchAgentStates, 6000); setInterval(() => fetchLiveMonitoringData(false), 30000); }
             const controller = new AbortController(), timeoutId = setTimeout(() => controller.abort(), 15000);
             try {
                 const url = `${API_URL}?token=${encodeURIComponent(session.token)}&sessionToken=${encodeURIComponent(session.token)}&email=${encodeURIComponent(session.email)}&satker=${encodeURIComponent(session.satker)}`;
@@ -2264,18 +2462,28 @@
                 const rawData = await response.json();
                 if (rawData && (rawData.unauthorized === true || rawData.status === 'unauthorized')) { logoutSession(); return; }
                 if (!Array.isArray(rawData)) throw new Error(rawData.error || 'Format JSON bukan array berita');
+
+                const prevCount = allNewsData.length;
                 allNewsData = rawData.map((row, idx) => { const parsedDate = parseSheetDate(row.tanggal), sentiment = extractSentiment(row.analisis), topic = detectTopic(row.judul, row.analisis); return { id: idx + 1, date: parsedDate.display, sortKey: parsedDate.sortKey, title: row.judul || '(Tanpa Judul)', media: row.media || 'Media Daring', link: getSafeUrl(row.link), analisis: row.analisis || 'Belum ada analisis AI.', sentiment, topic }; }).filter(item => item.sortKey >= START_MONITORING_TS);
                 allNewsData.sort((a, b) => b.sortKey - a.sortKey);
                 try { localStorage.setItem(RUWAI_KEYS.cacheNews, JSON.stringify(allNewsData)); } catch (_) {}
+
+                populateMonthDropdownOptions(allNewsData);
                 updateDashboardMetricsAndCharts(allNewsData);
                 renderNewsTable(allNewsData);
+
                 const now = new Date();
                 const hhmm = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
                 document.getElementById('lastUpdateText').innerText = `${hhmm} WIB`;
                 const compactBadge = document.getElementById('mobileCompactUpdateBadge');
                 if (compactBadge) compactBadge.innerText = hhmm;
-                setConnectionStatus('ok', `Terhubung (${allNewsData.length} Berita)`);
-                if (isManual) showToast(`Sinkronisasi berhasil: ${allNewsData.length} berita aktif dimuat.`);
+                setConnectionStatus('ok', `Live (${allNewsData.length} Berita)`);
+
+                if (isManual) {
+                    showToast(`Sinkronisasi berhasil: ${allNewsData.length} berita aktif dimuat.`);
+                } else if (prevCount > 0 && allNewsData.length > prevCount) {
+                    showToast(`+${allNewsData.length - prevCount} berita baru hasil crawling masuk ke dashboard!`);
+                }
             } catch (err) { clearTimeout(timeoutId); console.error('Error fetch sheets:', err); const isAbort = err.name === 'AbortError', errMsg = isAbort ? 'Koneksi Timeout (15 detik)' : err.message; setConnectionStatus('error', 'Gagal Terhubung'); if (isManual) showToast(`Gagal menarik data: ${errMsg}`); }
             finally { isFetchingMonitoring = false; if (icon) icon.classList.remove('animate-spin'); }
         }
@@ -2312,60 +2520,69 @@
         }
 
         function updateDashboardMetricsAndCharts(data) {
-            const mom = getMonthlyComparisonMetrics(data);
-            const total = data.length, positif = data.filter(d => d.sentiment === 'Positif').length, netral = data.filter(d => d.sentiment === 'Netral').length, negatif = data.filter(d => d.sentiment === 'Negatif').length, uniqueMedia = new Set(data.map(d => d.media.toLowerCase().trim())).size, posPct = total > 0 ? ((positif / total) * 100).toFixed(1) : '0.0', repScore = total > 0 ? (((positif * 10) + (netral * 7.5) + (negatif * 2)) / total).toFixed(1) : '0.0';
+            const ctx = getScopedPeriodContext(data);
+            const scopedData = ctx.scopedData;
+            activePeriodNewsData = scopedData;
+
+            const total = scopedData.length, positif = scopedData.filter(d => d.sentiment === 'Positif').length, netral = scopedData.filter(d => d.sentiment === 'Netral').length, negatif = scopedData.filter(d => d.sentiment === 'Negatif').length, uniqueMedia = new Set(scopedData.map(d => d.media.toLowerCase().trim())).size, posPct = total > 0 ? ((positif / total) * 100).toFixed(1) : '0.0', repScore = total > 0 ? (((positif * 10) + (netral * 7.5) + (negatif * 2)) / total).toFixed(1) : '0.0';
             animateCounter('kpiTotal', total); animateCounter('kpiPositivePct', parseFloat(posPct), 600, 1); animateCounter('kpiReputationScore', parseFloat(repScore), 600, 1); animateCounter('kpiAttentionCount', netral + negatif);
             const doughnutCenterEl = document.getElementById('doughnutCenterTotal');
             if (doughnutCenterEl) doughnutCenterEl.textContent = total.toLocaleString('id-ID');
 
-            if (Math.abs(total - previousKPI.total) > 5) triggerPulseGlow('card-total');
+            if (Math.abs(total - previousKPI.total) > 2) triggerPulseGlow('card-total');
             if (Math.abs(parseFloat(posPct) - previousKPI.positif) > 3) triggerPulseGlow('card-positif');
             if (Math.abs(parseFloat(repScore) - previousKPI.reputasi) > 0.5) triggerPulseGlow('card-reputasi');
-            if (Math.abs((netral + negatif) - previousKPI.atensi) > 3) triggerPulseGlow('card-atensi');
+            if (Math.abs((netral + negatif) - previousKPI.atensi) > 2) triggerPulseGlow('card-atensi');
             previousKPI = { total, positif: parseFloat(posPct), reputasi: parseFloat(repScore), atensi: netral + negatif };
 
             // Update Periode & Perbandingan Antar Bulan di semua 4 KPI Card
             document.querySelectorAll('.kpi-period-pill').forEach(el => {
-                el.textContent = `Periode: ${mom.periodStr}`;
+                el.textContent = `Periode: ${ctx.periodLabel}`;
             });
             const mediaPartnerPeriodBadge = document.getElementById('mediaPartnerPeriodBadge');
-            if (mediaPartnerPeriodBadge) mediaPartnerPeriodBadge.textContent = `Periode: ${mom.periodStr}`;
+            if (mediaPartnerPeriodBadge) mediaPartnerPeriodBadge.textContent = `${ctx.periodLabel} (${ctx.dateSpanStr})`;
+            const trendSubtitle = document.getElementById('trendChartSubtitle');
+            if (trendSubtitle) trendSubtitle.textContent = `Pergerakan volume & tone media pada ${ctx.periodLabel} (${ctx.dateSpanStr})`;
 
-            if (mom.hasPrev) {
-                formatMomBadge(document.getElementById('mom-total'), mom.diffTotal, ' rilis', mom.prevLabel, false, 0);
-                formatMomBadge(document.getElementById('mom-positif'), mom.diffPosPct, '%', mom.prevLabel, false, 1);
-                formatMomBadge(document.getElementById('mom-reputasi'), mom.diffRep, ' pt', mom.prevLabel, false, 1);
-                formatMomBadge(document.getElementById('mom-atensi'), mom.diffAtensi, ' brt', mom.prevLabel, true, 0);
+            if (ctx.hasPrev) {
+                formatMomBadge(document.getElementById('mom-total'), ctx.diffTotal, ' rilis', ctx.prevLabel, false, 0);
+                formatMomBadge(document.getElementById('mom-positif'), ctx.diffPosPct, '%', ctx.prevLabel, false, 1);
+                formatMomBadge(document.getElementById('mom-reputasi'), ctx.diffRep, ' pt', ctx.prevLabel, false, 1);
+                formatMomBadge(document.getElementById('mom-atensi'), ctx.diffAtensi, ' brt', ctx.prevLabel, true, 0);
             } else {
                 ['mom-total', 'mom-positif', 'mom-reputasi', 'mom-atensi'].forEach(id => {
                     const el = document.getElementById(id);
-                    if (el) el.textContent = `Bulan: ${mom.curLabel}`;
+                    if (el) {
+                        el.textContent = ctx.periodLabel;
+                        el.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 tabular-nums';
+                    }
                 });
             }
 
-            document.getElementById('tooltip-total').textContent = `Detail: ${total} berita dari ${uniqueMedia} media (${mom.curLabel}: ${mom.curTotal} berita)`;
-            document.getElementById('tooltip-positif').textContent = `Detail: ${positif} Positif • ${netral} Netral • ${negatif} Negatif`;
-            document.getElementById('tooltip-reputasi').textContent = `Indeks Reputasi PR: ${repScore}/10`;
-            document.getElementById('tooltip-atensi').textContent = `Atensi: ${netral} Netral & ${negatif} Negatif`;
+            document.getElementById('tooltip-total').textContent = `Detail ${ctx.periodLabel}: ${total} berita dari ${uniqueMedia} media`;
+            document.getElementById('tooltip-positif').textContent = `Detail ${ctx.periodLabel}: ${positif} Positif • ${netral} Netral • ${negatif} Negatif`;
+            document.getElementById('tooltip-reputasi').textContent = `Indeks Reputasi PR (${ctx.periodLabel}): ${repScore}/10`;
+            document.getElementById('tooltip-atensi').textContent = `Atensi (${ctx.periodLabel}): ${netral} Netral & ${negatif} Negatif`;
             document.getElementById('kpiMediaCount').innerHTML = `<i data-lucide="newspaper" class="w-3.5 h-3.5 mr-1.5 text-bps-blue"></i> Dari ${uniqueMedia} media daring`;
             document.getElementById('kpiSentimentBreakdown').innerText = `${positif} Positif • ${netral} Netral • ${negatif} Negatif`;
             const repLabel = document.getElementById('kpiReputationLabel');
             if (parseFloat(repScore) >= 8.5) repLabel.innerHTML = '<i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Sangat Baik';
             else if (parseFloat(repScore) >= 7.0) repLabel.innerHTML = '<i data-lucide="check-circle2" class="w-3.5 h-3.5 mr-1"></i> Kondusif';
+            else if (total === 0) repLabel.innerHTML = '<i data-lucide="clock" class="w-3.5 h-3.5 mr-1 text-slate-400"></i> Menunggu rilis';
             else repLabel.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5 mr-1 text-bps-orange"></i> Perlu Atensi';
             document.getElementById('kpiAttentionDetail').innerText = `${netral} Netral & ${negatif} Negatif`;
 
-            updateReputationBars(positif, netral, negatif, total, repScore, mom);
+            updateReputationBars(positif, netral, negatif, total, repScore, ctx);
             document.getElementById('repFinalScore').textContent = repScore;
-            document.getElementById('repFinalLabel').textContent = parseFloat(repScore) >= 8.5 ? 'Kategori: Sangat Baik' : parseFloat(repScore) >= 7.0 ? 'Kategori: Kondusif' : 'Kategori: Perlu Atensi';
+            document.getElementById('repFinalLabel').textContent = total === 0 ? 'Kategori: Menunggu data bulan ini' : (parseFloat(repScore) >= 8.5 ? 'Kategori: Sangat Baik' : parseFloat(repScore) >= 7.0 ? 'Kategori: Kondusif' : 'Kategori: Perlu Atensi');
 
-            updateHotIssue(data, mom);
-            updateInsights(data, mom);
-            updateTopicTrending(data, mom);
+            updateHotIssue(scopedData, ctx);
+            updateInsights(scopedData, ctx);
+            updateTopicTrending(scopedData, ctx);
 
-            document.getElementById('dateRangeText').innerText = mom.periodStr;
+            document.getElementById('dateRangeText').innerText = ctx.dateSpanStr;
 
-            const chronological = [...data].sort((a, b) => a.sortKey - b.sortKey);
+            const chronological = [...scopedData].sort((a, b) => a.sortKey - b.sortKey);
             const dateGroups = {};
             chronological.forEach(item => {
                 if (!dateGroups[item.date]) dateGroups[item.date] = { Positif: 0, Netral: 0, Negatif: 0, Total: 0 };
@@ -2387,7 +2604,7 @@
             drawSparkline('sparkline-reputasi', sparkRep, isDarkModeActive() ? '#38BDF8' : '#06182E');
             drawSparkline('sparkline-atensi', sparkAtensi, '#EB891B');
 
-            const mediaCounts = {}; data.forEach(item => { const m = item.media.trim(); mediaCounts[m] = (mediaCounts[m] || 0) + 1; });
+            const mediaCounts = {}; scopedData.forEach(item => { const m = item.media.trim(); mediaCounts[m] = (mediaCounts[m] || 0) + 1; });
             const sortedMedia = Object.entries(mediaCounts).sort((a, b) => b[1] - a[1]), topMedia = sortedMedia.slice(0, 5), otherMediaCount = sortedMedia.slice(5).reduce((sum, curr) => sum + curr[1], 0), mediaLabels = topMedia.map(m => m[0]), mediaValues = topMedia.map(m => m[1]);
             if (otherMediaCount > 0) { mediaLabels.push('Media Lainnya'); mediaValues.push(otherMediaCount); }
             updateMediaPartnerRanking(sortedMedia, total);
