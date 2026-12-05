@@ -83,21 +83,21 @@
     
     <style>
         :root {
-            --glass-bg: rgba(255, 255, 255, 0.84);
-            --glass-bg-elevated: rgba(255, 255, 255, 0.90);
-            --glass-border: rgba(255, 255, 255, 0.95);
-            --glass-border-subtle: rgba(148, 163, 184, 0.24);
-            --glass-shadow: 0 8px 24px -10px rgba(6, 24, 46, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
-            --glass-shadow-hover: 0 16px 32px -12px rgba(0, 143, 213, 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 1);
+            --glass-bg: rgba(255, 255, 255, 0.86);
+            --glass-bg-elevated: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(255, 255, 255, 0.96);
+            --glass-border-subtle: rgba(148, 163, 184, 0.22);
+            --glass-shadow: 0 10px 28px -12px rgba(6, 24, 46, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+            --glass-shadow-hover: 0 18px 36px -14px rgba(0, 143, 213, 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 1);
         }
 
         html.dark {
-            --glass-bg: rgba(15, 23, 42, 0.82);
-            --glass-bg-elevated: rgba(15, 23, 42, 0.90);
+            --glass-bg: rgba(15, 23, 42, 0.84);
+            --glass-bg-elevated: rgba(15, 23, 42, 0.92);
             --glass-border: rgba(255, 255, 255, 0.09);
-            --glass-border-subtle: rgba(51, 65, 85, 0.55);
-            --glass-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-            --glass-shadow-hover: 0 18px 34px -12px rgba(0, 143, 213, 0.24), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+            --glass-border-subtle: rgba(51, 65, 85, 0.52);
+            --glass-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.52), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+            --glass-shadow-hover: 0 18px 36px -12px rgba(0, 143, 213, 0.24), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
         }
 
         html {
@@ -112,7 +112,7 @@
             overflow-x: hidden;
         }
 
-        /* GPU-accelerated fixed background layer (mencegah repaint saat scroll di HP) */
+        /* GPU-accelerated fixed background layer */
         body::before {
             content: '';
             position: fixed;
@@ -156,7 +156,7 @@
 
         .tabular-nums { font-variant-numeric: tabular-nums; }
 
-        /* LIQUID GLASS HEADER (GPU COMPOSITED) */
+        /* LIQUID GLASS HEADER */
         .liquid-glass-header {
             position: sticky; top: 0; z-index: 40;
             transform: translateZ(0);
@@ -164,14 +164,14 @@
             backdrop-filter: blur(12px) saturate(150%);
             -webkit-backdrop-filter: blur(12px) saturate(150%);
             border-bottom: 1px solid var(--glass-border-subtle);
-            box-shadow: 0 6px 20px -8px rgba(6, 24, 46, 0.10);
+            box-shadow: 0 6px 20px -8px rgba(6, 24, 46, 0.09);
             overflow: hidden;
         }
         .liquid-glass-header::before {
             content: ''; position: absolute; inset: 0;
-            background: radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.12) 0%, transparent 45%),
-                        radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.09) 0%, transparent 48%),
-                        radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.10) 0%, transparent 45%);
+            background: radial-gradient(circle at 12% 20%, rgba(0, 143, 213, 0.11) 0%, transparent 45%),
+                        radial-gradient(circle at 52% 85%, rgba(104, 185, 46, 0.08) 0%, transparent 48%),
+                        radial-gradient(circle at 88% 15%, rgba(235, 137, 27, 0.09) 0%, transparent 45%);
             pointer-events: none; z-index: 0;
         }
         .liquid-glass-spotlight {
@@ -200,12 +200,12 @@
         }
 
         .glass-pill-surface {
-            background: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.80);
             border: 1px solid var(--glass-border-subtle);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
         }
         html.dark .glass-pill-surface {
-            background: rgba(30, 41, 59, 0.78);
+            background: rgba(30, 41, 59, 0.80);
             border: 1px solid rgba(51, 65, 85, 0.75);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
@@ -213,7 +213,7 @@
         .glass-btn-action { transition: transform 0.18s ease, background-color 0.18s ease; }
         .glass-btn-action:active { transform: scale(0.98); }
 
-        /* UNIVERSAL GLASS CARD (RINGAN DI MOBILE, BLUR HANYA DI DESKTOP) */
+        /* UNIVERSAL GLASS CARD */
         .glass-card {
             position: relative;
             background: var(--glass-bg);
@@ -234,7 +234,6 @@
             }
         }
 
-        /* Off-screen rendering optimization untuk bagian bawah halaman */
         .cv-auto-section {
             content-visibility: auto;
             contain-intrinsic-size: 1px 320px;
@@ -265,7 +264,7 @@
             color: #F1F5F9;
         }
 
-        /* ELEGANT GLASS + GLOW LIGHT MONITORING TABLE */
+        /* MONITORING TABLE */
         .glass-monitoring-table-wrap {
             position: relative;
             background: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(240, 249, 255, 0.86) 55%, rgba(248, 250, 252, 0.90) 100%);
@@ -321,7 +320,7 @@
             }
             .glass-sidebar-panel::before {
                 content: ''; position: absolute; top: -40px; left: -40px; width: 160px; height: 160px;
-                background: radial-gradient(circle, rgba(0, 143, 213, 0.24) 0%, transparent 70%);
+                background: radial-gradient(circle, rgba(0, 143, 213, 0.22) 0%, transparent 70%);
                 pointer-events: none;
             }
         }
@@ -353,8 +352,8 @@
         }
         .hero-card-gradient::before {
             content: ''; position: absolute; inset: 0;
-            background: radial-gradient(circle at 84% 18%, rgba(104, 185, 46, 0.34) 0%, transparent 48%),
-                        radial-gradient(circle at 18% 85%, rgba(235, 137, 27, 0.22) 0%, transparent 50%);
+            background: radial-gradient(circle at 84% 18%, rgba(104, 185, 46, 0.32) 0%, transparent 48%),
+                        radial-gradient(circle at 18% 85%, rgba(235, 137, 27, 0.20) 0%, transparent 50%);
             pointer-events: none;
         }
 
@@ -370,7 +369,7 @@
         }
         .insights-panel::before {
             content: ''; position: absolute; inset: 0; border-radius: inherit;
-            background: radial-gradient(circle at 50% 0%, rgba(0, 143, 213, 0.28) 0%, transparent 62%);
+            background: radial-gradient(circle at 50% 0%, rgba(0, 143, 213, 0.26) 0%, transparent 62%);
             pointer-events: none;
         }
         .insight-item {
@@ -430,7 +429,7 @@
             header h1, header p, header span { white-space: normal !important; overflow: visible !important; text-overflow: unset !important; }
             header > div > div > div:last-child { width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 8px !important; padding-top: 8px !important; border-top: 1px solid rgba(148, 163, 184, 0.22) !important; }
             header > div > div > div:last-child a, header > div > div > div:last-child button#syncBtn { flex: 1 !important; justify-content: center !important; }
-            canvas { max-height: 260px !important; }
+            canvas { max-height: 250px !important; }
         }
     </style>
 </head>
@@ -438,32 +437,33 @@
 
     <div id="protectedAppWrapper" class="flex-1 flex flex-col animate-portal-enter">
 
-        <!-- Liquid Glass Header -->
+        <!-- Liquid Glass Header (Dilega-kan dengan kalimat tujuan yang jelas) -->
         <header id="mainGlassHeader" class="liquid-glass-header">
             <div class="liquid-glass-spotlight"></div>
             <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between py-3.5 gap-4">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="glass-logo-pill w-12 h-12 sm:w-14 sm:h-14 rounded-2xl p-2 flex items-center justify-center shrink-0">
+                <div class="flex items-center justify-between py-3.5 sm:py-4 gap-4">
+                    <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                        <div class="glass-logo-pill w-11 h-11 sm:w-13 sm:h-13 rounded-2xl p-2 flex items-center justify-center shrink-0">
                             <img src="BPS.webp" alt="Logo BPS" class="w-full h-full object-contain">
                         </div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-2.5 flex-wrap">
-                                <h1 class="font-extrabold text-2xl sm:text-[28px] leading-none tracking-tight text-bps-navy">RUWAI</h1>
+                                <h1 class="font-extrabold text-xl sm:text-[26px] leading-none tracking-tight text-bps-navy">RUWAI</h1>
                                 <span class="hidden sm:inline-block h-4 w-[1.5px] bg-slate-300/90 dark:bg-slate-700 rounded-full"></span>
-                                <span class="text-xs sm:text-[13px] font-semibold text-bps-blue tracking-tight">Portal Humas Terpadu</span>
-                                <span id="userSessionBadge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider glass-pill-surface text-slate-600 dark:text-slate-300">-</span>
+                                <span class="text-xs sm:text-[13px] font-bold text-bps-blue tracking-tight">Portal Humas BPS Provinsi Lampung</span>
+                                <span id="userSessionBadge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium glass-pill-surface text-slate-600 dark:text-slate-300">-</span>
                             </div>
-                            <p class="text-xs sm:text-[13px] text-slate-600 font-medium mt-1.5 truncate">Ruang Pemantauan Media &amp; Narasi Publik BPS Provinsi Lampung</p>
+                            <p class="text-xs sm:text-[13px] text-slate-600 font-medium mt-1.5">Pantauan isu media, sentimen publik, dan penyusunan siaran pers resmi secara terpadu.</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2.5 shrink-0">
+
+                    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
                         <div id="apiStatusBadge" class="hidden xl:flex glass-pill-surface px-3 py-1.5 rounded-xl items-center gap-2 text-xs whitespace-nowrap">
                             <span class="relative flex h-2 w-2 shrink-0">
                                 <span id="apiPingDot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                                 <span id="apiSolidDot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                             </span>
-                            <span class="text-slate-600">Database: <strong id="apiStatusText" class="text-amber-600 font-semibold">Menghubungkan...</strong></span>
+                            <span class="text-slate-600">Data: <strong id="apiStatusText" class="text-amber-600 font-semibold">Menghubungkan...</strong></span>
                         </div>
                         <button onclick="toggleTheme()" id="themeToggleBtn" type="button" title="Ganti Tema" aria-label="Ganti Tema" class="glass-btn-action glass-pill-surface inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-700 hover:text-bps-blue dark:text-amber-400 dark:hover:text-amber-300 shrink-0">
                             <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
@@ -472,8 +472,8 @@
                         <a href="virtual-office.html" class="glass-btn-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-bps-orange hover:bg-bps-orangeDark text-white text-xs font-semibold whitespace-nowrap shadow-md shadow-bps-orange/20 border border-white/20">
                             <i data-lucide="monitor" class="w-3.5 h-3.5 shrink-0"></i><span>Virtual Office</span>
                         </a>
-                        <button onclick="fetchLiveMonitoringData(true)" id="syncBtn" class="glass-btn-action inline-flex items-center gap-1.5 bg-bps-blue hover:bg-bps-blueDark text-white text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-md shadow-bps-blue/20 border border-white/20">
-                            <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 shrink-0"></i><span class="hidden sm:inline">Sinkron Data</span>
+                        <button onclick="fetchLiveMonitoringData(true)" id="syncBtn" title="Perbarui Data" class="glass-btn-action glass-pill-surface inline-flex items-center gap-1.5 hover:border-bps-blue/50 text-slate-700 dark:text-slate-200 hover:text-bps-blue text-xs font-semibold px-3 py-2 rounded-xl whitespace-nowrap">
+                            <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 shrink-0 text-bps-blue"></i><span class="hidden sm:inline">Perbarui</span>
                         </button>
                         <button onclick="logoutSession()" title="Keluar" class="glass-btn-action glass-pill-surface inline-flex items-center gap-1.5 hover:bg-rose-500/10 hover:border-rose-300 dark:hover:border-rose-700 text-slate-700 hover:text-rose-600 text-xs font-semibold px-3 py-2 rounded-xl whitespace-nowrap">
                             <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i><span class="hidden md:inline">Keluar</span>
@@ -484,12 +484,12 @@
         </header>
 
         <!-- Main Workspace -->
-        <div class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5">
-            <div class="flex flex-col md:flex-row gap-4 sm:gap-5 items-start">
+        <div class="flex-1 max-w-[1440px] w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6">
+            <div class="flex flex-col md:flex-row gap-5 lg:gap-6 items-start">
 
-                <!-- LEFT SIDEBAR PANEL -->
-                <aside class="w-full md:w-60 lg:w-64 xl:w-72 shrink-0 md:sticky md:top-24 z-30">
-                    <div class="glass-sidebar-panel rounded-2xl p-3 sm:p-4">
+                <!-- LEFT SIDEBAR PANEL (Lebih lega di desktop, dropdown kompak di HP) -->
+                <aside class="w-full md:w-60 lg:w-64 shrink-0 md:sticky md:top-24 z-30">
+                    <div class="glass-sidebar-panel rounded-2xl p-3.5 sm:p-4">
 
                         <!-- TOMBOL DROPDOWN KOMPAK KHUSUS HP (< 768px) -->
                         <button type="button" id="mobileNavDropdownBtn" onclick="toggleMobileSidebarDropdown()" aria-expanded="false" class="md:hidden relative z-10 w-full flex items-center justify-between gap-2 px-1.5 py-1 text-left rounded-xl transition active:scale-[0.99]">
@@ -498,7 +498,7 @@
                                     <i data-lucide="menu" id="mobileNavActiveIcon" class="w-4 h-4"></i>
                                 </span>
                                 <div class="min-w-0">
-                                    <span class="text-[9px] font-bold uppercase tracking-widest text-bps-blue block leading-none mb-0.5">Navigasi &amp; Tindak Lanjut</span>
+                                    <span class="text-[9px] font-bold uppercase tracking-widest text-bps-blue block leading-none mb-0.5">Menu Halaman</span>
                                     <span id="mobileNavActiveLabel" class="text-xs font-extrabold text-slate-900 dark:text-white truncate block">Ringkasan Eksekutif</span>
                                 </div>
                             </div>
@@ -511,66 +511,66 @@
                         </button>
 
                         <!-- KONTEN MENU -->
-                        <div id="sidebarCollapsibleContent" class="hidden md:block space-y-4 mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 md:mt-0 md:pt-0 md:border-t-0">
-                            <div class="hidden md:flex relative z-10 items-center justify-between px-1.5">
-                                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Navigasi Ruang</span>
-                                <span class="w-2 h-2 rounded-full bg-bps-blue shadow-[0_0_8px_#008FD5]"></span>
+                        <div id="sidebarCollapsibleContent" class="hidden md:block space-y-5 mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 md:mt-0 md:pt-0 md:border-t-0">
+                            <div>
+                                <div class="hidden md:flex relative z-10 items-center justify-between px-2 mb-2.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Menu Utama</span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-bps-blue shadow-[0_0_8px_#008FD5]"></span>
+                                </div>
+
+                                <nav class="relative z-10 grid grid-cols-1 gap-1.5" id="navTabs">
+                                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-nav-btn tab-btn active font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-white flex items-center gap-2.5 text-left">
+                                        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                                        <span class="truncate">Ringkasan Eksekutif</span>
+                                    </button>
+                                    <button onclick="switchTab('news')" id="tab-news" class="sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                        <i data-lucide="newspaper" class="w-4 h-4 shrink-0 text-bps-blue"></i>
+                                        <span class="truncate">Media Monitoring</span>
+                                    </button>
+                                    <button onclick="switchTab('brs')" id="tab-brs" class="sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                        <i data-lucide="file-text" class="w-4 h-4 shrink-0 text-bps-green"></i>
+                                        <span class="truncate">Automasi BRS (Pers)</span>
+                                    </button>
+                                    <button onclick="switchTab('bridge')" id="tab-bridge" class="hidden admin-only sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                        <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-bps-orange"></i>
+                                        <span class="truncate">Arsitektur API Bridge</span>
+                                    </button>
+                                </nav>
                             </div>
 
-                            <nav class="relative z-10 grid grid-cols-1 gap-1.5" id="navTabs">
-                                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-nav-btn tab-btn active font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-white flex items-center gap-2.5 text-left">
-                                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-                                    <span class="truncate">Ringkasan Eksekutif</span>
-                                </button>
-                                <button onclick="switchTab('news')" id="tab-news" class="sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                    <i data-lucide="newspaper" class="w-4 h-4 shrink-0 text-bps-blue"></i>
-                                    <span class="truncate">Media Monitoring</span>
-                                </button>
-                                <button onclick="switchTab('brs')" id="tab-brs" class="sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                    <i data-lucide="file-text" class="w-4 h-4 shrink-0 text-bps-green"></i>
-                                    <span class="truncate">Automasi BRS (Pers)</span>
-                                </button>
-                                <button onclick="switchTab('bridge')" id="tab-bridge" class="hidden admin-only sidebar-nav-btn tab-btn font-semibold text-xs sm:text-[13px] px-3.5 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-bps-orange"></i>
-                                    <span class="truncate">Arsitektur API Bridge</span>
-                                </button>
-                            </nav>
-
-                            <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
-                                <div class="flex items-center justify-between px-1.5 mb-2">
-                                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Saran Tindak Lanjut</span>
+                            <div class="relative z-10 pt-4 border-t border-slate-200/60 dark:border-slate-700/60">
+                                <div class="flex items-center justify-between px-2 mb-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-sky-300/80">Aksi Cepat</span>
                                     <i data-lucide="zap" class="w-3 h-3 text-bps-orange"></i>
                                 </div>
                                 <div id="sidebarQuickActions" class="grid grid-cols-1 gap-1.5">
-                                    <button type="button" onclick="closeMobileSidebarDropdown(); switchTab('dashboard'); setTimeout(() => document.getElementById('ruwai-report-builder').scrollIntoView({behavior: 'smooth'}), 60)" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
-                                        <i data-lucide="file-text" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
+                                    <button type="button" onclick="closeMobileSidebarDropdown(); switchTab('dashboard'); setTimeout(() => document.getElementById('ruwai-report-builder').scrollIntoView({behavior: 'smooth'}), 60)" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2 rounded-xl text-left">
+                                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
                                         <span class="leading-snug">Susun laporan eksekutif</span>
                                     </button>
-                                    <button type="button" onclick="closeMobileSidebarDropdown(); filterByCard('atensi')" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
+                                    <button type="button" onclick="closeMobileSidebarDropdown(); filterByCard('atensi')" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2 rounded-xl text-left">
                                         <i data-lucide="filter" class="w-3.5 h-3.5 text-bps-orange shrink-0"></i>
                                         <span class="leading-snug">Tinjau berita atensi</span>
-                                    </button>
-                                    <button type="button" onclick="closeMobileSidebarDropdown(); fetchLiveMonitoringData(true)" class="sidebar-nav-btn w-full flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 px-3 py-2.5 rounded-xl text-left">
-                                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-bps-green shrink-0"></i>
-                                        <span class="leading-snug">Sinkronisasi database</span>
                                     </button>
                                 </div>
                             </div>
 
-                            <div class="relative z-10 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2">
-                                <div class="glass-pill-surface p-2.5 rounded-xl space-y-1">
-                                    <div class="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
-                                        <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
-                                        <span>Periode Pemantauan</span>
+                            <div class="relative z-10 pt-4 border-t border-slate-200/60 dark:border-slate-700/60">
+                                <div class="glass-pill-surface p-3 rounded-xl space-y-2">
+                                    <div>
+                                        <div class="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
+                                            <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-bps-blue shrink-0"></i>
+                                            <span>Periode Pantauan</span>
+                                        </div>
+                                        <p id="dateRangeText" class="text-[11px] font-bold text-slate-800 tabular-nums pl-5 mt-0.5">Memuat...</p>
                                     </div>
-                                    <p id="dateRangeText" class="text-[11px] font-bold text-slate-800 tabular-nums pl-5">Memuat...</p>
-                                </div>
-                                <div class="glass-pill-surface p-2.5 rounded-xl flex items-center justify-between text-[11px]">
-                                    <span class="text-slate-500 flex items-center gap-1.5">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-bps-green"></span>
-                                        Update
-                                    </span>
-                                    <strong id="lastUpdateText" class="text-slate-800 font-semibold tabular-nums">-</strong>
+                                    <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                                        <span class="text-slate-500 flex items-center gap-1.5">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-bps-green"></span>
+                                            Update
+                                        </span>
+                                        <strong id="lastUpdateText" class="text-slate-800 font-semibold tabular-nums">-</strong>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -579,49 +579,51 @@
                 </aside>
 
                 <!-- RIGHT MAIN CONTENT AREA -->
-                <main class="flex-1 min-w-0 w-full space-y-6">
+                <main class="flex-1 min-w-0 w-full space-y-6 lg:space-y-7">
 
                     <!-- SECTION 1: EXECUTIVE DASHBOARD -->
-                    <div id="section-dashboard" class="space-y-6 section-fade-in">
+                    <div id="section-dashboard" class="space-y-6 lg:space-y-7 section-fade-in">
 
-                        <!-- HERO CARD: ISU HOT TERPOPULER -->
+                        <!-- HERO CARD: ISU HOT TERPOPULER (Diurai kepadatan tombol & badge-nya) -->
                         <div id="heroHotIssue" class="hero-card-gradient rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden">
                             <div class="relative z-10">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="px-3 py-1 bg-white/15 border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                                            <i data-lucide="flame" class="w-3.5 h-3.5 text-bps-orange"></i>
-                                            Isu Terpopuler Periode Ini
-                                        </span>
-                                        <span id="hotIssueCount" class="px-3 py-1 bg-bps-orange/90 border border-white/20 rounded-full text-xs font-bold tabular-nums shadow-sm">0 liputan</span>
-                                    </div>
-                                    <button type="button" onclick="openHotIssueMediaModal()" class="px-3.5 py-1.5 bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 transition shadow-sm cursor-pointer">
-                                        <i data-lucide="eye" class="w-3.5 h-3.5 text-sky-300"></i>
-                                        <span>Rincian Media</span>
-                                    </button>
+                                <div class="flex flex-wrap items-center gap-2.5 mb-3.5">
+                                    <span class="px-3 py-1 bg-white/15 border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
+                                        <i data-lucide="flame" class="w-3.5 h-3.5 text-bps-orange"></i>
+                                        Isu Terpopuler Periode Ini
+                                    </span>
+                                    <span id="hotIssueCount" class="px-3 py-1 bg-bps-orange/90 border border-white/20 rounded-full text-xs font-bold tabular-nums shadow-sm">0 liputan</span>
                                 </div>
-                                <h2 id="hotIssueTitle" class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight mb-3">Memuat data isu terpopuler...</h2>
-                                <p id="hotIssueDesc" class="text-sm sm:text-base text-white/85 mb-5 max-w-3xl leading-relaxed">Sistem sedang menganalisis topik pemberitaan terbanyak dari database monitoring media.</p>
-                                <div class="flex flex-wrap items-center gap-3">
-                                    <div class="flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/15 rounded-xl">
-                                        <i data-lucide="trending-up" class="w-4 h-4 text-bps-green"></i>
-                                        <span class="text-xs sm:text-sm font-semibold tabular-nums" id="hotIssueTrend">0% pangsa topik</span>
+
+                                <h2 id="hotIssueTitle" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight mb-3">Memuat data isu terpopuler...</h2>
+                                <p id="hotIssueDesc" class="text-sm sm:text-[15px] text-white/85 mb-6 max-w-3xl leading-relaxed">Sistem sedang menganalisis topik pemberitaan terbanyak dari database monitoring media.</p>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/15">
+                                    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                                        <div class="flex items-center gap-2 px-3.5 py-2 bg-white/10 border border-white/15 rounded-xl">
+                                            <i data-lucide="trending-up" class="w-4 h-4 text-bps-green shrink-0"></i>
+                                            <span class="text-xs sm:text-sm font-semibold tabular-nums" id="hotIssueTrend">0% pangsa topik</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 px-3.5 py-2 bg-white/10 border border-white/15 rounded-xl">
+                                            <i data-lucide="newspaper" class="w-4 h-4 text-sky-300 shrink-0"></i>
+                                            <span class="text-xs sm:text-sm font-semibold tabular-nums" id="hotIssueMedia">0 media outlet</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 px-3.5 py-2 bg-white/10 border border-white/15 rounded-xl">
+                                            <i data-lucide="smile" class="w-4 h-4 text-bps-green shrink-0"></i>
+                                            <span class="text-xs sm:text-sm font-semibold" id="hotIssueSentiment">Sentimen: -</span>
+                                        </div>
                                     </div>
-                                    <button type="button" onclick="openHotIssueMediaModal()" title="Klik untuk melihat daftar media yang memberitakan isu ini" class="group flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 active:scale-95 border border-sky-300/40 hover:border-sky-300 rounded-xl transition cursor-pointer shadow-sm">
-                                        <i data-lucide="newspaper" class="w-4 h-4 text-sky-300"></i>
-                                        <span class="text-xs sm:text-sm font-bold tabular-nums underline decoration-sky-300/60 underline-offset-4" id="hotIssueMedia">0 media</span>
-                                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-sky-300"></i>
+
+                                    <button type="button" onclick="openHotIssueMediaModal()" class="px-4 py-2.5 bg-white text-bps-navy hover:bg-sky-50 active:scale-[0.98] rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition shadow-md cursor-pointer shrink-0">
+                                        <span>Lihat Daftar Media</span>
+                                        <i data-lucide="arrow-right" class="w-4 h-4 text-bps-blue"></i>
                                     </button>
-                                    <div class="flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/15 rounded-xl">
-                                        <i data-lucide="smile" class="w-4 h-4 text-bps-green"></i>
-                                        <span class="text-xs sm:text-sm font-semibold" id="hotIssueSentiment">Sentimen: -</span>
-                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- KPI GRID 4 CARDS -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5 items-stretch">
                             <div id="card-total" onclick="filterByCard('total')" class="glass-card glass-card-interactive p-5 rounded-2xl hover:border-bps-blue/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
                                 <div class="kpi-tooltip" id="tooltip-total">Detail: 0 berita dari 0 media</div>
                                 <div>
@@ -712,7 +714,7 @@
                         </div>
 
                         <!-- 2-COL: TREN LIPUTAN + RUWAI INSIGHTS PANEL -->
-                        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
+                        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 lg:gap-6 items-stretch">
                             <div id="trendChartCard" class="glass-card p-5 sm:p-6 rounded-2xl xl:col-span-2 flex flex-col justify-between h-full">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                     <div>
@@ -746,21 +748,21 @@
                                         </div>
                                         <span class="px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-sky-300 border border-white/10">AI</span>
                                     </div>
-                                    <div id="insightsList" class="space-y-2.5">
+                                    <div id="insightsList" class="space-y-3">
                                         <div class="insight-item p-3 rounded-xl">
                                             <p class="text-xs text-white/80">Memuat insight...</p>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="relative z-10 mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-white/55">
-                                    <span>Aksi cepat tersedia di Navigasi Ruang</span>
+                                    <span>Diperbarui otomatis dari aliran berita</span>
                                     <i data-lucide="compass" class="w-3.5 h-3.5 text-sky-400"></i>
                                 </div>
                             </div>
                         </div>
 
                         <!-- 2-COL: DISTRIBUSI MEDIA + INDEKS REPUTASI DETAIL -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch cv-auto-section">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-stretch cv-auto-section">
                             <div class="glass-card p-5 sm:p-6 rounded-2xl flex flex-col justify-between h-full">
                                 <div class="flex items-center justify-between mb-4">
                                     <div>
@@ -839,7 +841,7 @@
                                     <p class="text-xs text-slate-500">Klik kartu topik untuk melihat daftar media &amp; rincian berita</p>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch" id="topicTrendingCards">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 items-stretch" id="topicTrendingCards">
                                 <div onclick="openTopicMediaModalByRank(0)" class="topic-card glass-card p-5 rounded-2xl cursor-pointer group flex flex-col justify-between h-full">
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
@@ -1422,7 +1424,7 @@
             isPortalUnlocked = true;
             const userBadge = document.getElementById('userSessionBadge');
             if (userBadge) {
-                userBadge.textContent = `${sessionData.email.split('@')[0]} · ${sessionData.role.toUpperCase()} (${sessionData.satker})`;
+                userBadge.textContent = `${sessionData.email.split('@')[0]} • Satker ${sessionData.satker}`;
                 userBadge.classList.remove('hidden');
             }
             applyAdminVisibility(sessionData.isAdmin);
@@ -1563,7 +1565,7 @@
             document.getElementById('hotIssueCount').textContent = `${hotCount} liputan`;
             document.getElementById('hotIssueMedia').textContent = `${uniqueMedia} media outlet`;
             document.getElementById('hotIssueSentiment').textContent = `Sentimen: ${dominantSentiment}`;
-            document.getElementById('hotIssueDesc').textContent = `Topik "${hotTopic}" mendominasi ruang pemberitaan dengan ${hotCount} artikel (${sharePct}% dari total liputan) pada ${uniqueMedia} media berbeda. Nada pemberitaan didominasi sentimen ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).`;
+            document.getElementById('hotIssueDesc').textContent = `Topik "${hotTopic}" mendominasi pemberitaan dengan ${hotCount} artikel (${sharePct}% dari total liputan) di ${uniqueMedia} media, didominasi nada ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).`;
             document.getElementById('hotIssueTrend').textContent = `${sharePct}% pangsa topik`;
         }
 
@@ -2045,9 +2047,7 @@
 
                     const col = palette[dsIdx] || palette[0];
 
-                    // Fase aliran perlahan dengan offset antar selang
                     const phase = (pulseProgress + dsIdx * 0.18) % 1;
-                    // Easing organik agar aliran air meluncur lembut hingga menyentuh ujung kanan
                     const easedPhase = phase < 0.5
                         ? 2 * phase * phase
                         : 1 - Math.pow(-2 * phase + 2, 2) / 2;
@@ -2058,12 +2058,10 @@
 
                     ctx.save();
 
-                    // Klip area render tepat dari pangkal hingga ke ujung kanan kurva
                     ctx.beginPath();
                     ctx.rect(startX - 8, chartArea.top - 12, spanX + 16, (chartArea.bottom - chartArea.top) + 24);
                     ctx.clip();
 
-                    // 1. Lapisan aura lembut di sekeliling selang saat dilewati gelombang air
                     const outerGrad = ctx.createLinearGradient(tailX, 0, headX + 12, 0);
                     outerGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0)');
                     outerGrad.addColorStop(0.45, col.glow);
@@ -2077,7 +2075,6 @@
                     traceBezierPath(ctx, points);
                     ctx.stroke();
 
-                    // 2. Lapisan inti cahaya mengalir di dalam selang (core liquid stream)
                     const coreGrad = ctx.createLinearGradient(tailX + waveLength * 0.2, 0, headX + 6, 0);
                     coreGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0)');
                     coreGrad.addColorStop(0.55, col.core);
@@ -2091,7 +2088,6 @@
                     traceBezierPath(ctx, points);
                     ctx.stroke();
 
-                    // 3. Kepala aliran cahaya (droplet) yang menelusuri kurva hingga ke titik ujung
                     const clampedHeadX = Math.min(headX, endX);
                     if (clampedHeadX >= startX && headX <= endX + 18) {
                         const headY = sampleCurveYAtX(points, clampedHeadX);
@@ -2112,7 +2108,6 @@
                         }
                     }
 
-                    // 4. Riak glow lembut di titik ujung kanan ketika aliran air mencapai ujung selang
                     const lastPt = points[points.length - 1];
                     const tipProximity = 1 - Math.min(1, Math.abs(headX - endX) / 48);
                     if (tipProximity > 0.05) {
@@ -2137,7 +2132,6 @@
                 if (dt >= 0.028) {
                     lastTs = now;
                     if (isTrendChartVisible && !isUserScrolling && !document.hidden) {
-                        // Aliran perlahan (~4.5 detik dari pangkal hingga ujung kanan)
                         pulseProgress = (pulseProgress + dt * 0.22) % 1;
                         if (sentimentChart) sentimentChart.draw();
                     }
@@ -2386,7 +2380,7 @@
 
         function showToast(message) { const toast = document.getElementById('toast'); document.getElementById('toastMessage').textContent = message; toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none'); setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'); }, 3500); }
 
-        /* SAFE SESSION BOOTSTRAP (TIDAK AUTO-LOGOUT JIKA HANDLER VERIFY_SESSION TIDAK ADA) */
+        /* SAFE SESSION BOOTSTRAP */
         function bootRuwaiDashboard() {
             const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
             if (!session) {
@@ -2426,7 +2420,7 @@
                     const isAdmin = ['superadmin', 'admin', 'admin_utama'].includes(freshRole);
                     applyAdminVisibility(isAdmin);
                     const userBadge = document.getElementById('userSessionBadge');
-                    if (userBadge) userBadge.textContent = `${session.email.split('@')[0]} · ${freshRole.toUpperCase()} (${freshSatker})`;
+                    if (userBadge) userBadge.textContent = `${session.email.split('@')[0]} • Satker ${freshSatker}`;
                 }
             })
             .catch(() => {});
