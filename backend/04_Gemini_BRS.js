@@ -460,6 +460,7 @@ function generateContentPackBrs(payload, user) {
 
   let parsed = null;
   let usedFallback = false;
+  let fallbackReason = '';
 
   if (aiResult.ok && aiResult.text) {
     parsed = parseContentPackJson_(aiResult.text);
@@ -467,7 +468,15 @@ function generateContentPackBrs(payload, user) {
 
   if (!parsed) {
     usedFallback = true;
-    Logger.log('⚠️ Content Pack fallback aktif: ' + (aiResult.error || 'Respons JSON AI tidak valid'));
+    const rawSnippet = aiResult.text
+      ? String(aiResult.text).replace(/\s+/g, ' ').trim().substring(0, 220)
+      : '';
+    if (aiResult.ok) {
+      fallbackReason = `Respons JSON AI tidak valid${rawSnippet ? ' | Cuplikan: ' + rawSnippet : ''}`;
+    } else {
+      fallbackReason = `${aiResult.error || 'Gagal memanggil Gemini'}${rawSnippet ? ' | Cuplikan: ' + rawSnippet : ''}`;
+    }
+    Logger.log('⚠️ Content Pack fallback aktif: ' + fallbackReason);
     parsed = buildFallbackContentPack_(context, embargo);
   }
 
@@ -478,7 +487,7 @@ function generateContentPackBrs(payload, user) {
   updateAgentStatus(
     'drafter',
     'DONE',
-    `Content Pack BRS v7.1.0 siap${usedFallback ? ' (fallback)' : ''}: ${pack.pressRelease.headline}${embargoBadge}`,
+    `Content Pack BRS v7.1.0 siap${usedFallback ? ' (fallback: ' + fallbackReason.substring(0, 140) + ')' : ''}: ${pack.pressRelease.headline}${embargoBadge}`,
     '-'
   );
 
@@ -551,7 +560,8 @@ function buildContentPackPrompt_(context, embargo) {
 
   return (
     'Anda adalah Public Relations Strategist dan Data Storyteller senior di Humas BPS Provinsi Lampung.\n' +
-    'Susunlah Multi-Channel Content Pack Berita Resmi Statistik (BRS) versi 7.1.0 dalam format JSON VALID SAJA (tanpa markdown fence, tanpa teks pembuka atau penutup).\n\n' +
+    'Susunlah Multi-Channel Content Pack Berita Resmi Statistik (BRS) versi 7.1.0.\n' +
+    'OUTPUT WAJIB: Kembalikan HANYA 1 objek JSON murni yang valid sesuai skema v7.1.0 di bawah ini — TANPA blok markdown (```json atau ```), TANPA teks pembuka atau penutup, TANPA komentar, TANPA trailing comma, dan escape setiap newline di dalam nilai string sebagai \\n.\n\n' +
     'ATURAN KETAT KONTEN:\n' +
     '1. DILARANG menulis kop surat, header "SIARAN PERS", "BPS PROVINSI LAMPUNG", "BADAN PUSAT STATISTIK", "Nomor : ...", atau markup markdown (*, **, #) pada field teks.\n' +
     '2. Gaya penulisan pressRelease menggunakan data storytelling Humas BPS Provinsi Lampung (informatif, akurat, piramida terbalik, relevan bagi masyarakat dan pengambil kebijakan Lampung).\n' +
@@ -646,7 +656,11 @@ function callGeminiContentPack_(promptText, fileData, mimeType) {
         Utilities.sleep(4000);
         continue;
       }
-      return { ok: false, text: '', error: `HTTP ${code}` };
+      return {
+        ok: false,
+        text: '',
+        error: `HTTP ${code}: ${String(bodyText || '').replace(/\s+/g, ' ').trim().substring(0, 180)}`
+      };
     } catch (err) {
       if (attempt < maxRetries) {
         Utilities.sleep(3000);
@@ -658,30 +672,94 @@ function callGeminiContentPack_(promptText, fileData, mimeType) {
   return { ok: false, text: '', error: 'Gagal menghubungi Gemini.' };
 }
 
+function repairJsonString_(jsonText) {
+  const str = String(jsonText || '');
+  let out = '';
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (inString) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+      } else if (ch === '\\') {
+        out += ch;
+        escaped = true;
+      } else if (ch === '"') {
+        out += ch;
+        inString = false;
+      } else if (ch === '\r') {
+        if (str[i + 1] !== '\n') {
+          out += '\\n';
+        }
+      } else if (ch === '\n') {
+        out += '\\n';
+      } else if (ch === '\t') {
+        out += '\\t';
+      } else if (ch.charCodeAt(0) < 0x20) {
+        out += ' ';
+      } else {
+        out += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inString = true;
+        out += ch;
+      } else if (ch === ',') {
+        let j = i + 1;
+        while (j < str.length && /\s/.test(str[j])) {
+          j++;
+        }
+        if (j < str.length && (str[j] === '}' || str[j] === ']')) {
+          continue;
+        }
+        out += ch;
+      } else {
+        out += ch;
+      }
+    }
+  }
+  return out;
+}
+
 function parseContentPackJson_(rawText) {
   if (!rawText) return null;
-  let cleaned = String(rawText).trim();
-  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  let cleaned = String(rawText)
+    .replace(/^\uFEFF/, '')
+    .trim();
 
-  try {
-    const direct = JSON.parse(cleaned);
-    if (direct && typeof direct === 'object') return direct;
-  } catch (e) {
-    // Lanjut ekstrak blok JSON terluar bila ada teks pembungkus
+  const fencedMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  if (fencedMatch && fencedMatch[1]) {
+    cleaned = fencedMatch[1].trim();
+  } else {
+    cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
   }
+
+  const tryParse = (candidate) => {
+    if (!candidate) return null;
+    try {
+      const parsed = JSON.parse(candidate);
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const direct = tryParse(cleaned);
+  if (direct) return direct;
 
   const firstBrace = cleaned.indexOf('{');
   const lastBrace = cleaned.lastIndexOf('}');
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    const candidate = cleaned.slice(firstBrace, lastBrace + 1);
-    try {
-      const extracted = JSON.parse(candidate);
-      if (extracted && typeof extracted === 'object') return extracted;
-    } catch (e2) {
-      return null;
-    }
-  }
-  return null;
+  if (firstBrace === -1 || lastBrace <= firstBrace) return null;
+
+  const candidate = cleaned.slice(firstBrace, lastBrace + 1);
+  const extracted = tryParse(candidate);
+  if (extracted) return extracted;
+
+  const repaired = repairJsonString_(candidate);
+  return tryParse(repaired);
 }
 
 function stripBrsArtifacts_(text, applyHeaderClean) {
@@ -799,11 +877,44 @@ function normalizeContentPack_(parsed, context, embargo) {
   };
 }
 
+function truncateAtWordOrSentence_(text, maxLen) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  const limit = Number(maxLen) > 0 ? Number(maxLen) : 200;
+  if (!clean || clean.length <= limit) return clean;
+
+  // Prioritaskan pemotongan pada akhir kalimat (. ! ?) jika cukup representatif
+  const sentenceWindow = clean.slice(0, limit + 1);
+  let lastSentenceEnd = -1;
+  const sentenceRegex = /[.!?](?=\s|$)/g;
+  let match;
+  while ((match = sentenceRegex.exec(sentenceWindow)) !== null) {
+    lastSentenceEnd = match.index;
+  }
+  if (lastSentenceEnd >= Math.floor(limit * 0.55)) {
+    return clean.slice(0, lastSentenceEnd + 1).trim();
+  }
+
+  // Jika tidak ada akhir kalimat yang pas, potong pada batas kata + elipsis
+  const wordBudget = Math.max(1, limit - 3);
+  const wordWindow = clean.slice(0, wordBudget + 1);
+  const lastSpace = wordWindow.lastIndexOf(' ');
+  let cut = (lastSpace > Math.floor(wordBudget * 0.4))
+    ? wordWindow.slice(0, lastSpace).trim()
+    : clean.slice(0, wordBudget).trim();
+
+  cut = cut.replace(/[,;:\-]+$/, '').trim();
+  if (!cut) return clean.slice(0, wordBudget).trim();
+  return /[.!?]$/.test(cut) ? cut : cut + '...';
+}
+
 function buildFallbackContentPack_(context, embargo) {
   const judul = stripBrsArtifacts_(context.title, true) || 'Rilis Berita Resmi Statistik BPS Provinsi Lampung';
   const ringkas = stripBrsArtifacts_(context.sourceText, true) ||
     `BPS Provinsi Lampung merilis perkembangan indikator ${context.category} sebagai rujukan perencanaan pembangunan daerah.`;
   const rilisLabel = embargo.releaseAtWib ? `pada ${embargo.releaseAtWib}` : 'secara resmi';
+  const ringkasVoiceover = truncateAtWordOrSentence_(ringkas, 220);
+  const ringkasThread = truncateAtWordOrSentence_(ringkas, 230);
+  const ringkasBullet = truncateAtWordOrSentence_(ringkas, 180);
 
   return {
     pressRelease: {
@@ -838,7 +949,7 @@ function buildFallbackContentPack_(context, embargo) {
     },
     reelsScript: {
       hook3s: `Sudah tahu perkembangan terbaru ${judul} di Provinsi Lampung?`,
-      voiceoverScript: `BPS Provinsi Lampung merilis ${judul}. ${ringkas.substring(0, 220)} Cek data lengkapnya di laman resmi BPS Provinsi Lampung.`,
+      voiceoverScript: `BPS Provinsi Lampung merilis ${judul}. ${ringkasVoiceover} Cek data lengkapnya di laman resmi BPS Provinsi Lampung.`,
       durationSec: 45,
       visualCues: [
         '0-3s: Judul besar dan animasi angka sorotan utama',
@@ -849,7 +960,7 @@ function buildFallbackContentPack_(context, embargo) {
     xThread: {
       posts: [
         `1/ [BRS BPS Lampung] ${judul}. Berikut poin utama yang perlu Anda ketahui. 🧵`,
-        `2/ ${ringkas.substring(0, 230)}`,
+        `2/ ${ringkasThread}`,
         `3/ Unduh publikasi dan tabel lengkap Berita Resmi Statistik melalui lampung.bps.go.id.`
       ]
     },
@@ -863,7 +974,7 @@ function buildFallbackContentPack_(context, embargo) {
     executiveBrief: {
       summaryBullets: [
         `Topik rilis: ${judul}`,
-        ringkas.substring(0, 180),
+        ringkasBullet,
         embargo.releaseAtWib ? `Jadwal rilis: ${embargo.releaseAtWib}` : 'Siap didiseminasikan ke media mitra Lampung'
       ],
       mediaAngle: `Dampak indikator ${context.category} terhadap daya beli, ekonomi daerah, dan kebijakan publik di Provinsi Lampung.`
