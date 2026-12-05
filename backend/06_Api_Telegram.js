@@ -81,6 +81,92 @@ function escapeHtml_(str) {
     .replace(/"/g, '&quot;');
 }
 
+function kirimContentPackTelegram_(contentPack, user) {
+  if (!contentPack || !contentPack.pressRelease) {
+    return { sent: false, reason: 'Content pack kosong.' };
+  }
+
+  const props = PropertiesService.getScriptProperties();
+  const botToken = props.getProperty(CONFIG.TELEGRAM_TOKEN_PROPERTY);
+  const rawChatIds = props.getProperty(CONFIG.TELEGRAM_CHAT_ID_PROPERTY);
+
+  if (!botToken || !rawChatIds) {
+    Logger.log('⚠️ TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diatur di Script Properties.');
+    return { sent: false, reason: 'Konfigurasi Telegram belum lengkap.' };
+  }
+
+  const pr = contentPack.pressRelease;
+  const ig = contentPack.instagramCarousel || { slides: [] };
+  const reels = contentPack.reelsScript || {};
+  const xThread = contentPack.xThread || { posts: [] };
+  const info = contentPack.infographicBrief || { keyMetrics: [] };
+  const exec = contentPack.executiveBrief || { summaryBullets: [] };
+
+  let embargoLine = '';
+  if (contentPack.isEmbargoed) {
+    embargoLine = `🔒 <b>STATUS EMBARGO AKTIF</b> — Rilis resmi: <b>${escapeHtml_(contentPack.releaseAtWib || '-')}</b>\n<i>Jangan dipublikasikan sebelum jadwal rilis.</i>\n\n`;
+  } else if (contentPack.releaseAtWib) {
+    embargoLine = `📅 <b>Jadwal Rilis:</b> ${escapeHtml_(contentPack.releaseAtWib)} (Terbuka)\n\n`;
+  }
+
+  const bullets = (exec.summaryBullets || [])
+    .slice(0, 4)
+    .map(b => `• ${escapeHtml_(b)}`)
+    .join('\n');
+
+  const actor = (user && user.email) ? user.email : 'system';
+  const headline = escapeHtml_(pr.headline || 'Content Pack BRS');
+  const lead = escapeHtml_(String(pr.lead || '').substring(0, 450));
+  const mediaAngle = escapeHtml_(exec.mediaAngle || '-');
+
+  let pesan =
+    `📦 <b>Multi-Channel Content Pack BRS v${escapeHtml_(contentPack.version || '7.1.0')}</b>\n` +
+    `👤 Disusun oleh: ${escapeHtml_(actor)}${contentPack.usedFallback ? ' (Mode Fallback)' : ''}\n\n` +
+    embargoLine +
+    `📰 <b>${headline}</b>\n` +
+    `${lead}${String(pr.lead || '').length > 450 ? '...' : ''}\n\n` +
+    `🎯 <b>Executive Brief:</b>\n${bullets || '• -'}\n` +
+    `📣 <b>Media Angle:</b> ${mediaAngle}\n\n` +
+    `📊 <b>Kesiapan Kanal:</b>\n` +
+    `• IG Carousel: ${(ig.slides || []).length} slide\n` +
+    `• Reels/TikTok: ${Number(reels.durationSec) || 45} detik\n` +
+    `• X Thread: ${(xThread.posts || []).length} post\n` +
+    `• Infografis: ${(info.keyMetrics || []).length} metrik kunci\n\n` +
+    `🏛️ <a href="https://handawi-hub.github.io/RUWAI/">Dashboard RUWAI</a>`;
+
+  if (pesan.length > 3900) {
+    pesan = pesan.substring(0, 3890) + '\n...';
+  }
+
+  const chatIds = rawChatIds.split(',').map(id => id.trim()).filter(Boolean);
+  const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+  let sentCount = 0;
+
+  chatIds.forEach(chatId => {
+    try {
+      const res = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify({
+          chat_id: chatId,
+          text: pesan,
+          parse_mode: 'HTML',
+          disable_web_page_preview: true
+        }),
+        muteHttpExceptions: true
+      });
+      const code = res.getResponseCode();
+      if (code === 200) sentCount++;
+      Logger.log(`📨 Telegram Content Pack [${chatId}] HTTP ${code}: ${res.getContentText()}`);
+    } catch (err) {
+      Logger.log(`⚠️ Gagal kirim Content Pack Telegram ke ${chatId}: ` + err.message);
+    }
+    Utilities.sleep(400);
+  });
+
+  return { sent: sentCount > 0, sentCount: sentCount };
+}
+
 function tesKirimTelegram() {
   const ss = getTargetSpreadsheet_();
   const sample = [{
@@ -228,6 +314,21 @@ function doPost(e) {
       return jsonOut_(handleUploadBrs_(data, user));
     }
 
+    if (actionName === 'generateContentPackBrs') {
+      if (user.role !== 'admin' && user.role !== 'humas') {
+        return jsonOut_({
+          status: 'error',
+          error: 'Akses ditolak: hanya Humas atau Admin yang dapat menyusun Content Pack BRS.'
+        });
+      }
+      const pack = generateContentPackBrs(data, user);
+      if (data.pushTelegram === true || data.pushTelegram === 'true') {
+        const tgRes = kirimContentPackTelegram_(pack, user);
+        pack.telegramSent = tgRes.sent;
+      }
+      return jsonOut_(pack);
+    }
+
     return jsonOut_({ status: 'error', error: 'Aksi tidak dikenali: ' + actionName });
   } catch (err) {
     Logger.log('Error doPost [' + actionName + ']: ' + err);
@@ -235,6 +336,8 @@ function doPost(e) {
       updateAgentStatus('auditor', 'ERROR', 'Gagal menyusun laporan: ' + err.message, '-');
     } else if (actionName === 'uploadBrs') {
       updateAgentStatus('drafter', 'ERROR', 'Gagal menyusun BRS: ' + err.message, '-');
+    } else if (actionName === 'generateContentPackBrs') {
+      updateAgentStatus('drafter', 'ERROR', 'Gagal menyusun Content Pack BRS: ' + err.message, '-');
     }
     return jsonOut_({ status: 'error', error: err.message || err.toString() });
   }
@@ -244,6 +347,22 @@ function doPost(e) {
 function tesGenerateLaporanEksekutif() {
   const hasil = handleGenerateExecutiveReport_(
     { preset: '7_hari', sentimen: 'semua', topik: '', format: 'pdf' },
+    { email: 'admin-ruwai@bps.go.id', role: 'admin', satker: '1800' }
+  );
+  Logger.log(JSON.stringify(hasil, null, 2));
+  return hasil;
+}
+
+function tesGenerateContentPackBrs() {
+  const samplePayload = {
+    title: 'Perkembangan Inflasi Gabungan dan NTP Provinsi Lampung November 2026',
+    category: 'Inflasi IHK & Nilai Tukar Petani',
+    releaseDate: '2099-12-01T11:00:00+07:00',
+    dataSummary: 'Pada November 2026, Provinsi Lampung mencatat inflasi month-to-month sebesar 0,28% dan inflasi year-on-year sebesar 2,41%. Komoditas penyumbang utama inflasi berasal dari kelompok makanan, minuman, dan tembakau. Sementara itu, Nilai Tukar Petani (NTP) Provinsi Lampung naik 0,65% menjadi 118,42 didorong kenaikan indeks harga yang diterima petani pada subsektor tanaman perkebunan rakyat.',
+    pushTelegram: false
+  };
+  const hasil = generateContentPackBrs(
+    samplePayload,
     { email: 'admin-ruwai@bps.go.id', role: 'admin', satker: '1800' }
   );
   Logger.log(JSON.stringify(hasil, null, 2));

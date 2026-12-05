@@ -977,6 +977,7 @@
                                 </div>
                             </div>
                         </div>
+
                     </div>
 
                     <!-- TAB 3: SEBARAN MEDIA MASSA -->
@@ -1011,6 +1012,7 @@
                                 </div>
                             </div>
                         </div>
+
                     </div>
 
                     <!-- TAB 4: INDEKS REPUTASI LEMBAGA -->
@@ -1107,6 +1109,7 @@
                                 </div>
                             </div>
                         </div>
+
                     </div>
 
                     <!-- TAB 5: ISU UTAMA PEMBERITAAN -->
@@ -1388,6 +1391,106 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- PANEL TAHAP 2: MULTI-CHANNEL CONTENT PACK BRS (v7.1.0) -->
+                        <div class="glass-card rounded-2xl overflow-hidden mt-6">
+                            <div class="p-6 border-b border-slate-200/60 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                        <span class="px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-[#2D95CA]/15 text-[#2D95CA] border border-[#2D95CA]/30">Tahap 2 • v7.1.0</span>
+                                        <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#E28939]/15 text-[#E28939] border border-[#E28939]/30">6 Kanal Diseminasi</span>
+                                        <span id="cpEmbargoBadge" class="hidden px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-500/15 text-rose-600 border border-rose-500/30">EMBARGO</span>
+                                    </div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-bps-navy tracking-tight">Multi-Channel Content Pack BRS</h3>
+                                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ubah materi atau draf BRS menjadi paket konten siap pakai untuk Siaran Pers, IG Carousel, Reels/Shorts, X Thread, Infografis, dan Ringkasan Pimpinan.</p>
+                                </div>
+                                <button type="button" onclick="loadLatestBrsIntoContentPack()" class="glass-pill-surface hover:border-[#2D95CA]/50 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 shrink-0 transition">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#2D95CA]"></i>
+                                    <span>Muat Draf BRS Terakhir</span>
+                                </button>
+                            </div>
+
+                            <div class="p-6 space-y-5">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="md:col-span-2">
+                                        <label for="cpBrsTitle" class="block text-xs font-bold text-slate-700 mb-1.5">Judul / Topik Rilis BRS</label>
+                                        <input type="text" id="cpBrsTitle" placeholder="Contoh: Perkembangan Inflasi dan NTP Provinsi Lampung November 2026" class="w-full px-3.5 py-2.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2D95CA]/40">
+                                    </div>
+                                    <div>
+                                        <label for="cpBrsCategory" class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Indikator</label>
+                                        <select id="cpBrsCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2D95CA]/40">
+                                            <option value="Berita Resmi Statistik">Berita Resmi Statistik</option>
+                                            <option value="Inflasi IHK">Inflasi IHK</option>
+                                            <option value="Pertumbuhan Ekonomi">Pertumbuhan Ekonomi</option>
+                                            <option value="Nilai Tukar Petani (NTP)">Nilai Tukar Petani (NTP)</option>
+                                            <option value="Kemiskinan &amp; Ketenagakerjaan">Kemiskinan &amp; Ketenagakerjaan</option>
+                                            <option value="Ekspor Impor &amp; Pariwisata">Ekspor Impor &amp; Pariwisata</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="md:col-span-2">
+                                        <label for="cpBrsSummary" class="block text-xs font-bold text-slate-700 mb-1.5">Materi / Ringkasan Angka / Draf Narasi BRS</label>
+                                        <textarea id="cpBrsSummary" rows="4" placeholder="Tempel ringkasan angka indikator utama, poin paparan, atau biarkan kosong untuk menggunakan Latest_BRS / berkas paparan yang dipilih..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2D95CA]/40"></textarea>
+                                    </div>
+                                    <div class="flex flex-col justify-between gap-3">
+                                        <div>
+                                            <label for="cpBrsReleaseDate" class="block text-xs font-bold text-slate-700 mb-1.5">Jadwal Rilis / Embargo (WIB)</label>
+                                            <input type="datetime-local" id="cpBrsReleaseDate" class="w-full px-3.5 py-2.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2D95CA]/40">
+                                            <p class="text-[11px] text-slate-400 mt-1">Opsional. Jika di masa depan, status embargo aktif otomatis ditandai.</p>
+                                        </div>
+                                        <label class="admin-only hidden flex items-center gap-2 p-2.5 rounded-xl glass-pill-surface cursor-pointer text-xs font-medium text-slate-700">
+                                            <input type="checkbox" id="cpPushTelegram" class="rounded border-slate-300 text-[#75B547] focus:ring-[#75B547]">
+                                            <span>Kirim ringkasan ke Telegram</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                                    <div class="text-[11px] text-slate-500 flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-[#75B547]"></span>
+                                        <span id="cpStatusMeta">Siap menyusun paket 6 kanal dengan kutipan resmi Kepala BPS Provinsi Lampung (Ahmadriswan Nasution).</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2.5">
+                                        <button type="button" onclick="generateContentPackFromDashboard(false)" id="cpGenerateBtn" class="glass-btn-action px-4 py-2.5 bg-[#2D95CA] hover:bg-[#237aa8] text-white text-xs font-bold rounded-xl inline-flex items-center gap-2 shadow-sm transition">
+                                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                            <span>Susun Content Pack (6 Kanal)</span>
+                                        </button>
+                                        <button type="button" onclick="generateContentPackFromDashboard(true)" id="cpSendTelegramBtn" class="hidden admin-only glass-btn-action px-4 py-2.5 bg-[#E28939] hover:bg-[#c8762c] text-white text-xs font-bold rounded-xl inline-flex items-center gap-2 shadow-sm transition">
+                                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                            <span>Susun &amp; Kirim Telegram</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- OUTPUT MULTI-CHANNEL CONTENT PACK -->
+                                <div id="cpResultContainer" class="hidden pt-5 border-t border-slate-200/60 space-y-4">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div class="flex flex-wrap items-center gap-1.5" id="cpChannelTabs">
+                                            <button type="button" data-channel="pressRelease" onclick="selectContentPackChannel('pressRelease')" class="cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#2D95CA] text-white shadow-sm transition">Siaran Pers</button>
+                                            <button type="button" data-channel="instagramCarousel" onclick="selectContentPackChannel('instagramCarousel')" class="cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold glass-pill-surface text-slate-700 hover:text-[#2D95CA] transition">IG Carousel</button>
+                                            <button type="button" data-channel="reelsScript" onclick="selectContentPackChannel('reelsScript')" class="cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold glass-pill-surface text-slate-700 hover:text-[#2D95CA] transition">Reels/Shorts</button>
+                                            <button type="button" data-channel="xThread" onclick="selectContentPackChannel('xThread')" class="cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold glass-pill-surface text-slate-700 hover:text-[#2D95CA] transition">X Thread</button>
+                                            <button type="button" data-channel="infographicBrief" onclick="selectContentPackChannel('infographicBrief')" class="cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold glass-pill-surface text-slate-700 hover:text-[#2D95CA] transition">Infografis</button>
+                                            <button type="button" data-channel="executiveBrief" onclick="selectContentPackChannel('executiveBrief')" class="cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold glass-pill-surface text-slate-700 hover:text-[#2D95CA] transition">Ringkasan Pimpinan</button>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <button type="button" onclick="copyCurrentContentPackChannel()" class="px-3 py-1.5 rounded-xl bg-[#75B547] hover:bg-[#629a3a] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition">
+                                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                                <span>Salin Kanal Ini</span>
+                                            </button>
+                                            <button type="button" onclick="copyAllContentPackChannels()" class="px-3 py-1.5 rounded-xl glass-pill-surface hover:border-[#2D95CA]/50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                                                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                                                <span>Salin Semua</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div id="cpChannelContent" class="p-4 sm:p-5 rounded-2xl glass-pill-surface text-xs text-slate-700 leading-relaxed space-y-3"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- TAB 9: TATA KELOLA DATA HUMAS (ADMIN ONLY) -->
@@ -1435,6 +1538,7 @@
                                 </div>
                             </div>
                         </div>
+
                     </div>
 
                 </main>
@@ -3343,6 +3447,312 @@
         }
 
         /* =====================================================================
+           9B. MULTI-CHANNEL CONTENT PACK BRS (TAHAP 2 • v7.1.0)
+           ===================================================================== */
+        let currentContentPack = null;
+        let activeContentPackChannel = 'pressRelease';
+
+        function escapeCpHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function loadLatestBrsIntoContentPack() {
+            const latest = window.__RUWAI_LATEST_BRS__;
+            if (!latest || (!latest.judul && !latest.isi && !latest.isiNaskah)) {
+                showToast('Belum ada draf BRS terbaru dari server. Silakan isi materi secara manual atau unggah paparan.');
+                return;
+            }
+            const titleEl = document.getElementById('cpBrsTitle');
+            const summaryEl = document.getElementById('cpBrsSummary');
+            if (titleEl && latest.judul) titleEl.value = latest.judul;
+            if (summaryEl) summaryEl.value = latest.isiNaskah || latest.isi || '';
+            showToast('Draf BRS terakhir berhasil dimuat ke formulir Content Pack.');
+        }
+
+        async function generateContentPackFromDashboard(forcePushTelegram) {
+            const session = getActiveRuwaiSession();
+            if (!session) { logoutSession(); return; }
+
+            const title = (document.getElementById('cpBrsTitle')?.value || '').trim();
+            const category = (document.getElementById('cpBrsCategory')?.value || 'Berita Resmi Statistik').trim();
+            const dataSummary = (document.getElementById('cpBrsSummary')?.value || '').trim();
+            const releaseDateRaw = (document.getElementById('cpBrsReleaseDate')?.value || '').trim();
+            const pushCheckbox = document.getElementById('cpPushTelegram');
+            const pushTelegram = Boolean(forcePushTelegram || (pushCheckbox && pushCheckbox.checked));
+
+            if (!title && !dataSummary && !selectedFileBase64) {
+                showToast('Isi judul/materi BRS terlebih dahulu, atau pilih berkas paparan.');
+                return;
+            }
+
+            const genBtn = document.getElementById('cpGenerateBtn');
+            const tgBtn = document.getElementById('cpSendTelegramBtn');
+            const statusMeta = document.getElementById('cpStatusMeta');
+
+            if (genBtn) {
+                genBtn.disabled = true;
+                genBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            }
+            if (tgBtn) {
+                tgBtn.disabled = true;
+                tgBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            }
+            if (statusMeta) {
+                statusMeta.textContent = 'Menyusun Content Pack BRS 6 kanal bersama agen Drafter...';
+            }
+
+            const payload = {
+                title,
+                category,
+                dataSummary,
+                releaseDate: releaseDateRaw ? `${releaseDateRaw}:00+07:00` : '',
+                pushTelegram
+            };
+            if (!dataSummary && selectedFileBase64 && selectedFileMeta) {
+                payload.filename = selectedFileMeta.name;
+                payload.mimeType = selectedFileMeta.type;
+                payload.fileData = selectedFileBase64;
+            }
+
+            try {
+                const result = await window.RuwaiApi.generateContentPackBrs(
+                    session,
+                    payload,
+                    { endpoint: API_URL, onUnauthorized: logoutSession }
+                );
+                if (window.RuwaiApi.isUnauthorizedResponse(result)) return;
+                if (result.status !== 'success' && !result.pressRelease) {
+                    throw new Error(result.error || 'Gagal menyusun Content Pack BRS.');
+                }
+
+                currentContentPack = result;
+                document.getElementById('cpResultContainer')?.classList.remove('hidden');
+
+                const embargoBadge = document.getElementById('cpEmbargoBadge');
+                if (embargoBadge) {
+                    if (result.isEmbargoed) {
+                        embargoBadge.textContent = `EMBARGO s.d. ${result.releaseAtWib || '-'}`;
+                        embargoBadge.classList.remove('hidden');
+                    } else if (result.releaseAtWib) {
+                        embargoBadge.textContent = `Rilis: ${result.releaseAtWib}`;
+                        embargoBadge.classList.remove('hidden');
+                    } else {
+                        embargoBadge.classList.add('hidden');
+                    }
+                }
+
+                if (statusMeta) {
+                    const fallbackNote = result.usedFallback ? ' (Mode Fallback)' : '';
+                    const tgNote = result.telegramSent ? ' • Terkirim ke Telegram' : '';
+                    statusMeta.textContent = `Content Pack v${result.version || '7.1.0'} siap${fallbackNote} • ${result.generatedAtWib || 'WIB'}${tgNote}`;
+                }
+
+                selectContentPackChannel('pressRelease');
+                fetchAgentStates();
+                showToast(result.telegramSent ? 'Content Pack BRS siap & ringkasan dikirim ke Telegram!' : 'Content Pack BRS 6 kanal berhasil disusun!');
+            } catch (err) {
+                console.error('Content Pack error:', err);
+                if (statusMeta) statusMeta.textContent = `Gagal menyusun Content Pack: ${err.message}`;
+                showToast(`Gagal: ${err.message}`);
+            } finally {
+                if (genBtn) {
+                    genBtn.disabled = false;
+                    genBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                }
+                if (tgBtn) {
+                    tgBtn.disabled = false;
+                    tgBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function selectContentPackChannel(channel) {
+            activeContentPackChannel = channel;
+            document.querySelectorAll('.cp-channel-tab').forEach((btn) => {
+                const isSelected = btn.getAttribute('data-channel') === channel;
+                btn.className = isSelected
+                    ? 'cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#2D95CA] text-white shadow-sm transition'
+                    : 'cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold glass-pill-surface text-slate-700 hover:text-[#2D95CA] transition';
+            });
+            renderContentPackChannel();
+        }
+
+        function renderContentPackChannel() {
+            const container = document.getElementById('cpChannelContent');
+            if (!container || !currentContentPack) return;
+
+            const ch = activeContentPackChannel;
+            if (ch === 'pressRelease') {
+                const pr = currentContentPack.pressRelease || {};
+                container.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Siaran Pers Resmi</span>
+                            <span class="text-[11px] text-slate-400">Data Storytelling • BPS Provinsi Lampung</span>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeCpHtml(pr.headline || '-')}</h4>
+                        <p class="font-semibold text-slate-800">${escapeCpHtml(pr.lead || '-')}</p>
+                        <div class="whitespace-pre-line text-slate-700">${escapeCpHtml(pr.body || '-')}</div>
+                        <blockquote class="border-l-4 border-[#E28939] pl-3 py-2 bg-[#E28939]/10 rounded-r-xl italic text-slate-800">
+                            ${escapeCpHtml(pr.headQuote || '-')}
+                        </blockquote>
+                    </div>`;
+            } else if (ch === 'instagramCarousel') {
+                const ig = currentContentPack.instagramCarousel || {};
+                const slidesHtml = (ig.slides || []).map((s) => `
+                    <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-[#2D95CA]">Slide ${escapeCpHtml(s.slideNo)}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#E28939]/15 text-[#E28939] font-bold text-[11px]">${escapeCpHtml(s.statHighlight)}</span>
+                        </div>
+                        <p class="font-bold text-slate-800">${escapeCpHtml(s.headline)}</p>
+                        <p class="text-[11px] text-slate-500">Visual: ${escapeCpHtml(s.visualNote)}</p>
+                    </div>`).join('');
+                container.innerHTML = `
+                    <div class="space-y-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Instagram Carousel (${(ig.slides || []).length} Slide)</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${slidesHtml}</div>
+                        <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70 space-y-1.5">
+                            <div class="font-bold text-slate-800">Caption:</div>
+                            <p class="whitespace-pre-line">${escapeCpHtml(ig.caption || '-')}</p>
+                            <div class="text-[#2D95CA] font-semibold">${escapeCpHtml((ig.hashtags || []).join(' '))}</div>
+                        </div>
+                    </div>`;
+            } else if (ch === 'reelsScript') {
+                const r = currentContentPack.reelsScript || {};
+                const cuesHtml = (r.visualCues || []).map((c) => `<li>${escapeCpHtml(c)}</li>`).join('');
+                container.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Naskah Reels / Shorts / TikTok</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#75B547]/15 text-[#75B547] font-bold text-[11px]">Durasi ~${escapeCpHtml(r.durationSec || 45)} detik</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[#E28939]/10 border border-[#E28939]/25">
+                            <span class="font-bold text-[#E28939]">Hook 3 Detik Pertama:</span>
+                            <p class="text-slate-800 font-semibold mt-0.5">${escapeCpHtml(r.hook3s || '-')}</p>
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-800">Naskah Voiceover:</span>
+                            <p class="whitespace-pre-line mt-1">${escapeCpHtml(r.voiceoverScript || '-')}</p>
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-800">Visual Cues:</span>
+                            <ul class="list-disc pl-5 mt-1 space-y-1">${cuesHtml}</ul>
+                        </div>
+                    </div>`;
+            } else if (ch === 'xThread') {
+                const xt = currentContentPack.xThread || {};
+                const postsHtml = (xt.posts || []).map((p, idx) => `
+                    <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70">
+                        <span class="text-[10px] font-bold text-slate-400">Post #${idx + 1}</span>
+                        <p class="whitespace-pre-line text-slate-800 mt-0.5">${escapeCpHtml(p)}</p>
+                    </div>`).join('');
+                container.innerHTML = `
+                    <div class="space-y-2.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">X / Twitter Thread (${(xt.posts || []).length} Post)</span>
+                        <div class="space-y-2">${postsHtml}</div>
+                    </div>`;
+            } else if (ch === 'infographicBrief') {
+                const inf = currentContentPack.infographicBrief || {};
+                const metricsHtml = (inf.keyMetrics || []).map((m) => `
+                    <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70">
+                        <div class="text-[11px] text-slate-500">${escapeCpHtml(m.label)}</div>
+                        <div class="text-base font-extrabold text-[#2D95CA]">${escapeCpHtml(m.value)}</div>
+                        <div class="text-[11px] font-semibold text-[#75B547]">${escapeCpHtml(m.delta)}</div>
+                    </div>`).join('');
+                container.innerHTML = `
+                    <div class="space-y-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Brief Infografis</span>
+                        <h4 class="text-sm font-extrabold text-slate-900">${escapeCpHtml(inf.title || '-')}</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${metricsHtml}</div>
+                        <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70">
+                            <span class="font-bold text-slate-800">Arahan Tata Letak:</span>
+                            <p class="mt-0.5">${escapeCpHtml(inf.layoutNotes || '-')}</p>
+                        </div>
+                    </div>`;
+            } else if (ch === 'executiveBrief') {
+                const ex = currentContentPack.executiveBrief || {};
+                const bulletsHtml = (ex.summaryBullets || []).map((b) => `<li>${escapeCpHtml(b)}</li>`).join('');
+                container.innerHTML = `
+                    <div class="space-y-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Ringkasan Eksekutif Pimpinan</span>
+                        <ul class="list-disc pl-5 space-y-1.5 text-slate-800">${bulletsHtml}</ul>
+                        <div class="p-3 rounded-xl bg-[#75B547]/10 border border-[#75B547]/25">
+                            <span class="font-bold text-[#75B547]">Media Pitch Angle:</span>
+                            <p class="text-slate-800 mt-0.5">${escapeCpHtml(ex.mediaAngle || '-')}</p>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        function formatChannelPlainText(channel) {
+            if (!currentContentPack) return '';
+            if (channel === 'pressRelease') {
+                const pr = currentContentPack.pressRelease || {};
+                return `${pr.headline || ''}\n\n${pr.lead || ''}\n\n${pr.body || ''}\n\n${pr.headQuote || ''}`.trim();
+            }
+            if (channel === 'instagramCarousel') {
+                const ig = currentContentPack.instagramCarousel || {};
+                const slides = (ig.slides || []).map((s) => `Slide ${s.slideNo}: ${s.headline} [${s.statHighlight}]\nVisual: ${s.visualNote}`).join('\n\n');
+                return `${slides}\n\nCaption:\n${ig.caption || ''}\n\n${(ig.hashtags || []).join(' ')}`.trim();
+            }
+            if (channel === 'reelsScript') {
+                const r = currentContentPack.reelsScript || {};
+                const cues = (r.visualCues || []).map((c) => `- ${c}`).join('\n');
+                return `Durasi: ${r.durationSec || 45} detik\nHook 3s: ${r.hook3s || ''}\n\nVoiceover:\n${r.voiceoverScript || ''}\n\nVisual Cues:\n${cues}`.trim();
+            }
+            if (channel === 'xThread') {
+                const xt = currentContentPack.xThread || {};
+                return (xt.posts || []).join('\n\n').trim();
+            }
+            if (channel === 'infographicBrief') {
+                const inf = currentContentPack.infographicBrief || {};
+                const metrics = (inf.keyMetrics || []).map((m) => `- ${m.label}: ${m.value} (${m.delta})`).join('\n');
+                return `Judul: ${inf.title || ''}\n\nMetrik Kunci:\n${metrics}\n\nArahan Layout:\n${inf.layoutNotes || ''}`.trim();
+            }
+            if (channel === 'executiveBrief') {
+                const ex = currentContentPack.executiveBrief || {};
+                const bullets = (ex.summaryBullets || []).map((b) => `• ${b}`).join('\n');
+                return `Poin Kunci:\n${bullets}\n\nMedia Angle:\n${ex.mediaAngle || ''}`.trim();
+            }
+            return '';
+        }
+
+        async function copyCurrentContentPackChannel() {
+            const text = formatChannelPlainText(activeContentPackChannel);
+            if (!text) { showToast('Belum ada konten untuk disalin.'); return; }
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Konten kanal berhasil disalin ke clipboard!');
+            } catch (_) {
+                showToast('Gagal menyalin otomatis. Silakan salin manual dari kotak pratinjau.');
+            }
+        }
+
+        async function copyAllContentPackChannels() {
+            if (!currentContentPack) { showToast('Belum ada Content Pack untuk disalin.'); return; }
+            const sections = [
+                ['SIARAN PERS', 'pressRelease'],
+                ['INSTAGRAM CAROUSEL', 'instagramCarousel'],
+                ['REELS / SHORTS', 'reelsScript'],
+                ['X THREAD', 'xThread'],
+                ['BRIEF INFOGRAFIS', 'infographicBrief'],
+                ['RINGKASAN PIMPINAN', 'executiveBrief']
+            ];
+            const fullText = sections.map(([label, key]) => `=== ${label} ===\n${formatChannelPlainText(key)}`).join('\n\n');
+            try {
+                await navigator.clipboard.writeText(fullText);
+                showToast('Seluruh 6 kanal Content Pack berhasil disalin!');
+            } catch (_) {
+                showToast('Gagal menyalin otomatis.');
+            }
+        }
+
+        /* =====================================================================
            10. SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT
            ===================================================================== */
         function setConnectionStatus(state, text) {
@@ -3456,6 +3866,10 @@
                 });
                 if (window.RuwaiApi.isUnauthorizedResponse(data)) return;
 
+                if (data.latestBrs) {
+                    window.__RUWAI_LATEST_BRS__ = data.latestBrs;
+                }
+
                 if (Array.isArray(data.agents)) {
                     data.agents.forEach(agent => {
                         const badgeEl = document.getElementById(`status-${String(agent.id || '').toLowerCase()}`);
@@ -3495,6 +3909,9 @@
             }
 
             unlockPortal(session);
+            if (window.location.hash === '#brs') {
+                switchTab('brs');
+            }
 
             window.RuwaiApi.verifySession(session, { endpoint: API_URL })
             .then(check => {

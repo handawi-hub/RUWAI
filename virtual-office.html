@@ -154,8 +154,11 @@
                 </div>
                 <button onclick="closeAgentOverlay()" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-1">✕</button>
               </div>
-              <div class="mt-2.5 pt-2.5 border-t border-stone-200/80 text-xs text-slate-700">
+              <div class="mt-2.5 pt-2.5 border-t border-stone-200/80 text-xs text-slate-700 space-y-2">
                 <p id="selAgentStatusMsg" class="font-medium leading-snug">Status saat ini...</p>
+                <a id="selAgentDashLink" href="dashboard.html#brs" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition">
+                  <span>Buka Content Pack BRS di Dashboard</span><span>↗</span>
+                </a>
               </div>
             </div>
           </div>
@@ -177,9 +180,15 @@
                 <span class="text-xs font-extrabold text-emerald-700 group-hover:text-emerald-600">2. Press Release Drafter</span>
                 <span id="badge-drafter" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-stone-100 text-slate-600">IDLE</span>
               </div>
-              <p class="text-[10px] text-slate-400 font-semibold mb-1">Statistical Data Storyteller & Benchmark Stylist</p>
-              <p id="msg-drafter" class="text-[11px] text-slate-600 leading-snug line-clamp-2">Menyusun narasi siaran pers berbasis materi paparan dan standar rilis resmi.</p>
-              <span id="time-drafter" class="block text-[10px] text-slate-400 font-mono-code mt-1.5">-</span>
+              <p class="text-[10px] text-slate-400 font-semibold mb-1">Statistical Data Storyteller & Content Pack BRS</p>
+              <p id="msg-drafter" class="text-[11px] text-slate-600 leading-snug line-clamp-2">Menyusun narasi siaran pers &amp; Content Pack BRS v7.1.0.</p>
+              <div class="flex items-center justify-between gap-2 mt-1.5">
+                <span id="time-drafter" class="text-[10px] text-slate-400 font-mono-code truncate">-</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span id="drafter-cp-badge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-100 text-sky-700">v7.1.0</span>
+                  <a href="dashboard.html#brs" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition">Dashboard ↗</a>
+                </div>
+              </div>
             </div>
 
             <div onclick="focusCamera('auditor')" id="card-auditor" class="cursor-pointer bg-white hover:border-amber-500 border border-stone-200 rounded-2xl p-3 shadow-sm transition group">
@@ -3074,6 +3083,10 @@
       document.getElementById('selAgentName').textContent = meta.name;
       document.getElementById('selAgentDesc').textContent = meta.desc;
       document.getElementById('selAgentStatusMsg').textContent = meta.pesan;
+      const dashLink = document.getElementById('selAgentDashLink');
+      if (dashLink) {
+        dashLink.classList.toggle('hidden', agentId !== 'drafter');
+      }
     }
 
     function closeAgentOverlay() {
@@ -3140,6 +3153,8 @@
       document.getElementById('terminalLog').innerHTML = '';
     }
 
+    let lastDrafterContentPackMsg = '';
+
     function updateAgentUI(agentId, status, pesan, updatedAt, outputUrl) {
       const cleanId = String(agentId || '').toLowerCase();
       const cleanStatus = (status || 'IDLE').toUpperCase();
@@ -3154,6 +3169,28 @@
 
       if (msgEl && pesan) msgEl.textContent = pesan;
       if (timeEl && updatedAt) timeEl.textContent = `Update: ${updatedAt}`;
+
+      if (cleanId === 'drafter') {
+        const cpBadge = document.getElementById('drafter-cp-badge');
+        const msgStr = String(pesan || '');
+        const isContentPack = /content pack brs/i.test(msgStr);
+        const isEmbargo = /embargo/i.test(msgStr);
+        if (cpBadge) {
+          if (isEmbargo) {
+            cpBadge.textContent = 'EMBARGO';
+            cpBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-700';
+          } else if (isContentPack) {
+            cpBadge.textContent = 'Pack v7.1.0';
+            cpBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-100 text-sky-700';
+          } else {
+            cpBadge.className = 'hidden';
+          }
+        }
+        if (isContentPack && msgStr !== lastDrafterContentPackMsg) {
+          lastDrafterContentPackMsg = msgStr;
+          addLog(`[DRAFTER] ${msgStr}`, cleanStatus === 'DONE' ? 'success' : 'work');
+        }
+      }
 
       if (badge) {
         badge.textContent = cleanStatus;

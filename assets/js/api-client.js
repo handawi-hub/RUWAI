@@ -200,7 +200,31 @@
         return requestPost('generateExecutiveReport', reportParams, Object.assign({}, opts, { session }));
     }
 
-    global.RuwaiApi = Object.freeze({
+    function generateContentPackBrs(sessionOrPayload, payloadOrOptions, maybeOptions) {
+        let sessionArg = null;
+        let payload = {};
+        let opts = {};
+
+        if (sessionOrPayload && typeof sessionOrPayload === 'object' && sessionOrPayload.token) {
+            sessionArg = sessionOrPayload;
+            payload = (payloadOrOptions && typeof payloadOrOptions === 'object') ? payloadOrOptions : {};
+            opts = (maybeOptions && typeof maybeOptions === 'object') ? maybeOptions : {};
+        } else {
+            payload = (sessionOrPayload && typeof sessionOrPayload === 'object') ? sessionOrPayload : {};
+            opts = (payloadOrOptions && typeof payloadOrOptions === 'object') ? payloadOrOptions : {};
+            sessionArg = opts.session || null;
+        }
+
+        const session = resolveSession(sessionArg);
+        if (!session) {
+            handleUnauthorized({ status: 'unauthorized', error: 'Sesi RUWAI tidak ditemukan.' }, opts);
+            return Promise.reject(new Error('Sesi RUWAI tidak ditemukan.'));
+        }
+
+        return requestPost('generateContentPackBrs', payload, Object.assign({}, opts, { session }));
+    }
+
+    const RuwaiApiInstance = Object.freeze({
         DEFAULT_ENDPOINT,
         getConfiguredEndpoint,
         normalizeEndpoint,
@@ -213,6 +237,10 @@
         verifyAdmin,
         verifySession,
         uploadBrs,
-        generateExecutiveReport
+        generateExecutiveReport,
+        generateContentPackBrs
     });
+
+    global.RuwaiApi = RuwaiApiInstance;
+    global.RuwaiApiClient = RuwaiApiInstance;
 })(window);
