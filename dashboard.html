@@ -765,11 +765,7 @@
                                             <span>Pemantauan Aktif</span>
                                         </span>
                                         <span id="hotIssueCount" class="px-2.5 py-0.5 bg-bps-orange/90 border border-white/20 rounded-full text-[11px] font-bold tabular-nums shadow-sm">0 liputan</span>
-                                        <span id="hotIssuePeriodBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-sky-200/90 tabular-nums pl-1">
-                                            <i data-lucide="calendar-clock" class="w-3 h-3 text-sky-300"></i>
-                                            <span>Memuat...</span>
-                                        </span>
-                                    </div>
+                                       </div>
 
                                     <div class="flex items-center gap-2">
                                         <label for="heroMonthFilter" class="text-[11px] font-semibold text-sky-200 hidden xl:inline">Periode:</label>
@@ -2167,14 +2163,7 @@
                 : 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30 tabular-nums';
         }
 
-        function updateHotIssue(scopedData, ctx) {
-            const liveBadge = document.getElementById('heroLiveStreamBadge');
-            if (liveBadge) {
-                liveBadge.classList.toggle('hidden', !ctx.isCurrentMonth);
-                liveBadge.classList.toggle('inline-flex', ctx.isCurrentMonth);
-            }
-
-            const periodBadge = document.getElementById('hotIssuePeriodBadge');
+        const periodBadge = document.getElementById('hotIssuePeriodBadge');
             if (periodBadge) {
                 periodBadge.innerHTML = `<i data-lucide="calendar-clock" class="w-3 h-3 text-sky-300"></i><span>${ctx.periodLabel} (${ctx.dateSpanStr})</span>`;
             }
