@@ -760,7 +760,7 @@
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping"></span>
                                             <span>Pemantauan Aktif</span>
                                         </span>
-                                        <span id="hotIssueCount" class="px-2.5 py-0.5 bg-bps-orange/90 border border-white/20 rounded-full text-[11px] font-bold tabular-nums shadow-sm">0 liputan</span>
+                                        <span id="hotIssueCount" class="px-2.5 py-0.5 bg-bps-orange/90 border border-white/20 rounded-full text-[11px] font-bold tabular-nums shadow-sm">0 dari 0 liputan (Topik Utama)</span>
                                     </div>
 
                                     <div class="flex items-center gap-2">
@@ -795,9 +795,9 @@
                                         </div>
                                     </div>
 
-                                    <button type="button" onclick="openHotIssueMediaModal()" class="px-4 py-2 bg-white text-bps-navy hover:bg-sky-50 active:scale-[0.98] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition shadow-md cursor-pointer shrink-0 whitespace-nowrap">
+                                    <button type="button" onclick="openHotIssueMediaModal()" class="px-4 py-2 bg-gradient-to-r from-bps-orange to-bps-orangeDark hover:brightness-105 text-white active:scale-[0.98] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition shadow-md shadow-bps-orange/30 border border-white/25 cursor-pointer shrink-0 whitespace-nowrap">
                                         <span>Lihat Daftar Media</span>
-                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-bps-blue"></i>
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-white"></i>
                                     </button>
                                 </div>
                             </div>
@@ -1591,7 +1591,7 @@
 
     <script>
         /* =====================================================================
-           1. KONFIGURASI & STATE UTAMA
+1. KONFIGURASI & STATE UTAMA
            ===================================================================== */
         const API_URL = 'https://script.google.com/macros/s/AKfycbz6rjK1i0nCWf9i2ZgH6yblzCdeiz4Cq9hMeKbrEbEZImr5vRUEel8KIP4H2c0UWYMnAA/exec';
         const RUWAI_KEYS = {
@@ -1642,7 +1642,7 @@
         let scrollResumeTimer = null;
 
         /* =====================================================================
-           2. UTILITAS & TEMA
+2. UTILITAS & TEMA
            ===================================================================== */
         function safeCreateIcons() {
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -1737,7 +1737,7 @@
         })();
 
         /* =====================================================================
-           3. AUTENTIKASI & SESI
+3. AUTENTIKASI & SESI
            ===================================================================== */
         function getActiveRuwaiSession() {
             try {
@@ -1805,7 +1805,7 @@
         }
 
         /* =====================================================================
-           4. NAVIGASI SIDEBAR & TAB
+4. NAVIGASI SIDEBAR & TAB
            ===================================================================== */
         function toggleMobileSidebarDropdown() {
             const content = document.getElementById('sidebarCollapsibleContent');
@@ -1864,7 +1864,7 @@
         }
 
         /* =====================================================================
-           5. PENGOLAHAN TANGGAL & PERIODE BULANAN
+5. PENGOLAHAN TANGGAL & PERIODE BULANAN
            ===================================================================== */
         function parseSheetDate(rawVal) {
             if (!rawVal) return { display: '-', sortKey: 0 };
@@ -1944,7 +1944,7 @@
                     const cnt = monthCounts[mk];
                     const fullLbl = formatMonthLabel(mk, !isCompact);
                     html += idx === 0
-                        ? `<option value="CURRENT">${fullLbl} — Bulan Berjalan (${cnt})</option>`
+                        ? `<option value="CURRENT">${fullLbl} — Bulan Berjalan (${cnt} berita)</option>`
                         : `<option value="${mk}">${fullLbl} (${cnt} berita)</option>`;
                 });
                 html += `<option value="ALL_YEAR">Kumulatif Tahun 2026 (${validItems.length} berita)</option>`;
@@ -2080,7 +2080,7 @@
         }
 
         /* =====================================================================
-           6. ANIMASI COUNTER, SPARKLINE & PEMBARUAN UI METRIK
+6. ANIMASI COUNTER, SPARKLINE & PEMBARUAN UI METRIK
            ===================================================================== */
         function animateCounter(elementId, targetValue, duration = 600, decimals = 0) {
             const element = document.getElementById(elementId);
@@ -2168,7 +2168,7 @@
             if (!scopedData || scopedData.length === 0) {
                 currentHotTopicName = '';
                 document.getElementById('hotIssueTitle').textContent = `Belum Ada Liputan pada ${ctx.periodLabel}`;
-                document.getElementById('hotIssueCount').textContent = '0 liputan';
+                document.getElementById('hotIssueCount').textContent = '0 dari 0 liputan (Topik Utama)';
                 document.getElementById('hotIssueMedia').textContent = '0 media massa';
                 document.getElementById('hotIssueSentiment').textContent = 'Tonalitas: -';
                 document.getElementById('hotIssueTrend').textContent = '0% pangsa topik';
@@ -2198,10 +2198,10 @@
                 : '';
 
             document.getElementById('hotIssueTitle').textContent = hotTopic;
-            document.getElementById('hotIssueCount').textContent = `${hotCount} liputan`;
+            document.getElementById('hotIssueCount').textContent = `${hotCount} dari ${scopedData.length} liputan (Topik Utama)`;
             document.getElementById('hotIssueMedia').textContent = `${uniqueMedia} media massa`;
             document.getElementById('hotIssueSentiment').textContent = `Tonalitas: ${dominantSentiment}`;
-            document.getElementById('hotIssueDesc').textContent = `Pada ${ctx.periodLabel} (${ctx.dateSpanStr}), topik "${hotTopic}" mendominasi pemberitaan dengan ${hotCount} artikel (${sharePct}% dari total liputan bulan ini) di ${uniqueMedia} media, didominasi nada ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).${shiftNote}`;
+            document.getElementById('hotIssueDesc').textContent = `Pada ${ctx.periodLabel} (${ctx.dateSpanStr}), topik "${hotTopic}" mendominasi pemberitaan dengan ${hotCount} artikel (${sharePct}% dari total ${scopedData.length} liputan bulan ini) di ${uniqueMedia} media, didominasi nada ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).${shiftNote}`;
             document.getElementById('hotIssueTrend').textContent = `${sharePct}% pangsa topik`;
         }
 
@@ -2521,7 +2521,7 @@
         }
 
         /* =====================================================================
-           7. GRAFIK CHART.JS & EFEK TRAVELING GLOW
+7. GRAFIK CHART.JS & EFEK TRAVELING GLOW
            ===================================================================== */
         function traceBezierPath(ctx, points) {
             ctx.beginPath();
@@ -2548,7 +2548,7 @@
                     const t = span > 0 ? (targetX - p0.x) / span : 0;
                     if (p1.cp1x !== undefined && p0.cp2x !== undefined) {
                         const mt = 1 - t;
-                      return (mt ** 3) * p0.y + 3 * (mt ** 2) * t * p0.cp2y + 3 * mt * (t ** 2) * p1.cp1y + (t ** 3) * p1.y;
+                        return (mt ** 3) * p0.y + 3 * (mt ** 2) * t * p0.cp2y + 3 * mt * (t ** 2) * p1.cp1y + (t ** 3) * p1.y;
                     }
                     return p0.y + (p1.y - p0.y) * t;
                 }
@@ -2818,7 +2818,7 @@
         }
 
         /* =====================================================================
-           8. TABEL KLIPING, FILTER & MODAL RINCIAN
+8. TABEL KLIPING, FILTER & MODAL RINCIAN
            ===================================================================== */
         function renderNewsTable(data) {
             const tbody = document.getElementById('newsTableBody');
@@ -3117,7 +3117,7 @@
         }
 
         /* =====================================================================
-           9. LAPORAN PIMPINAN & UNGGAH SIARAN PERS (BRS)
+9. LAPORAN PIMPINAN & UNGGAH SIARAN PERS (BRS)
            ===================================================================== */
         function toggleCustomDateRange() {
             const preset = document.getElementById('rep-preset').value;
@@ -3375,7 +3375,7 @@
         }
 
         /* =====================================================================
-           10. SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT
+10. SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT
            ===================================================================== */
         function setConnectionStatus(state, text) {
             const pingDot = document.getElementById('apiPingDot');
@@ -3521,7 +3521,7 @@
         }
 
         /* =====================================================================
-           11. BOOTSTRAP APLIKASI
+11. BOOTSTRAP APLIKASI
            ===================================================================== */
         function bootRuwaiDashboard() {
             const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
