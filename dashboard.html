@@ -575,8 +575,8 @@
                             <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
                             <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
                         </button>
-                        <a href="virtual-office.html" class="glass-btn-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-bps-orange hover:bg-bps-orangeDark text-white text-xs font-semibold whitespace-nowrap shadow-md shadow-bps-orange/20 border border-white/20">
-                            <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0"></i><span>Ruang Kerja Humas</span>
+                        <a href="virtual-office.html" class="glass-btn-action inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-bps-orange hover:bg-bps-orangeDark text-white text-xs font-semibold whitespace-nowrap shadow-md shadow-bps-orange/20 border border-white/20">
+                            <span>Ruang Kerja Humas</span>
                         </a>
                         <button onclick="fetchLiveMonitoringData(true)" id="syncBtn" title="Mutakhirkan Data Kliping" class="glass-btn-action glass-pill-surface inline-flex items-center gap-1.5 hover:border-bps-blue/50 text-slate-700 dark:text-slate-200 hover:text-bps-blue text-xs font-semibold px-3 py-2 rounded-xl whitespace-nowrap">
                             <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 shrink-0 text-bps-blue"></i><span class="hidden sm:inline">Mutakhirkan</span>
@@ -1554,7 +1554,7 @@
 
     <script>
         /* =====================================================================
-           1. KONFIGURASI & STATE UTAMA
+1. KONFIGURASI & STATE UTAMA
            ===================================================================== */
         const API_URL = 'https://script.google.com/macros/s/AKfycbz6rjK1i0nCWf9i2ZgH6yblzCdeiz4Cq9hMeKbrEbEZImr5vRUEel8KIP4H2c0UWYMnAA/exec';
         const RUWAI_KEYS = {
@@ -1606,7 +1606,7 @@
         let scrollResumeTimer = null;
 
         /* =====================================================================
-           2. UTILITAS & TEMA
+2. UTILITAS & TEMA
            ===================================================================== */
         function safeCreateIcons() {
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -1701,7 +1701,7 @@
         })();
 
         /* =====================================================================
-           3. AUTENTIKASI & SESI
+3. AUTENTIKASI & SESI
            ===================================================================== */
         function getActiveRuwaiSession() {
             try {
@@ -1769,7 +1769,7 @@
         }
 
         /* =====================================================================
-           4. NAVIGASI SIDEBAR & TAB
+4. NAVIGASI SIDEBAR & TAB
            ===================================================================== */
         function toggleMobileSidebarDropdown() {
             const content = document.getElementById('sidebarCollapsibleContent');
@@ -1828,7 +1828,7 @@
         }
 
         /* =====================================================================
-           5. PENGOLAHAN TANGGAL & PERIODE BULANAN
+5. PENGOLAHAN TANGGAL & PERIODE BULANAN
            ===================================================================== */
         function parseSheetDate(rawVal) {
             if (!rawVal) return { display: '-', sortKey: 0 };
@@ -2044,7 +2044,7 @@
         }
 
         /* =====================================================================
-           6. ANIMASI COUNTER, SPARKLINE & PEMBARUAN UI METRIK
+6. ANIMASI COUNTER, SPARKLINE & PEMBARUAN UI METRIK
            ===================================================================== */
         function animateCounter(elementId, targetValue, duration = 600, decimals = 0) {
             const element = document.getElementById(elementId);
@@ -2491,7 +2491,7 @@
         }
 
         /* =====================================================================
-           7. GRAFIK CHART.JS & EFEK TRAVELING GLOW
+7. GRAFIK CHART.JS & EFEK TRAVELING GLOW
            ===================================================================== */
         function traceBezierPath(ctx, points) {
             ctx.beginPath();
@@ -2788,7 +2788,7 @@
         }
 
         /* =====================================================================
-           8. TABEL KLIPING, FILTER & MODAL RINCIAN
+8. TABEL KLIPING, FILTER & MODAL RINCIAN
            ===================================================================== */
         function renderNewsTable(data) {
             const tbody = document.getElementById('newsTableBody');
@@ -3087,7 +3087,7 @@
         }
 
         /* =====================================================================
-           9. LAPORAN PIMPINAN & UNGGAH SIARAN PERS (BRS)
+9. LAPORAN PIMPINAN & UNGGAH SIARAN PERS (BRS)
            ===================================================================== */
         function toggleCustomDateRange() {
             const preset = document.getElementById('rep-preset').value;
@@ -3345,7 +3345,7 @@
         }
 
         /* =====================================================================
-           10. SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT
+10. SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT
            ===================================================================== */
         function setConnectionStatus(state, text) {
             const pingDot = document.getElementById('apiPingDot');
@@ -3491,7 +3491,7 @@
         }
 
         /* =====================================================================
-           11. BOOTSTRAP APLIKASI
+11. BOOTSTRAP APLIKASI
            ===================================================================== */
         function bootRuwaiDashboard() {
             const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
