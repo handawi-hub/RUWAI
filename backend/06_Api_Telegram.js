@@ -273,9 +273,28 @@ function doGet(e) {
 function doPost(e) {
   let actionName = '';
   try {
-    if (!e?.postData?.contents) throw new Error('Payload POST kosong.');
-    const data = JSON.parse(e.postData.contents);
-    actionName = String(data.action || data.step || '').trim();
+    const param = (e && e.parameter) ? e.parameter : {};
+    let data = {};
+    if (e && e.postData && e.postData.contents) {
+      const rawContents = String(e.postData.contents).trim();
+      if (rawContents.startsWith('{')) {
+        data = JSON.parse(rawContents);
+      } else if (Object.keys(param).length > 0) {
+        data = Object.assign({}, param);
+      } else {
+        data = JSON.parse(rawContents);
+      }
+    } else if (Object.keys(param).length > 0) {
+      data = Object.assign({}, param);
+    } else {
+      throw new Error('Payload POST kosong.');
+    }
+
+    actionName = String(
+      data.action || data.step || data.mode ||
+      param.action || param.step || param.mode || ''
+    ).trim();
+    const token = data.token || data.sessionToken || param.token || param.sessionToken || '';
 
     if (actionName === 'admin_login') {
       return jsonOut_(handleAdminLogin_(data));
@@ -288,14 +307,14 @@ function doPost(e) {
       return jsonOut_(handleEmailAuth_(data));
     }
     if (actionName === 'verify_session') {
-      const verified = getAuthenticatedUser_(data.token || data.sessionToken);
+      const verified = getAuthenticatedUser_(token);
       if (!verified) {
         return jsonOut_({ status: 'invalid', valid: false, error: 'Sesi tidak valid.' });
       }
       return jsonOut_({ status: 'ok', valid: true, email: verified.email, role: verified.role, satker: verified.satker });
     }
 
-    const user = getAuthenticatedUser_(data.token || data.sessionToken);
+    const user = getAuthenticatedUser_(token);
     if (!user) {
       return jsonOut_({ status: 'unauthorized', error: 'Invalid token.' });
     }
@@ -322,9 +341,13 @@ function doPost(e) {
         });
       }
       const pack = generateContentPackBrs(data, user);
+      pack.telegramSent = false;
       if (data.pushTelegram === true || data.pushTelegram === 'true') {
         const tgRes = kirimContentPackTelegram_(pack, user);
-        pack.telegramSent = tgRes.sent;
+        pack.telegramSent = Boolean(tgRes && tgRes.sent);
+        if (!pack.telegramSent && tgRes && tgRes.reason) {
+          pack.telegramError = tgRes.reason;
+        }
       }
       return jsonOut_(pack);
     }
