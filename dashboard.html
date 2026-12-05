@@ -567,7 +567,7 @@
 
     <div id="protectedAppWrapper" class="flex-1 flex flex-col animate-portal-enter">
 
-        <!-- Liquid Glass Header (Proportional Hierarchy + Separated Primary vs Utility Actions) -->
+        <!-- Liquid Glass Header -->
         <header id="mainGlassHeader" class="liquid-glass-header">
             <div class="liquid-glass-spotlight"></div>
             <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -588,9 +588,8 @@
                         </div>
                     </div>
 
-                    <!-- Action Cluster: Primary CTA separated from Utility Controls -->
+                    <!-- Action Cluster -->
                     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                        <!-- Live Status Pill -->
                         <div id="apiStatusBadge" class="hidden xl:flex glass-pill-surface px-3 py-1.5 rounded-xl items-center gap-2 text-xs whitespace-nowrap">
                             <span class="relative flex h-2 w-2 shrink-0">
                                 <span id="apiPingDot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
@@ -599,15 +598,12 @@
                             <span class="text-slate-600">Kliping: <strong id="apiStatusText" class="text-amber-600 font-semibold">Menghubungkan...</strong></span>
                         </div>
 
-                        <!-- Primary CTA -->
                         <a href="virtual-office.html" class="glass-btn-action inline-flex items-center justify-center px-4 py-2 rounded-xl bg-gradient-to-r from-bps-orange to-bps-orangeDark hover:brightness-105 text-white text-xs font-bold whitespace-nowrap shadow-md shadow-bps-orange/25 border border-white/25">
                             <span>Ruang Kerja Humas</span>
                         </a>
 
-                        <!-- Visual Divider -->
                         <span class="hidden sm:inline-block h-6 w-[1px] bg-slate-300/75 dark:bg-slate-700/80"></span>
 
-                        <!-- Utility Controls Group -->
                         <div class="flex items-center gap-1.5">
                             <button onclick="fetchLiveMonitoringData(true)" id="syncBtn" title="Mutakhirkan Data Kliping" class="glass-btn-action glass-pill-surface inline-flex items-center gap-1.5 hover:border-bps-blue/50 text-slate-600 dark:text-slate-300 hover:text-bps-blue text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl whitespace-nowrap">
                                 <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 shrink-0 text-bps-blue"></i><span class="hidden lg:inline">Mutakhirkan</span>
@@ -652,7 +648,7 @@
                             </div>
                         </button>
 
-                        <!-- MENU SIDEBAR TERKELOMPOK (2 KATEGORI FUNGSIONAL) -->
+                        <!-- MENU SIDEBAR TERKELOMPOK -->
                         <div id="sidebarCollapsibleContent" class="hidden md:block space-y-3 mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 md:mt-0 md:pt-0 md:border-t-0">
                             <nav class="relative z-10 space-y-3" id="navTabs">
                                 <!-- Kelompok 1: Analitik & Citra -->
@@ -748,13 +744,13 @@
                 <!-- RIGHT MAIN CONTENT AREA -->
                 <main class="flex-1 min-w-0 w-full space-y-4 lg:space-y-5">
 
-                    <!-- TAB 1: RINGKASAN EKSEKUTIF (ABOVE-THE-FOLD HERO + 4 KPI CARDS) -->
+                    <!-- TAB 1: RINGKASAN EKSEKUTIF -->
                     <div id="section-dashboard" class="space-y-4 lg:space-y-5 section-fade-in">
-                        <!-- Compact, High-Authority Hero Card -->
+                        <!-- Hero Card (Clean Single-Row Top Bar) -->
                         <div id="heroHotIssue" class="hero-card-gradient rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden">
                             <div class="relative z-10">
                                 <!-- Top Bar: Badges + Period Selector -->
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
                                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                         <span class="px-2.5 py-0.5 bg-white/15 border border-white/20 rounded-full text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
                                             <i data-lucide="flame" class="w-3.5 h-3.5 text-bps-orange"></i>
@@ -765,10 +761,10 @@
                                             <span>Pemantauan Aktif</span>
                                         </span>
                                         <span id="hotIssueCount" class="px-2.5 py-0.5 bg-bps-orange/90 border border-white/20 rounded-full text-[11px] font-bold tabular-nums shadow-sm">0 liputan</span>
-                                       </div>
+                                    </div>
 
                                     <div class="flex items-center gap-2">
-                                        <label for="heroMonthFilter" class="text-[11px] font-semibold text-sky-200 hidden xl:inline">Periode:</label>
+                                        <label for="heroMonthFilter" class="text-[11px] font-semibold text-sky-200 hidden lg:inline">Periode:</label>
                                         <div class="relative">
                                             <select id="heroMonthFilter" onchange="onGlobalMonthChange(this.value)" aria-label="Pilih Bulan Pemantauan Isu" class="hero-month-select text-xs font-bold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-300 cursor-pointer appearance-none shadow-sm">
                                                 <option value="CURRENT">Bulan Berjalan (Aktif)</option>
@@ -807,7 +803,7 @@
                             </div>
                         </div>
 
-                        <!-- KPI GRID 4 CARDS (CALIBRATED COMPACT PROPORTIONS) -->
+                        <!-- KPI GRID 4 CARDS -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 lg:gap-4 items-stretch">
                             <div id="card-total" onclick="filterByCard('total')" class="glass-card glass-card-interactive p-4 rounded-2xl hover:border-bps-blue/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
                                 <div class="kpi-tooltip" id="tooltip-total">Rincian: 0 berita dari 0 media</div>
@@ -1595,7 +1591,7 @@
 
     <script>
         /* =====================================================================
-1. KONFIGURASI & STATE UTAMA
+           1. KONFIGURASI & STATE UTAMA
            ===================================================================== */
         const API_URL = 'https://script.google.com/macros/s/AKfycbz6rjK1i0nCWf9i2ZgH6yblzCdeiz4Cq9hMeKbrEbEZImr5vRUEel8KIP4H2c0UWYMnAA/exec';
         const RUWAI_KEYS = {
@@ -1639,7 +1635,6 @@
         let activeModalTopicName = '';
         let selectedMonthKey = 'CURRENT';
 
-        // State animasi traveling glow chart
         let pulseAnimFrameId = null;
         let pulseProgress = 0;
         let isTrendChartVisible = true;
@@ -1647,7 +1642,7 @@
         let scrollResumeTimer = null;
 
         /* =====================================================================
-2. UTILITAS & TEMA
+           2. UTILITAS & TEMA
            ===================================================================== */
         function safeCreateIcons() {
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -1742,7 +1737,7 @@
         })();
 
         /* =====================================================================
-3. AUTENTIKASI & SESI
+           3. AUTENTIKASI & SESI
            ===================================================================== */
         function getActiveRuwaiSession() {
             try {
@@ -1810,7 +1805,7 @@
         }
 
         /* =====================================================================
-4. NAVIGASI SIDEBAR & TAB
+           4. NAVIGASI SIDEBAR & TAB
            ===================================================================== */
         function toggleMobileSidebarDropdown() {
             const content = document.getElementById('sidebarCollapsibleContent');
@@ -1869,7 +1864,7 @@
         }
 
         /* =====================================================================
-5. PENGOLAHAN TANGGAL & PERIODE BULANAN
+           5. PENGOLAHAN TANGGAL & PERIODE BULANAN
            ===================================================================== */
         function parseSheetDate(rawVal) {
             if (!rawVal) return { display: '-', sortKey: 0 };
@@ -2085,7 +2080,7 @@
         }
 
         /* =====================================================================
-6. ANIMASI COUNTER, SPARKLINE & PEMBARUAN UI METRIK
+           6. ANIMASI COUNTER, SPARKLINE & PEMBARUAN UI METRIK
            ===================================================================== */
         function animateCounter(elementId, targetValue, duration = 600, decimals = 0) {
             const element = document.getElementById(elementId);
@@ -2163,9 +2158,11 @@
                 : 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30 tabular-nums';
         }
 
-        const periodBadge = document.getElementById('hotIssuePeriodBadge');
-            if (periodBadge) {
-                periodBadge.innerHTML = `<i data-lucide="calendar-clock" class="w-3 h-3 text-sky-300"></i><span>${ctx.periodLabel} (${ctx.dateSpanStr})</span>`;
+        function updateHotIssue(scopedData, ctx) {
+            const liveBadge = document.getElementById('heroLiveStreamBadge');
+            if (liveBadge) {
+                liveBadge.classList.toggle('hidden', !ctx.isCurrentMonth);
+                liveBadge.classList.toggle('inline-flex', ctx.isCurrentMonth);
             }
 
             if (!scopedData || scopedData.length === 0) {
@@ -2478,7 +2475,6 @@
             updateTopicTrending(scopedData, ctx);
             document.getElementById('dateRangeText').innerText = ctx.dateSpanStr;
 
-            // Agregasi grafik & sparkline
             const chronological = [...scopedData].sort((a, b) => a.sortKey - b.sortKey);
             const dateGroups = {};
             chronological.forEach(item => {
@@ -2525,7 +2521,7 @@
         }
 
         /* =====================================================================
-7. GRAFIK CHART.JS & EFEK TRAVELING GLOW
+           7. GRAFIK CHART.JS & EFEK TRAVELING GLOW
            ===================================================================== */
         function traceBezierPath(ctx, points) {
             ctx.beginPath();
@@ -2552,7 +2548,7 @@
                     const t = span > 0 ? (targetX - p0.x) / span : 0;
                     if (p1.cp1x !== undefined && p0.cp2x !== undefined) {
                         const mt = 1 - t;
-                        return (mt ** 3) * p0.y + 3 * (mt ** 2) * t * p0.cp2y + 3 * mt * (t ** 2) * p1.cp1y + (t ** 3) * p1.y;
+                        return (mt ** 3) * p0.y + 3 * (mt ** 2) * t * p0.cp2y + 3 * mt * (t ** 2) * p1.cp1y + (t ** 3) p1.y;
                     }
                     return p0.y + (p1.y - p0.y) * t;
                 }
@@ -2822,7 +2818,7 @@
         }
 
         /* =====================================================================
-8. TABEL KLIPING, FILTER & MODAL RINCIAN
+           8. TABEL KLIPING, FILTER & MODAL RINCIAN
            ===================================================================== */
         function renderNewsTable(data) {
             const tbody = document.getElementById('newsTableBody');
@@ -3121,7 +3117,7 @@
         }
 
         /* =====================================================================
-9. LAPORAN PIMPINAN & UNGGAH SIARAN PERS (BRS)
+           9. LAPORAN PIMPINAN & UNGGAH SIARAN PERS (BRS)
            ===================================================================== */
         function toggleCustomDateRange() {
             const preset = document.getElementById('rep-preset').value;
@@ -3379,7 +3375,7 @@
         }
 
         /* =====================================================================
-10. SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT
+           10. SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT
            ===================================================================== */
         function setConnectionStatus(state, text) {
             const pingDot = document.getElementById('apiPingDot');
@@ -3525,7 +3521,7 @@
         }
 
         /* =====================================================================
-11. BOOTSTRAP APLIKASI
+           11. BOOTSTRAP APLIKASI
            ===================================================================== */
         function bootRuwaiDashboard() {
             const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
@@ -3568,6 +3564,8 @@
             })
             .catch(() => {});
         }
+
+        window.addEventListener('load', safeCreateIcons);
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', bootRuwaiDashboard);
