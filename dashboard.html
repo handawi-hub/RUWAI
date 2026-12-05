@@ -8,37 +8,15 @@
     <title>RUWAI - Portal Kehumasan &amp; Pemantauan Pemberitaan BPS Provinsi Lampung</title>
 
     <!-- GUARD TOKEN AWAL (INSTAN SEBELUM RENDER BODY) -->
+    <script src="assets/js/auth-guard.js"></script>
+    <script src="assets/js/api-client.js"></script>
     <script>
-        (function earlyRuwaiAuthGuard() {
-            const LOGIN_PAGE = 'index.html';
-            function redirectToLogin() {
-                try {
-                    const currentFile = window.location.pathname.split('/').pop() || 'dashboard.html';
-                    window.location.replace(`${LOGIN_PAGE}?next=${encodeURIComponent(currentFile)}`);
-                } catch (_) {
-                    window.location.replace(LOGIN_PAGE);
-                }
-            }
-            try {
-                const token = (localStorage.getItem('ruwai_token') || '').trim();
-                const email = (localStorage.getItem('ruwai_email') || '').trim().toLowerCase();
-                if (!token || !email || !/^[a-z0-9._%+-]+@bps\.go\.id$/.test(email)) {
-                    redirectToLogin();
-                    return;
-                }
-                const role = (localStorage.getItem('ruwai_role') || 'viewer').trim().toLowerCase();
-                const satker = (localStorage.getItem('ruwai_satker') || '1800').trim();
-                window.__RUWAI_SESSION__ = {
-                    token,
-                    email,
-                    role,
-                    satker,
-                    isAdmin: ['superadmin', 'admin', 'admin_utama'].includes(role)
-                };
-            } catch (_) {
-                redirectToLogin();
-            }
-        })();
+        if (window.RuwaiAuth) {
+            window.RuwaiAuth.enforcePreRenderGuard({
+                loginPage: 'index.html',
+                fallbackNext: 'dashboard.html'
+            });
+        }
     </script>
 
     <!-- Preconnect & Assets -->
@@ -87,30 +65,8 @@
         })();
     </script>
 
+    <link rel="stylesheet" href="assets/css/ruwai-shared.css">
     <style>
-        :root {
-            --glass-bg: rgba(255, 255, 255, 0.86);
-            --glass-bg-elevated: rgba(255, 255, 255, 0.92);
-            --glass-border: rgba(255, 255, 255, 0.96);
-            --glass-border-subtle: rgba(148, 163, 184, 0.22);
-            --glass-shadow: 0 10px 28px -12px rgba(6, 24, 46, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
-            --glass-shadow-hover: 0 18px 36px -14px rgba(0, 143, 213, 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 1);
-        }
-
-        html.dark {
-            --glass-bg: rgba(15, 23, 42, 0.84);
-            --glass-bg-elevated: rgba(15, 23, 42, 0.92);
-            --glass-border: rgba(255, 255, 255, 0.09);
-            --glass-border-subtle: rgba(51, 65, 85, 0.52);
-            --glass-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.52), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-            --glass-shadow-hover: 0 18px 36px -12px rgba(0, 143, 213, 0.24), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
-        }
-
-        html {
-            scroll-behavior: smooth;
-            -webkit-tap-highlight-color: transparent;
-        }
-
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #EEF3F9;
@@ -152,24 +108,6 @@
         }
         .animate-portal-enter { animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         .section-fade-in { animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-        .tabular-nums { font-variant-numeric: tabular-nums; }
-
-        /* PILL WARNA HIJAU BPS (#68B92E) */
-        .bps-green-pill {
-            background: linear-gradient(135deg, rgba(104, 185, 46, 0.18) 0%, rgba(85, 155, 35, 0.12) 100%);
-            border: 1px solid rgba(104, 185, 46, 0.42);
-            color: #46831A;
-            box-shadow: 0 2px 8px -2px rgba(104, 185, 46, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-        }
-        html.dark .bps-green-pill {
-            background: linear-gradient(135deg, rgba(104, 185, 46, 0.24) 0%, rgba(85, 155, 35, 0.16) 100%);
-            border: 1px solid rgba(163, 230, 53, 0.45);
-            color: #BEF264;
-            box-shadow: 0 2px 10px -2px rgba(104, 185, 46, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        }
 
         /* TOMBOL RUANG KERJA Virtual: SHADE GLASS + EDGE GLOW */
         @keyframes workspaceEdgeGlow {
@@ -586,18 +524,6 @@
                 opacity: 1;
                 transform: translateX(-50%) translateY(0);
             }
-        }
-
-        /* GLASS MODAL */
-        .glass-modal-panel {
-            background: rgba(255, 255, 255, 0.96);
-            border: 1px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 25px 50px -12px rgba(6, 24, 46, 0.28);
-        }
-        html.dark .glass-modal-panel {
-            background: rgba(15, 23, 42, 0.96);
-            border: 1px solid rgba(51, 65, 85, 0.85);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
         }
 
         /* DARK MODE UTILITY OVERRIDES */
@@ -1668,16 +1594,8 @@
         /* =====================================================================
            1. KONFIGURASI & STATE UTAMA
            ===================================================================== */
-        const API_URL = 'https://script.google.com/macros/s/AKfycbz6rjK1i0nCWf9i2ZgH6yblzCdeiz4Cq9hMeKbrEbEZImr5vRUEel8KIP4H2c0UWYMnAA/exec';
-        const RUWAI_KEYS = {
-            loginPage: 'index.html',
-            token: 'ruwai_token',
-            email: 'ruwai_email',
-            role: 'ruwai_role',
-            satker: 'ruwai_satker',
-            session: 'ruwai_session',
-            cacheNews: 'ruwai_cached_news_v1'
-        };
+        const API_URL = window.RuwaiApi.DEFAULT_ENDPOINT;
+        const RUWAI_KEYS = window.RuwaiAuth.KEYS;
         const START_MONITORING_TS = new Date(2026, 0, 1).getTime();
         const ALL_TAB_SECTIONS = ['dashboard', 'insights', 'media-partner', 'reputasi', 'topik', 'laporan', 'news', 'brs', 'bridge'];
         const TAB_LABELS = {
@@ -1815,24 +1733,16 @@
            3. AUTENTIKASI & SESI
            ===================================================================== */
         function getActiveRuwaiSession() {
-            try {
-                const token = (localStorage.getItem(RUWAI_KEYS.token) || '').trim();
-                const email = (localStorage.getItem(RUWAI_KEYS.email) || '').trim().toLowerCase();
-                if (!token || !email || !/^[a-z0-9._%+-]+@bps\.go\.id$/.test(email)) return null;
-                const role = (localStorage.getItem(RUWAI_KEYS.role) || 'viewer').trim().toLowerCase();
-                const satker = (localStorage.getItem(RUWAI_KEYS.satker) || '1800').trim();
-                return { token, email, role, satker, isAdmin: ['superadmin', 'admin', 'admin_utama'].includes(role) };
-            } catch (_) {
-                return null;
-            }
+            return window.RuwaiAuth.readSession();
         }
 
         function applyAdminVisibility(isAdmin) {
-            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
-            if (!isAdmin) {
-                const bridgeSection = document.getElementById('section-bridge');
-                if (bridgeSection && !bridgeSection.classList.contains('hidden')) switchTab('dashboard');
-            }
+            window.RuwaiAuth.applyAdminVisibility(isAdmin, {
+                onNonAdmin: () => {
+                    const bridgeSection = document.getElementById('section-bridge');
+                    if (bridgeSection && !bridgeSection.classList.contains('hidden')) switchTab('dashboard');
+                }
+            });
         }
 
         function hydrateFromLocalCache() {
@@ -1872,10 +1782,7 @@
 
         function logoutSession() {
             if (pulseAnimFrameId) cancelAnimationFrame(pulseAnimFrameId);
-            try {
-                [RUWAI_KEYS.token, RUWAI_KEYS.email, RUWAI_KEYS.role, RUWAI_KEYS.satker, RUWAI_KEYS.session, 'bps_lampung_admin_mode']
-                    .forEach(k => localStorage.removeItem(k));
-            } catch (_) {}
+            window.RuwaiAuth.clearSession();
             window.location.replace(RUWAI_KEYS.loginPage);
         }
 
@@ -3246,20 +3153,12 @@
             safeCreateIcons();
 
             try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'generateExecutiveReport',
-                        token: session.token,
-                        sessionToken: session.token,
-                        email: session.email,
-                        satker: session.satker,
-                        preset, startDate, endDate, sentimen, topik, format
-                    })
-                });
-                const result = await response.json();
-                if (result && (result.unauthorized || result.status === 'unauthorized')) { logoutSession(); return; }
+                const result = await window.RuwaiApi.generateExecutiveReport(
+                    session,
+                    { preset, startDate, endDate, sentimen, topik, format },
+                    { endpoint: API_URL, onUnauthorized: logoutSession }
+                );
+                if (window.RuwaiApi.isUnauthorizedResponse(result)) return;
                 if (result.status !== 'success') throw new Error(result.error || 'Gagal menyusun laporan pimpinan.');
 
                 const safeUrl = resolveReportDownloadUrl(result, format);
@@ -3362,24 +3261,18 @@
             showUploadInProgressModal();
 
             try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'uploadBrs',
-                        token: session.token,
-                        sessionToken: session.token,
-                        email: session.email,
-                        satker: session.satker,
+                const result = await window.RuwaiApi.uploadBrs(
+                    session,
+                    {
                         filename: selectedFileMeta.name,
                         mimeType: selectedFileMeta.type,
                         fileData: selectedFileBase64
-                    })
-                });
-                const result = await response.json();
+                    },
+                    { endpoint: API_URL, onUnauthorized: logoutSession }
+                );
                 document.getElementById('successUploadModal-progress')?.remove();
 
-                if (result && (result.unauthorized || result.status === 'unauthorized')) { logoutSession(); return; }
+                if (window.RuwaiApi.isUnauthorizedResponse(result)) return;
                 if (result.status === 'success' || result.fileUrl || result.docUrl) {
                     document.getElementById('uploadActionArea').classList.add('hidden');
                     document.getElementById('brsFileInput').value = '';
@@ -3494,17 +3387,13 @@
                 setInterval(() => fetchLiveMonitoringData(false), 30000);
             }
 
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000);
-
             try {
-                const url = `${API_URL}?token=${encodeURIComponent(session.token)}&sessionToken=${encodeURIComponent(session.token)}&email=${encodeURIComponent(session.email)}&satker=${encodeURIComponent(session.satker)}`;
-                const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
-                clearTimeout(timeoutId);
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-                const rawData = await response.json();
-                if (rawData && (rawData.unauthorized === true || rawData.status === 'unauthorized')) { logoutSession(); return; }
+                const rawData = await window.RuwaiApi.fetchMonitoring(session, {
+                    endpoint: API_URL,
+                    timeoutMs: 15000,
+                    onUnauthorized: logoutSession
+                });
+                if (window.RuwaiApi.isUnauthorizedResponse(rawData)) return;
                 if (!Array.isArray(rawData)) throw new Error(rawData.error || 'Format data kliping tidak sesuai');
 
                 const prevCount = allNewsData.length;
@@ -3543,7 +3432,6 @@
                     showToast(`+${allNewsData.length - prevCount} kliping berita baru masuk ke portal!`);
                 }
             } catch (err) {
-                clearTimeout(timeoutId);
                 console.error('Error fetch sheets:', err);
                 const errMsg = err.name === 'AbortError' ? 'Batas Waktu Koneksi (15 detik)' : err.message;
                 setConnectionStatus('error', 'Terputus');
@@ -3559,17 +3447,14 @@
             if (!session || isFetchingAgents) return;
 
             isFetchingAgents = true;
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 12000);
 
             try {
-                const url = `${API_URL}?mode=agents&token=${encodeURIComponent(session.token)}&sessionToken=${encodeURIComponent(session.token)}&email=${encodeURIComponent(session.email)}`;
-                const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
-                clearTimeout(timeoutId);
-                if (!response.ok) return;
-
-                const data = await response.json();
-                if (data && (data.unauthorized === true || data.status === 'unauthorized')) { logoutSession(); return; }
+                const data = await window.RuwaiApi.fetchAgents(session, {
+                    endpoint: API_URL,
+                    timeoutMs: 12000,
+                    onUnauthorized: logoutSession
+                });
+                if (window.RuwaiApi.isUnauthorizedResponse(data)) return;
 
                 if (Array.isArray(data.agents)) {
                     data.agents.forEach(agent => {
@@ -3592,7 +3477,6 @@
                     });
                 }
             } catch (e) {
-                clearTimeout(timeoutId);
                 console.error('Gagal memuat status unit:', e);
             } finally {
                 isFetchingAgents = false;
@@ -3612,33 +3496,20 @@
 
             unlockPortal(session);
 
-            fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    action: 'verify_session',
-                    token: session.token,
-                    sessionToken: session.token,
-                    email: session.email
-                })
-            })
-            .then(res => res.ok ? res.json() : null)
+            window.RuwaiApi.verifySession(session, { endpoint: API_URL })
             .then(check => {
                 if (!check) return;
                 if (check.error && /unknown|invalid action|tidak dikenal/i.test(String(check.error))) return;
-                if (check.unauthorized === true || check.status === 'unauthorized' || check.status === 'expired') {
+                if (window.RuwaiApi.isUnauthorizedResponse(check)) {
                     console.warn('[RUWAI Auth] Sesi ditolak server:', check);
                     logoutSession();
                     return;
                 }
                 if (check.role) {
-                    const freshRole = String(check.role).trim().toLowerCase();
-                    const freshSatker = String(check.satker || session.satker).trim();
-                    localStorage.setItem(RUWAI_KEYS.role, freshRole);
-                    localStorage.setItem(RUWAI_KEYS.satker, freshSatker);
-                    applyAdminVisibility(['superadmin', 'admin', 'admin_utama'].includes(freshRole));
+                    const updated = window.RuwaiAuth.updateStoredRole(check.role, check.satker || session.satker);
+                    applyAdminVisibility(updated.isAdmin);
                     const userBadge = document.getElementById('userSessionBadge');
-                    if (userBadge) userBadge.textContent = `${session.email.split('@')[0]} • Satker ${freshSatker}`;
+                    if (userBadge) userBadge.textContent = `${session.email.split('@')[0]} • Satker ${updated.satker}`;
                 }
             })
             .catch(() => {});

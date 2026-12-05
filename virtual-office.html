@@ -9,14 +9,14 @@
   <!-- Three.js & OrbitControls untuk 3D Creative Studio Semi-Outdoor -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="assets/js/auth-guard.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <link rel="stylesheet" href="assets/css/ruwai-shared.css" />
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #faf8f5;
       color: #1e293b;
-    }
-    .font-mono-code {
-      font-family: 'JetBrains Mono', monospace;
     }
     #canvasContainer {
       position: relative;
@@ -33,11 +33,6 @@
       #canvasContainer {
         height: 420px;
       }
-    }
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 232, 240, 0.9);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -322,23 +317,22 @@
     // =========================================================================
     // 1. GATE AUTENTIKASI TERINTEGRASI DENGAN RUWAI (INDEX.HTML & DASHBOARD.HTML)
     // =========================================================================
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbz6rjK1i0nCWf9i2ZgH6yblzCdeiz4Cq9hMeKbrEbEZImr5vRUEel8KIP4H2c0UWYMnAA/exec';
+    const DEFAULT_API_URL = window.RuwaiApi.DEFAULT_ENDPOINT;
     const STORAGE_KEY = 'bps_lampung_virtual_office_api';
     let isVoBooted = false;
 
     function getSessionToken() {
+      const s = window.RuwaiAuth.readSession();
+      if (s && s.token) return s.token;
       return (
-        localStorage.getItem('ruwai_token') ||
-        sessionStorage.getItem('ruwai_token') ||
+        localStorage.getItem(window.RuwaiAuth.KEYS.token) ||
+        sessionStorage.getItem(window.RuwaiAuth.KEYS.token) ||
         ''
       ).trim();
     }
 
     function clearRuwaiSession() {
-      ['ruwai_token', 'ruwai_email', 'ruwai_role', 'ruwai_name', 'bps_lampung_admin_mode'].forEach((k) => {
-        localStorage.removeItem(k);
-        sessionStorage.removeItem(k);
-      });
+      window.RuwaiAuth.clearSession();
     }
 
     function unlockVirtualOffice(sessionData) {
@@ -350,9 +344,8 @@
         userBadge.textContent = `${sessionData.email} (${sessionData.roleLabel})`;
       }
 
-      if (sessionData.isAdmin || localStorage.getItem('bps_lampung_admin_mode') === 'true') {
-        document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
-      }
+      const isAdmin = Boolean(sessionData.isAdmin || localStorage.getItem(window.RuwaiAuth.KEYS.adminMode) === 'true');
+      window.RuwaiAuth.applyAdminVisibility(isAdmin);
 
       if (!isVoBooted) {
         isVoBooted = true;
@@ -3088,18 +3081,30 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      const ruwaiToken = getSessionToken();
-      const ruwaiEmail = (localStorage.getItem('ruwai_email') || sessionStorage.getItem('ruwai_email') || '').trim();
-      const ruwaiRole = (localStorage.getItem('ruwai_role') || sessionStorage.getItem('ruwai_role') || 'viewer').toLowerCase();
+      const session = window.RuwaiAuth.readSession({ minTokenLength: 16 });
+      if (session) {
+        unlockVirtualOffice(session);
 
-      if (ruwaiToken && ruwaiToken.length >= 16) {
-        const isAdmin = ruwaiRole === 'admin' || ruwaiRole === 'superadmin';
-        unlockVirtualOffice({
-          email: ruwaiEmail || 'humas@bps.go.id',
-          role: ruwaiRole,
-          roleLabel: isAdmin ? 'Admin' : (ruwaiRole === 'editor' ? 'Editor Humas' : 'Viewer'),
-          isAdmin
-        });
+        window.RuwaiApi.verifySession(session, { endpoint: DEFAULT_API_URL })
+          .then((check) => {
+            if (!check) return;
+            if (check.error && /unknown|invalid action|tidak dikenal/i.test(String(check.error))) return;
+            if (window.RuwaiApi.isUnauthorizedResponse(check)) {
+              clearRuwaiSession();
+              window.RuwaiAuth.redirectToLogin({
+                loginPage: 'index.html',
+                fallbackNext: 'virtual-office.html'
+              });
+              return;
+            }
+            if (check.role) {
+              const updated = window.RuwaiAuth.updateStoredRole(check.role, check.satker || session.satker);
+              window.RuwaiAuth.applyAdminVisibility(updated.isAdmin);
+              const userBadge = document.getElementById('voUserBadge');
+              if (userBadge) userBadge.textContent = `${session.email} (${updated.roleLabel})`;
+            }
+          })
+          .catch(() => {});
         return;
       }
 
@@ -3108,7 +3113,10 @@
         statusText.textContent = 'Sesi login tidak ditemukan atau telah berakhir. Mengalihkan ke halaman login RUWAI...';
       }
       setTimeout(() => {
-        window.location.replace('index.html?next=virtual-office.html');
+        window.RuwaiAuth.redirectToLogin({
+          loginPage: 'index.html',
+          fallbackNext: 'virtual-office.html'
+        });
       }, 650);
     });
 
@@ -3229,26 +3237,13 @@
     }
 
     function normalizeApiUrl(rawUrl) {
-      let url = (rawUrl || '').trim();
-      if (!url) return '';
-      if (url.includes('/edit')) {
-        url = url.replace(/\/edit(\?.*)?$/, '/exec');
-      }
-      if (url.includes('script.google.com/macros/s/') && !url.includes('/exec')) {
-        const [base, query] = url.split('?');
-        url = base.replace(/\/+$/, '') + '/exec' + (query ? '?' + query : '');
-      }
-      const [baseUrl, queryString] = url.split('?');
-      const params = new URLSearchParams(queryString || '');
-      params.set('mode', 'agents');
-
+      const normalized = window.RuwaiApi.normalizeEndpoint(rawUrl, '');
+      if (!normalized) return '';
       const sessionToken = getSessionToken();
-      if (sessionToken) {
-        params.set('token', sessionToken);
-      } else {
-        params.delete('token');
-      }
-      return `${baseUrl}?${params.toString()}`;
+      return window.RuwaiApi.buildUrl(normalized, {
+        mode: 'agents',
+        token: sessionToken || undefined
+      });
     }
 
     function openApiModal() { document.getElementById('apiModal').classList.remove('hidden'); }
@@ -3280,32 +3275,30 @@
     let consecutiveSyncErrors = 0;
 
     async function fetchAgentStateOnce(url) {
-      const currentToken = getSessionToken();
+      const session = window.RuwaiAuth.readSession();
+      const currentToken = (session && session.token) || getSessionToken();
       if (!url || !currentToken) return;
       if (isFetchingAgentState) return;
       isFetchingAgentState = true;
 
       // Selalu sinkronkan query token terbaru dari localStorage/sessionStorage
-      const requestUrl = normalizeApiUrl(url.split('?')[0]);
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      const baseEndpoint = url.split('?')[0];
 
       try {
-        const res = await fetch(requestUrl, { signal: controller.signal, cache: 'no-cache' });
-        clearTimeout(timeoutId);
+        const data = await window.RuwaiApi.fetchAgents(
+          session || { token: currentToken, email: '' },
+          { endpoint: baseEndpoint, timeoutMs: 12000 }
+        );
 
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} (${res.statusText || 'Error'})`);
-        }
-
-        const data = await res.json();
-        if (data.status === 'unauthorized') {
+        if (window.RuwaiApi.isUnauthorizedResponse(data)) {
           addLog('Sesi RUWAI kedaluwarsa atau tidak valid. Mengarahkan ke halaman login...', 'error');
           if (pollingInterval) clearInterval(pollingInterval);
           clearRuwaiSession();
           setTimeout(() => {
-            window.location.replace('index.html?next=virtual-office.html');
+            window.RuwaiAuth.redirectToLogin({
+              loginPage: 'index.html',
+              fallbackNext: 'virtual-office.html'
+            });
           }, 900);
           return;
         }
@@ -3334,7 +3327,6 @@
           addLog('Respon API Bridge: ' + data.error, 'error');
         }
       } catch (err) {
-        clearTimeout(timeoutId);
         consecutiveSyncErrors++;
 
         const isAbort = err.name === 'AbortError';
