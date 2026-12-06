@@ -4063,6 +4063,8 @@
 
                 const tps = Array.isArray(c.talking_points) ? c.talking_points : [];
                 const links = Array.isArray(c.daftar_link) ? c.daftar_link : [];
+                const clusterKey = c.cluster_id || String(idx);
+                const isOpen = (window.openIssueClusterIds instanceof Set) && window.openIssueClusterIds.has(clusterKey);
 
                 const tpHtml = tps.length > 0
                     ? tps.map((tp, i) => `<li class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"><span class="font-bold text-[#2D95CA] mr-1">${i + 1}.</span>${escapeIssueHtml_(tp)}</li>`).join('')
