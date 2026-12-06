@@ -4111,15 +4111,15 @@
                         </div>
 
                         <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70">
-                            <button type="button" onclick="toggleIssueAccordion(${idx})" class="w-full flex items-center justify-between text-xs font-bold text-[#2D95CA] hover:text-[#237aa8] py-1 cursor-pointer">
+                            <button type="button" onclick="toggleIssueAccordion(${idx}, event)" class="w-full flex items-center justify-between text-xs font-bold text-[#2D95CA] hover:text-[#237aa8] py-1 cursor-pointer">
                                 <span class="inline-flex items-center gap-1.5">
                                     <i data-lucide="message-square-quote" class="w-3.5 h-3.5"></i>
                                     Talking Points Pimpinan &amp; Sumber (${links.length})
                                 </span>
-                                <i id="issue-chevron-${idx}" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+                                <i id="issue-chevron-${idx}" data-lucide="chevron-down" class="w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
                             </button>
 
-                            <div id="issue-accordion-${idx}" class="hidden mt-2.5 space-y-3 bg-slate-50/80 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/60">
+                            <div id="issue-accordion-${idx}" class="${isOpen ? '' : 'hidden'} mt-2.5 space-y-3 bg-slate-50/80 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/60">
                                 <div>
                                     <div class="flex items-center justify-between gap-2 mb-1.5">
                                         <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">3 Poin Talking Points Pimpinan</span>
