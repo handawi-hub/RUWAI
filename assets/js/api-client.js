@@ -224,6 +224,30 @@
         return requestPost('generateContentPackBrs', payload, Object.assign({}, opts, { session }));
     }
 
+    function fetchIssueClusters(sessionArg, options) {
+        const opts = options || {};
+        const session = resolveSession(sessionArg);
+        if (!session) return Promise.reject(new Error('Sesi RUWAI tidak ditemukan.'));
+        return requestGet(Object.assign({ timeoutMs: 15000 }, opts, {
+            params: Object.assign({
+                mode: 'issues',
+                token: session.token,
+                sessionToken: session.token,
+                email: session.email
+            }, opts.params || {})
+        }));
+    }
+
+    function triggerRefreshIssues(sessionArg, payload, options) {
+        const opts = options || {};
+        const session = resolveSession(sessionArg);
+        if (!session) {
+            handleUnauthorized({ status: 'unauthorized', error: 'Sesi RUWAI tidak ditemukan.' }, opts);
+            return Promise.reject(new Error('Sesi RUWAI tidak ditemukan.'));
+        }
+        return requestPost('refreshIssues', payload || {}, Object.assign({ timeoutMs: 90000 }, opts, { session }));
+    }
+
     const RuwaiApiInstance = Object.freeze({
         DEFAULT_ENDPOINT,
         getConfiguredEndpoint,
@@ -234,6 +258,8 @@
         requestPost,
         fetchMonitoring,
         fetchAgents,
+        fetchIssueClusters,
+        triggerRefreshIssues,
         verifyAdmin,
         verifySession,
         uploadBrs,

@@ -172,7 +172,7 @@ function tesKirimTelegram() {
   const sample = [{
     row: [
       Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'dd/MM/yyyy'),
-      'Tes Koneksi Bot RUWAI BPS Provinsi Lampung v7.1.1',
+      'Tes Koneksi Bot RUWAI BPS Provinsi Lampung v7.2.0',
       'Sistem Monitoring Internal',
       'https://handawi-hub.github.io/RUWAI/',
       'SENTIMEN: Positif'
@@ -241,10 +241,22 @@ function doGet(e) {
 
       return jsonOut_({
         status: 'ok',
+        version: 'v7.2.0',
         user,
         agents,
         recentNews,
-        latestBrs: getLatestBrsFromSheet(ss)
+        latestBrs: getLatestBrsFromSheet(ss),
+        issueClusters: getIssueClustersFromSheet_(ss, 10)
+      });
+    }
+
+    if (mode === 'issues') {
+      const clusters = getIssueClustersFromSheet_(ss, 20);
+      return jsonOut_({
+        status: 'ok',
+        version: 'v7.2.0',
+        updatedAt: clusters.length > 0 ? clusters[0].updated_at : '-',
+        clusters: clusters
       });
     }
 
@@ -352,11 +364,18 @@ function doPost(e) {
       return jsonOut_(pack);
     }
 
+    if (actionName === 'refreshIssues') {
+      const hasil = analisisKlasterIsu({ triggeredBy: user.email, silentIfNormal: false });
+      return jsonOut_(hasil);
+    }
+
     return jsonOut_({ status: 'error', error: 'Aksi tidak dikenali: ' + actionName });
   } catch (err) {
     Logger.log('Error doPost [' + actionName + ']: ' + err);
     if (actionName === 'generateExecutiveReport') {
       updateAgentStatus('auditor', 'ERROR', 'Gagal menyusun laporan: ' + err.message, '-');
+    } else if (actionName === 'refreshIssues') {
+      updateAgentStatus('auditor', 'ERROR', 'Gagal menganalisis klaster isu: ' + err.message, '-');
     } else if (actionName === 'uploadBrs') {
       updateAgentStatus('drafter', 'ERROR', 'Gagal menyusun BRS: ' + err.message, '-');
     } else if (actionName === 'generateContentPackBrs') {

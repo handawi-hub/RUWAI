@@ -55,11 +55,21 @@ function tarikBeritaOtomatis(opsi) {
     Logger.log('⏭️ Dilewati: proses crawler/antrean lain masih berjalan.');
     return 0;
   }
+  let jumlahBaru = 0;
   try {
-    return jalankanCrawler_(getTargetSpreadsheet_(), startMs, opt);
+    jumlahBaru = jalankanCrawler_(getTargetSpreadsheet_(), startMs, opt);
   } finally {
     lock.releaseLock();
   }
+
+  if (jumlahBaru > 0) {
+    try {
+      analisisKlasterIsu({ silentIfNormal: true, skipTelegram: opt.tanpaTelegram });
+    } catch (radarErr) {
+      Logger.log('⚠️ Issue Radar pasca-crawling dilewati: ' + radarErr.message);
+    }
+  }
+  return jumlahBaru;
 }
 
 function backfillBerita7Hari() {

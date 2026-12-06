@@ -6,7 +6,7 @@
  * ============================================================
  * MEDIA MONITORING OTOMATIS & AI AGENT VIRTUAL OFFICE (RUWAI)
  * Organisasi: BPS Provinsi Lampung
- * Versi: 7.1.1 (Autonomous Filter, Anti-Advertorial & Self-Cleaning)
+ * Versi: 7.2.0 (Issue Radar & Early Warning System)
  * ============================================================
  */
 
