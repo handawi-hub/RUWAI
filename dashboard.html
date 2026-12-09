@@ -109,7 +109,7 @@
         .animate-portal-enter { animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         .section-fade-in { animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-        /* TOMBOL RUANG KERJA Virtual: SHADE GLASS + EDGE GLOW */
+        /* TOMBOL RUANG KERJA VIRTUAL: SHADE GLASS + EDGE GLOW */
         @keyframes workspaceEdgeGlow {
             0%, 100% {
                 box-shadow:
@@ -334,32 +334,135 @@
             }
         }
 
-        /* LEFT GLASS SIDEBAR RAIL */
+        /* =====================================================================
+           LEFT GLASS EXPANDABLE SIDEBAR RAIL (COLLAPSED ICON -> EXPANDED LABEL)
+           ===================================================================== */
+        .ruwai-sidebar-rail {
+            --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            transition: width 0.34s var(--sb-ease);
+        }
+
         .glass-sidebar-panel {
             position: relative;
-            background: linear-gradient(165deg, rgba(255, 255, 255, 0.90) 0%, rgba(241, 245, 249, 0.86) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 10px 26px -12px rgba(0, 143, 213, 0.14), inset 0 1px 0 0 #FFFFFF;
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.84) 0%, rgba(241, 245, 249, 0.78) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow:
+                0 16px 38px -14px rgba(6, 24, 46, 0.16),
+                0 6px 18px -6px rgba(0, 143, 213, 0.14),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
         }
         html.dark .glass-sidebar-panel {
-            background: linear-gradient(165deg, rgba(15, 23, 42, 0.88) 0%, rgba(7, 13, 25, 0.92) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+            background: linear-gradient(165deg, rgba(13, 22, 38, 0.78) 0%, rgba(7, 13, 25, 0.86) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            box-shadow:
+                0 20px 44px -12px rgba(0, 0, 0, 0.62),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
         }
+
         @media (min-width: 768px) {
+            .ruwai-sidebar-rail {
+                width: 72px;
+            }
+            .ruwai-sidebar-rail:hover,
+            .ruwai-sidebar-rail:focus-within,
+            .ruwai-sidebar-rail.is-pinned {
+                width: 260px;
+            }
+
             .glass-sidebar-panel {
-                backdrop-filter: blur(18px) saturate(170%);
-                -webkit-backdrop-filter: blur(18px) saturate(170%);
+                backdrop-filter: blur(22px) saturate(175%);
+                -webkit-backdrop-filter: blur(22px) saturate(175%);
+                overflow: hidden;
             }
             .glass-sidebar-panel::before {
                 content: '';
                 position: absolute;
                 top: -40px;
                 left: -40px;
-                width: 160px;
-                height: 160px;
-                background: radial-gradient(circle, rgba(0, 143, 213, 0.20) 0%, transparent 70%);
+                width: 170px;
+                height: 170px;
+                background: radial-gradient(circle, rgba(0, 143, 213, 0.22) 0%, transparent 70%);
                 pointer-events: none;
+            }
+
+            /* Label, header grup, & detail periode tersembunyi saat ringkas, muncul mulus saat melebar */
+            .ruwai-sidebar-rail .sb-expand-fade {
+                opacity: 0;
+                transform: translateX(-6px);
+                pointer-events: none;
+                transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .ruwai-sidebar-rail:hover .sb-expand-fade,
+            .ruwai-sidebar-rail:focus-within .sb-expand-fade,
+            .ruwai-sidebar-rail.is-pinned .sb-expand-fade {
+                opacity: 1;
+                transform: translateX(0);
+                pointer-events: auto;
+            }
+
+            .ruwai-sidebar-rail .sb-group-header {
+                max-height: 0;
+                margin-bottom: 0;
+                opacity: 0;
+                overflow: hidden;
+                transition: max-height 0.26s ease, margin-bottom 0.26s ease, opacity 0.2s ease;
+            }
+            .ruwai-sidebar-rail:hover .sb-group-header,
+            .ruwai-sidebar-rail:focus-within .sb-group-header,
+            .ruwai-sidebar-rail.is-pinned .sb-group-header {
+                max-height: 22px;
+                margin-bottom: 6px;
+                opacity: 1;
+            }
+
+            .ruwai-sidebar-rail .sb-period-expanded {
+                display: none;
+            }
+            .ruwai-sidebar-rail:hover .sb-period-expanded,
+            .ruwai-sidebar-rail:focus-within .sb-period-expanded,
+            .ruwai-sidebar-rail.is-pinned .sb-period-expanded {
+                display: block;
+            }
+            .ruwai-sidebar-rail:hover .sb-period-compact,
+            .ruwai-sidebar-rail:focus-within .sb-period-compact,
+            .ruwai-sidebar-rail.is-pinned .sb-period-compact {
+                display: none;
+            }
+        }
+
+        /* Badge notifikasi Radar Isu pada item sidebar */
+        .sb-nav-badge {
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #EB891B;
+            color: #FFFFFF;
+            box-shadow: 0 0 10px rgba(235, 137, 27, 0.5);
+            flex-shrink: 0;
+        }
+        .sb-nav-badge.is-critical {
+            background: #E11D48;
+            box-shadow: 0 0 12px rgba(225, 29, 72, 0.65);
+        }
+        .sb-nav-badge:empty {
+            display: none;
+        }
+        @media (min-width: 768px) {
+            .ruwai-sidebar-rail:not(:hover):not(:focus-within):not(.is-pinned) .sb-nav-badge {
+                position: absolute;
+                top: 4px;
+                right: 4px;
+                min-width: 15px;
+                height: 15px;
+                padding: 0 3.5px;
+                font-size: 9px;
             }
         }
 
@@ -372,7 +475,7 @@
         .sidebar-nav-btn i { transition: color 0.2s ease, transform 0.2s ease; }
 
         @media (hover: hover) {
-            .sidebar-nav-btn:hover:not(.active) { transform: translateX(3px); }
+            .sidebar-nav-btn:hover:not(.active) { transform: translateX(2px); }
             .sidebar-nav-btn:hover:not(.active) i { transform: scale(1.08); }
 
             .sidebar-nav-btn.bps-hover-blue:hover:not(.active) {
@@ -625,9 +728,9 @@
         <div class="flex-1 max-w-[1440px] w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-5">
             <div class="flex flex-col md:flex-row gap-4 lg:gap-5 items-start">
 
-                <!-- LEFT SIDEBAR: INDEPENDENT SCROLLABLE GLASS RAIL -->
-                <aside class="w-full md:w-60 lg:w-64 shrink-0 md:sticky md:top-[84px] md:max-h-[calc(100vh-104px)] md:overflow-y-auto slim-scrollbar rounded-2xl z-30">
-                    <div class="glass-sidebar-panel rounded-2xl p-3 sm:p-3.5">
+                <!-- LEFT SIDEBAR: EXPANDABLE LIQUID GLASS RAIL -->
+                <aside id="ruwaiDesktopSidebarRail" class="ruwai-sidebar-rail w-full shrink-0 md:sticky md:top-[84px] md:max-h-[calc(100vh-104px)] md:overflow-y-auto slim-scrollbar rounded-3xl z-30">
+                    <div class="glass-sidebar-panel rounded-3xl p-2.5 sm:p-3">
 
                         <!-- DROPDOWN NAVIGASI KHUSUS MOBILE -->
                         <button type="button" id="mobileNavDropdownBtn" onclick="toggleMobileSidebarDropdown()" aria-expanded="false" class="md:hidden relative z-10 w-full flex items-center justify-between gap-2 px-1.5 py-1 text-left rounded-xl transition active:scale-[0.99]">
@@ -649,71 +752,79 @@
                         </button>
 
                         <!-- MENU SIDEBAR TERKELOMPOK -->
-                        <div id="sidebarCollapsibleContent" class="hidden md:block space-y-3 mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 md:mt-0 md:pt-0 md:border-t-0">
-                            <nav class="relative z-10 space-y-3" id="navTabs">
+                        <div id="sidebarCollapsibleContent" class="hidden md:block space-y-2.5 mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 md:mt-0 md:pt-0 md:border-t-0">
+                            <nav class="relative z-10 space-y-2.5" id="navTabs">
                                 <!-- Kelompok 1: Analitik & Citra -->
                                 <div>
-                                    <div class="flex items-center justify-between px-2 mb-1.5">
-                                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-sky-300/70">Analitik &amp; Citra</span>
-                                        <span class="flex items-center gap-1">
+                                    <div class="sb-group-header flex items-center justify-between px-2.5 mb-1.5">
+                                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-sky-300/70 whitespace-nowrap">Analitik &amp; Citra</span>
+                                        <span class="flex items-center gap-1 shrink-0">
                                             <span class="w-1.5 h-1.5 rounded-full bg-bps-blue"></span>
                                             <span class="w-1.5 h-1.5 rounded-full bg-bps-green"></span>
                                             <span class="w-1.5 h-1.5 rounded-full bg-bps-orange"></span>
                                         </span>
                                     </div>
                                     <div class="grid grid-cols-1 gap-1">
-                                        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-nav-btn bps-hover-blue tab-btn active font-semibold text-xs px-3 py-2 rounded-xl text-white flex items-center gap-2.5 text-left">
-                                            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 shrink-0"></i>
-                                            <span class="truncate">Ringkasan Eksekutif</span>
+                                        <button onclick="switchTab('dashboard')" id="tab-dashboard" title="Ringkasan Eksekutif" class="sidebar-nav-btn bps-hover-blue tab-btn active font-semibold text-xs px-3 py-2.5 rounded-2xl text-white flex items-center gap-3 text-left">
+                                            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                                            <span class="sb-expand-fade truncate">Ringkasan Eksekutif</span>
                                         </button>
-                                        <button onclick="switchTab('insights')" id="tab-insights" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="lightbulb" class="w-3.5 h-3.5 shrink-0 text-bps-green"></i>
-                                            <span class="truncate">Intisari &amp; Analisis Isu</span>
+                                        <button onclick="switchTab('insights')" id="tab-insights" title="Intisari & Analisis Isu" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2.5 rounded-2xl text-slate-700 dark:text-slate-200 flex items-center gap-3 text-left">
+                                            <i data-lucide="lightbulb" class="w-4 h-4 shrink-0 text-bps-green"></i>
+                                            <span class="sb-expand-fade truncate">Intisari &amp; Analisis Isu</span>
                                         </button>
-                                        <button onclick="switchTab('media-partner')" id="tab-media-partner" class="sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="pie-chart" class="w-3.5 h-3.5 shrink-0 text-bps-orange"></i>
-                                            <span class="truncate">Sebaran Media Massa</span>
+                                        <button onclick="switchTab('media-partner')" id="tab-media-partner" title="Sebaran Media Massa" class="sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2.5 rounded-2xl text-slate-700 dark:text-slate-200 flex items-center gap-3 text-left">
+                                            <i data-lucide="pie-chart" class="w-4 h-4 shrink-0 text-bps-orange"></i>
+                                            <span class="sb-expand-fade truncate">Sebaran Media Massa</span>
                                         </button>
-                                        <button onclick="switchTab('reputasi')" id="tab-reputasi" class="sidebar-nav-btn bps-hover-blue tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="award" class="w-3.5 h-3.5 shrink-0 text-bps-blue"></i>
-                                            <span class="truncate">Indeks Reputasi Lembaga</span>
+                                        <button onclick="switchTab('reputasi')" id="tab-reputasi" title="Indeks Reputasi Lembaga" class="sidebar-nav-btn bps-hover-blue tab-btn font-semibold text-xs px-3 py-2.5 rounded-2xl text-slate-700 dark:text-slate-200 flex items-center gap-3 text-left">
+                                            <i data-lucide="award" class="w-4 h-4 shrink-0 text-bps-blue"></i>
+                                            <span class="sb-expand-fade truncate">Indeks Reputasi Lembaga</span>
                                         </button>
-                                        <button onclick="switchTab('topik')" id="tab-topik" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="flame" class="w-3.5 h-3.5 shrink-0 text-bps-green"></i>
-                                            <span class="truncate">Isu Utama Pemberitaan</span>
+                                        <button onclick="switchTab('topik')" id="tab-topik" title="Isu Utama & Radar Krisis" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2.5 rounded-2xl text-slate-700 dark:text-slate-200 flex items-center gap-3 text-left">
+                                            <i data-lucide="flame" class="w-4 h-4 shrink-0 text-bps-green"></i>
+                                            <span class="sb-expand-fade truncate flex-1">Isu Utama Pemberitaan</span>
+                                            <span id="sidebarIssueBadge" class="sb-nav-badge"></span>
                                         </button>
                                     </div>
                                 </div>
 
                                 <!-- Kelompok 2: Operasional Humas -->
-                                <div class="pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
-                                    <div class="px-2 mb-1.5">
-                                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-sky-300/70">Operasional Humas</span>
+                                <div class="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                                    <div class="sb-group-header px-2.5 mb-1.5">
+                                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-sky-300/70 whitespace-nowrap">Operasional Humas</span>
                                     </div>
                                     <div class="grid grid-cols-1 gap-1">
-                                        <button onclick="switchTab('laporan')" id="tab-laporan" class="sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0 text-bps-orange"></i>
-                                            <span class="truncate">Laporan Pimpinan</span>
+                                        <button onclick="switchTab('laporan')" id="tab-laporan" title="Laporan Pimpinan" class="sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2.5 rounded-2xl text-slate-700 dark:text-slate-200 flex items-center gap-3 text-left">
+                                            <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0 text-bps-orange"></i>
+                                            <span class="sb-expand-fade truncate">Laporan Pimpinan</span>
                                         </button>
-                                        <button onclick="switchTab('news')" id="tab-news" class="sidebar-nav-btn bps-hover-blue tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="newspaper" class="w-3.5 h-3.5 shrink-0 text-bps-blue"></i>
-                                            <span class="truncate">Kliping &amp; Pantauan Berita</span>
+                                        <button onclick="switchTab('news')" id="tab-news" title="Kliping & Pantauan Berita" class="sidebar-nav-btn bps-hover-blue tab-btn font-semibold text-xs px-3 py-2.5 rounded-2xl text-slate-700 dark:text-slate-200 flex items-center gap-3 text-left">
+                                            <i data-lucide="newspaper" class="w-4 h-4 shrink-0 text-bps-blue"></i>
+                                            <span class="sb-expand-fade truncate">Kliping &amp; Pantauan Berita</span>
                                         </button>
-                                        <button onclick="switchTab('brs')" id="tab-brs" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 text-bps-green"></i>
-                                            <span class="truncate">Penyusunan Siaran Pers</span>
+                                        <button onclick="switchTab('brs')" id="tab-brs" title="Penyusunan Siaran Pers" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2.5 rounded-2xl text-slate-700 dark:text-slate-200 flex items-center gap-3 text-left">
+                                            <i data-lucide="file-text" class="w-4 h-4 shrink-0 text-bps-green"></i>
+                                            <span class="sb-expand-fade truncate">Penyusunan Siaran Pers</span>
                                         </button>
-                                        <button onclick="switchTab('bridge')" id="tab-bridge" class="hidden admin-only sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-bps-orange"></i>
-                                            <span class="truncate">Tata Kelola Data Humas</span>
+                                        <button onclick="switchTab('bridge')" id="tab-bridge" title="Tata Kelola Data Humas" class="hidden admin-only sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2.5 rounded-2xl text-slate-700 dark:text-slate-200 flex items-center gap-3 text-left">
+                                            <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-bps-orange"></i>
+                                            <span class="sb-expand-fade truncate">Tata Kelola Data Humas</span>
                                         </button>
                                     </div>
                                 </div>
                             </nav>
 
-                            <!-- Periode & Filter Bulan -->
-                            <div class="relative z-10 pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
-                                <div class="glass-pill-surface p-2.5 rounded-xl space-y-2">
+                            <!-- Periode & Filter Bulan (Compact icon saat collapsed, form penuh saat expanded) -->
+                            <div class="relative z-10 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2">
+                                <!-- Indikator ringkas khusus mode icon-rail -->
+                                <div class="sb-period-compact hidden md:flex flex-col items-center justify-center py-2 rounded-2xl glass-pill-surface text-bps-blue" title="Arahkan kursor untuk mengatur Periode Pemantauan">
+                                    <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-bps-green animate-pulse mt-1.5"></span>
+                                </div>
+
+                                <!-- Kontrol lengkap saat sidebar melebar -->
+                                <div class="sb-period-expanded glass-pill-surface p-2.5 rounded-2xl space-y-2">
                                     <div>
                                         <label for="sidebarMonthFilter" class="flex items-center justify-between text-[10px] font-semibold text-slate-500 mb-1">
                                             <span class="flex items-center gap-1.5">
@@ -735,6 +846,12 @@
                                         <strong id="lastUpdateText" class="text-slate-800 font-semibold tabular-nums">-</strong>
                                     </div>
                                 </div>
+
+                                <!-- Tombol Kunci Lebar Sidebar (Desktop) -->
+                                <button type="button" id="btnPinDesktopSidebar" onclick="toggleDesktopSidebarPin()" title="Kunci / Lepas Lebar Sidebar" class="hidden md:flex sidebar-nav-btn bps-hover-blue w-full font-semibold text-xs px-3 py-2 rounded-2xl text-slate-600 dark:text-slate-300 items-center gap-3 text-left">
+                                    <i data-lucide="panel-left-open" id="pinSidebarIcon" class="w-4 h-4 shrink-0 text-bps-blue"></i>
+                                    <span id="pinSidebarLabel" class="sb-expand-fade truncate">Kunci Lebar Menu</span>
+                                </button>
                             </div>
                         </div>
 
@@ -1907,6 +2024,7 @@
             }
 
             applyAdminVisibility(sessionData.isAdmin);
+            initSidebarPinState();
             initDropZoneDragEvents();
             hydrateFromLocalCache();
             fetchLiveMonitoringData(false);
@@ -1923,8 +2041,47 @@
         }
 
         /* =====================================================================
-           4. NAVIGASI SIDEBAR & TAB
+           4. NAVIGASI SIDEBAR (GLASS EXPANDABLE RAIL + MOBILE DROPDOWN) & TAB
            ===================================================================== */
+        function initSidebarPinState() {
+            const rail = document.getElementById('ruwaiDesktopSidebarRail');
+            if (!rail) return;
+            const isPinned = localStorage.getItem('RUWAI_sidebar_pinned') === '1';
+            rail.classList.toggle('is-pinned', isPinned);
+            updateSidebarPinButtonUi(isPinned);
+        }
+
+        function toggleDesktopSidebarPin() {
+            const rail = document.getElementById('ruwaiDesktopSidebarRail');
+            if (!rail) return;
+            const willPin = !rail.classList.contains('is-pinned');
+            rail.classList.toggle('is-pinned', willPin);
+            localStorage.setItem('RUWAI_sidebar_pinned', willPin ? '1' : '0');
+            updateSidebarPinButtonUi(willPin);
+            safeCreateIcons();
+        }
+
+        function updateSidebarPinButtonUi(isPinned) {
+            const icon = document.getElementById('pinSidebarIcon');
+            const label = document.getElementById('pinSidebarLabel');
+            if (icon) icon.setAttribute('data-lucide', isPinned ? 'panel-left-close' : 'panel-left-open');
+            if (label) label.textContent = isPinned ? 'Ciutkan Otomatis' : 'Kunci Lebar Menu';
+        }
+
+        function updateSidebarIssueBadge(clusters) {
+            const badge = document.getElementById('sidebarIssueBadge');
+            if (!badge) return;
+            const list = Array.isArray(clusters) ? clusters : [];
+            const alertClusters = list.filter(c => Number(c.skor_krisis) >= 40);
+            if (alertClusters.length === 0) {
+                badge.textContent = '';
+                badge.classList.remove('is-critical');
+                return;
+            }
+            badge.textContent = String(alertClusters.length);
+            badge.classList.toggle('is-critical', alertClusters.some(c => Number(c.skor_krisis) >= 70));
+        }
+
         function toggleMobileSidebarDropdown() {
             const content = document.getElementById('sidebarCollapsibleContent');
             const chevron = document.getElementById('mobileNavChevron');
@@ -3451,24 +3608,28 @@
                         <div class="flex justify-between"><span class="text-slate-500">Bahan Rilis:</span> <strong id="progressSourceFilename" class="text-slate-800 truncate max-w-[200px]">-</strong></div>
                     </div>
                     <div class="flex items-center gap-2.5 pt-2">
-                        <button type="button" id="closeProgressModalBtn" class="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 glass-pill-surface hover:bg-slate-200/70 rounded-xl transition">Tetap di Sini</button>
-                        <a href="virtual-office.html" class="flex-1 px-4 py-2.5 text-xs font-semibold text-white ruang-kerja-glass-glow rounded-xl transition inline-flex items-center justify-center gap-1.5"><i data-lucide="building-2" class="w-3.5 h-3.5"></i><span>Ruang Kerja Virtual</span></a>
+                        <button type="button" id="closeProgressModalBtn" class="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 glass-pill-surface hover:bg-slate-200/70 rounded-xl transition">Tetap di Portal</button>
+                        <a href="virtual-office.html" class="flex-1 px-4 py-2.5 text-xs font-semibold text-white bg-bps-blue hover:bg-bps-blueDark rounded-xl transition inline-flex items-center justify-center gap-1.5 shadow-sm">
+                            <i data-lucide="building-2" class="w-3.5 h-3.5"></i><span>Ruang Kerja Virtual</span>
+                        </a>
                     </div>
                 </div>`;
             document.body.appendChild(wrapper);
-            const filenameEl = document.getElementById('progressSourceFilename');
-            if (filenameEl) filenameEl.textContent = selectedFileMeta ? selectedFileMeta.name : '-';
-            document.getElementById('closeProgressModalBtn')?.addEventListener('click', () => wrapper.remove());
+            wrapper.querySelector('#progressSourceFilename').textContent = selectedFileMeta ? selectedFileMeta.name : 'Berkas Paparan';
+            wrapper.querySelector('#closeProgressModalBtn').addEventListener('click', () => wrapper.remove());
             safeCreateIcons();
         }
 
-        function showSuccessUploadModal(docTitle, fileUrl) {
-            document.getElementById('modalFileName').textContent = docTitle;
-            const dlBtn = document.getElementById('modalDownloadBtn');
-            const safeDocUrl = getSafeUrl(fileUrl);
-            dlBtn.href = safeDocUrl;
-            dlBtn.classList.toggle('opacity-50', safeDocUrl === '#');
-            dlBtn.classList.toggle('pointer-events-none', safeDocUrl === '#');
+        function showSuccessUploadModal(fileTitle, fileUrl) {
+            document.getElementById('modalFileName').innerText = fileTitle;
+            const downloadBtn = document.getElementById('modalDownloadBtn');
+            const safeHref = getSafeUrl(fileUrl);
+            if (safeHref !== '#') {
+                downloadBtn.href = safeHref;
+                downloadBtn.classList.remove('hidden');
+            } else {
+                downloadBtn.classList.add('hidden');
+            }
             const modal = document.getElementById('successUploadModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3484,378 +3645,277 @@
         /* =====================================================================
            9B. MULTI-CHANNEL CONTENT PACK BRS (TAHAP 2 • v7.1.0)
            ===================================================================== */
-        let currentContentPack = null;
+        let currentContentPackData = null;
         let activeContentPackChannel = 'pressRelease';
 
-        function escapeCpHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        const CONTENT_PACK_LABELS = {
+            pressRelease: 'Siaran Pers Resmi',
+            instagramCarousel: 'Instagram Carousel (Slide-by-Slide)',
+            reelsScript: 'Naskah Reels / Shorts / TikTok (45–60 Detik)',
+            xThread: 'X / Twitter Thread',
+            infographicBrief: 'Brief Infografis & Visual Data',
+            executiveBrief: 'Ringkasan Eksekutif Pimpinan'
+        };
+
+        async function loadLatestBrsIntoContentPack() {
+            const session = getActiveRuwaiSession();
+            if (!session) { logoutSession(); return; }
+            showToast('Mengambil draf BRS terakhir dari server...');
+            try {
+                const res = await window.RuwaiApi.getLatestBrs(session, { endpoint: API_URL, onUnauthorized: logoutSession });
+                if (window.RuwaiApi.isUnauthorizedResponse(res)) return;
+                const brs = (res && typeof res.data === 'object' && res.data) ? res.data : (res || {});
+                const title = brs.title || brs.fileTitle || brs.judul || '';
+                const summary = brs.summary || brs.content || brs.ringkasan || brs.excerpt || '';
+                if (!title && !summary) {
+                    showToast('Belum ada draf Latest_BRS tersimpan. Silakan isi judul & ringkasan secara manual.');
+                    return;
+                }
+                if (title) document.getElementById('cpBrsTitle').value = title;
+                if (summary) document.getElementById('cpBrsSummary').value = summary;
+                showToast('Draf BRS terakhir berhasil dimuat ke formulir.');
+            } catch (err) {
+                console.warn('loadLatestBrsIntoContentPack:', err);
+                showToast('Gagal memuat Latest_BRS. Anda tetap dapat mengisi materi secara manual.');
+            }
         }
 
-        function loadLatestBrsIntoContentPack() {
-            const latest = window.__RUWAI_LATEST_BRS__;
-            if (!latest || (!latest.judul && !latest.isi && !latest.isiNaskah)) {
-                showToast('Belum ada draf BRS terbaru dari server. Silakan isi materi secara manual atau unggah paparan.');
+        function updateEmbargoIndicator(releaseDateStr) {
+            const badge = document.getElementById('cpEmbargoBadge');
+            if (!badge) return;
+            if (!releaseDateStr) {
+                badge.classList.add('hidden');
                 return;
             }
-            const titleEl = document.getElementById('cpBrsTitle');
-            const summaryEl = document.getElementById('cpBrsSummary');
-            if (titleEl && latest.judul) titleEl.value = latest.judul;
-            if (summaryEl) summaryEl.value = latest.isiNaskah || latest.isi || '';
-            showToast('Draf BRS terakhir berhasil dimuat ke formulir Content Pack.');
+            const target = new Date(releaseDateStr);
+            if (!isNaN(target.getTime()) && target.getTime() > Date.now()) {
+                badge.textContent = `EMBARGO s.d. ${target.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })} WIB`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
         }
 
-        async function generateContentPackFromDashboard(forcePushTelegram) {
+        async function generateContentPackFromDashboard(pushTelegram) {
             const session = getActiveRuwaiSession();
             if (!session) { logoutSession(); return; }
 
             const title = (document.getElementById('cpBrsTitle')?.value || '').trim();
             const category = (document.getElementById('cpBrsCategory')?.value || 'Berita Resmi Statistik').trim();
-            const dataSummary = (document.getElementById('cpBrsSummary')?.value || '').trim();
-            const releaseDateRaw = (document.getElementById('cpBrsReleaseDate')?.value || '').trim();
-            const pushCheckbox = document.getElementById('cpPushTelegram');
-            const pushTelegram = Boolean(forcePushTelegram || (pushCheckbox && pushCheckbox.checked));
+            const summary = (document.getElementById('cpBrsSummary')?.value || '').trim();
+            const releaseDate = (document.getElementById('cpBrsReleaseDate')?.value || '').trim();
+            const shouldPush = Boolean(pushTelegram || document.getElementById('cpPushTelegram')?.checked);
 
-            if (!title && !dataSummary && !selectedFileBase64) {
-                showToast('Isi judul/materi BRS terlebih dahulu, atau pilih berkas paparan.');
+            if (!title && !summary) {
+                showToast('Isi Judul Rilis BRS atau Ringkasan Materi terlebih dahulu.');
                 return;
             }
 
-            const genBtn = document.getElementById('cpGenerateBtn');
-            const tgBtn = document.getElementById('cpSendTelegramBtn');
-            const statusMeta = document.getElementById('cpStatusMeta');
+            updateEmbargoIndicator(releaseDate);
 
-            if (genBtn) {
-                genBtn.disabled = true;
-                genBtn.classList.add('opacity-60', 'cursor-not-allowed');
-            }
-            if (tgBtn) {
-                tgBtn.disabled = true;
-                tgBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            const btn = document.getElementById('cpGenerateBtn');
+            const statusMeta = document.getElementById('cpStatusMeta');
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+                btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>Menyusun 6 Kanal...</span>`;
             }
             if (statusMeta) {
-                statusMeta.textContent = 'Menyusun Content Pack BRS 6 kanal bersama agen Drafter...';
+                statusMeta.textContent = 'AI Humas sedang merangkai paket konten 6 kanal sesuai kaidah data storytelling BPS Provinsi Lampung...';
             }
-
-            const payload = {
-                title,
-                category,
-                dataSummary,
-                releaseDate: releaseDateRaw ? `${releaseDateRaw}:00+07:00` : '',
-                pushTelegram
-            };
-            if (!dataSummary && selectedFileBase64 && selectedFileMeta) {
-                payload.filename = selectedFileMeta.name;
-                payload.mimeType = selectedFileMeta.type;
-                payload.fileData = selectedFileBase64;
-            }
+            safeCreateIcons();
 
             try {
-                const result = await window.RuwaiApi.generateContentPackBrs(
+                const res = await window.RuwaiApi.generateContentPack(
                     session,
-                    payload,
+                    {
+                        title,
+                        category,
+                        summary,
+                        releaseDate,
+                        pushTelegram: shouldPush
+                    },
                     { endpoint: API_URL, onUnauthorized: logoutSession }
                 );
-                if (window.RuwaiApi.isUnauthorizedResponse(result)) return;
-                if (result.status !== 'success' && !result.pressRelease) {
-                    throw new Error(result.error || 'Gagal menyusun Content Pack BRS.');
+                if (window.RuwaiApi.isUnauthorizedResponse(res)) return;
+                if (res && res.status === 'error') {
+                    throw new Error(res.error || 'Gagal menyusun Multi-Channel Content Pack.');
                 }
 
-                currentContentPack = result;
-                document.getElementById('cpResultContainer')?.classList.remove('hidden');
+                const pack = (res && typeof res.contentPack === 'object' && res.contentPack)
+                    ? res.contentPack
+                    : (res && typeof res.data === 'object' && res.data && res.data.contentPack)
+                        ? res.data.contentPack
+                        : (res && typeof res.data === 'object' && res.data)
+                            ? res.data
+                            : res;
 
-                const embargoBadge = document.getElementById('cpEmbargoBadge');
-                if (embargoBadge) {
-                    if (result.isEmbargoed) {
-                        embargoBadge.textContent = `EMBARGO s.d. ${result.releaseAtWib || '-'}`;
-                        embargoBadge.classList.remove('hidden');
-                    } else if (result.releaseAtWib) {
-                        embargoBadge.textContent = `Rilis: ${result.releaseAtWib}`;
-                        embargoBadge.classList.remove('hidden');
-                    } else {
-                        embargoBadge.classList.add('hidden');
-                    }
-                }
-
-                if (statusMeta) {
-                    const fallbackNote = result.usedFallback ? ' (Mode Fallback)' : '';
-                    const tgNote = result.telegramSent ? ' • Terkirim ke Telegram' : '';
-                    statusMeta.textContent = `Content Pack v${result.version || '7.1.0'} siap${fallbackNote} • ${result.generatedAtWib || 'WIB'}${tgNote}`;
-                }
+                currentContentPackData = pack;
+                const resultContainer = document.getElementById('cpResultContainer');
+                if (resultContainer) resultContainer.classList.remove('hidden');
 
                 selectContentPackChannel('pressRelease');
+
+                if (statusMeta) {
+                    const tgNote = shouldPush ? ' • Ringkasan telah dikirim ke Telegram.' : '';
+                    statusMeta.textContent = `Paket 6 kanal selesai disusun untuk "${title || 'Rilis BRS'}"${tgNote}`;
+                }
+                showToast(shouldPush ? 'Content Pack 6 kanal selesai & terkirim ke Telegram!' : 'Multi-Channel Content Pack 6 kanal siap digunakan!');
                 fetchAgentStates();
-                showToast(result.telegramSent ? 'Content Pack BRS siap & ringkasan dikirim ke Telegram!' : 'Content Pack BRS 6 kanal berhasil disusun!');
             } catch (err) {
-                console.error('Content Pack error:', err);
-                if (statusMeta) statusMeta.textContent = `Gagal menyusun Content Pack: ${err.message}`;
-                showToast(`Gagal: ${err.message}`);
+                console.error('generateContentPackFromDashboard error:', err);
+                if (statusMeta) statusMeta.textContent = `Gagal menyusun paket konten: ${err.message}`;
+                showToast(`Gagal menyusun Content Pack: ${err.message}`);
             } finally {
-                if (genBtn) {
-                    genBtn.disabled = false;
-                    genBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                    btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i><span>Susun Content Pack (6 Kanal)</span>`;
                 }
-                if (tgBtn) {
-                    tgBtn.disabled = false;
-                    tgBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-                }
+                safeCreateIcons();
             }
         }
 
-        function selectContentPackChannel(channel) {
-            activeContentPackChannel = channel;
-            document.querySelectorAll('.cp-channel-tab').forEach((btn) => {
-                const isSelected = btn.getAttribute('data-channel') === channel;
-                btn.className = isSelected
+        function formatContentPackValue(val) {
+            if (val === null || val === undefined) return 'Belum tersedia untuk kanal ini.';
+            if (typeof val === 'string') return val;
+            if (Array.isArray(val)) {
+                return val.map((item, idx) => {
+                    if (typeof item === 'string') return `${idx + 1}. ${item}`;
+                    if (item && typeof item === 'object') {
+                        const heading = item.slide || item.step || item.tweet || item.scene || `Bagian ${idx + 1}`;
+                        const body = item.headline || item.text || item.caption || item.visual || item.narration || JSON.stringify(item);
+                        const sub = item.subtext || item.visualNote || item.cta || '';
+                        return `[${heading}]\n${body}${sub ? `\nCatatan: ${sub}` : ''}`;
+                    }
+                    return String(item);
+                }).join('\n\n');
+            }
+            if (typeof val === 'object') {
+                return Object.entries(val).map(([k, v]) => `${k.toUpperCase()}:\n${typeof v === 'string' ? v : JSON.stringify(v, null, 2)}`).join('\n\n');
+            }
+            return String(val);
+        }
+
+        function resolveChannelPayload(pack, channelKey) {
+            if (!pack || typeof pack !== 'object') return null;
+            const aliases = {
+                pressRelease: ['pressRelease', 'siaranPers', 'press_release'],
+                instagramCarousel: ['instagramCarousel', 'igCarousel', 'instagram_carousel', 'carousel'],
+                reelsScript: ['reelsScript', 'reels', 'reels_script', 'videoScript'],
+                xThread: ['xThread', 'twitterThread', 'x_thread', 'thread'],
+                infographicBrief: ['infographicBrief', 'infographic', 'infographic_brief', 'infografis'],
+                executiveBrief: ['executiveBrief', 'executiveSummary', 'executive_brief', 'ringkasanPimpinan']
+            };
+            const keys = aliases[channelKey] || [channelKey];
+            for (const k of keys) {
+                if (pack[k] !== undefined && pack[k] !== null && pack[k] !== '') return pack[k];
+            }
+            return null;
+        }
+
+        function selectContentPackChannel(channelKey) {
+            activeContentPackChannel = channelKey;
+            document.querySelectorAll('.cp-channel-tab').forEach(btn => {
+                const isActive = btn.getAttribute('data-channel') === channelKey;
+                btn.className = isActive
                     ? 'cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#2D95CA] text-white shadow-sm transition'
                     : 'cp-channel-tab px-3 py-1.5 rounded-xl text-xs font-bold glass-pill-surface text-slate-700 hover:text-[#2D95CA] transition';
             });
-            renderContentPackChannel();
-        }
 
-        function renderContentPackChannel() {
             const container = document.getElementById('cpChannelContent');
-            if (!container || !currentContentPack) return;
+            if (!container) return;
+            const payload = resolveChannelPayload(currentContentPackData, channelKey);
+            const formattedText = formatContentPackValue(payload);
 
-            const ch = activeContentPackChannel;
-            if (ch === 'pressRelease') {
-                const pr = currentContentPack.pressRelease || {};
-                container.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Siaran Pers Resmi</span>
-                            <span class="text-[11px] text-slate-400">Data Storytelling • BPS Provinsi Lampung</span>
-                        </div>
-                        <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeCpHtml(pr.headline || '-')}</h4>
-                        <p class="font-semibold text-slate-800">${escapeCpHtml(pr.lead || '-')}</p>
-                        <div class="whitespace-pre-line text-slate-700">${escapeCpHtml(pr.body || '-')}</div>
-                        <blockquote class="border-l-4 border-[#E28939] pl-3 py-2 bg-[#E28939]/10 rounded-r-xl italic text-slate-800">
-                            ${escapeCpHtml(pr.headQuote || '-')}
-                        </blockquote>
-                    </div>`;
-            } else if (ch === 'instagramCarousel') {
-                const ig = currentContentPack.instagramCarousel || {};
-                const slidesHtml = (ig.slides || []).map((s) => `
-                    <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70 space-y-1">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-[#2D95CA]">Slide ${escapeCpHtml(s.slideNo)}</span>
-                            <span class="px-2 py-0.5 rounded-md bg-[#E28939]/15 text-[#E28939] font-bold text-[11px]">${escapeCpHtml(s.statHighlight)}</span>
-                        </div>
-                        <p class="font-bold text-slate-800">${escapeCpHtml(s.headline)}</p>
-                        <p class="text-[11px] text-slate-500">Visual: ${escapeCpHtml(s.visualNote)}</p>
-                    </div>`).join('');
-                container.innerHTML = `
-                    <div class="space-y-3">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Instagram Carousel (${(ig.slides || []).length} Slide)</span>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${slidesHtml}</div>
-                        <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70 space-y-1.5">
-                            <div class="font-bold text-slate-800">Caption:</div>
-                            <p class="whitespace-pre-line">${escapeCpHtml(ig.caption || '-')}</p>
-                            <div class="text-[#2D95CA] font-semibold">${escapeCpHtml((ig.hashtags || []).join(' '))}</div>
-                        </div>
-                    </div>`;
-            } else if (ch === 'reelsScript') {
-                const r = currentContentPack.reelsScript || {};
-                const cuesHtml = (r.visualCues || []).map((c) => `<li>${escapeCpHtml(c)}</li>`).join('');
-                container.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Naskah Reels / Shorts / TikTok</span>
-                            <span class="px-2 py-0.5 rounded-full bg-[#75B547]/15 text-[#75B547] font-bold text-[11px]">Durasi ~${escapeCpHtml(r.durationSec || 45)} detik</span>
-                        </div>
-                        <div class="p-3 rounded-xl bg-[#E28939]/10 border border-[#E28939]/25">
-                            <span class="font-bold text-[#E28939]">Hook 3 Detik Pertama:</span>
-                            <p class="text-slate-800 font-semibold mt-0.5">${escapeCpHtml(r.hook3s || '-')}</p>
-                        </div>
-                        <div>
-                            <span class="font-bold text-slate-800">Naskah Voiceover:</span>
-                            <p class="whitespace-pre-line mt-1">${escapeCpHtml(r.voiceoverScript || '-')}</p>
-                        </div>
-                        <div>
-                            <span class="font-bold text-slate-800">Visual Cues:</span>
-                            <ul class="list-disc pl-5 mt-1 space-y-1">${cuesHtml}</ul>
-                        </div>
-                    </div>`;
-            } else if (ch === 'xThread') {
-                const xt = currentContentPack.xThread || {};
-                const postsHtml = (xt.posts || []).map((p, idx) => `
-                    <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70">
-                        <span class="text-[10px] font-bold text-slate-400">Post #${idx + 1}</span>
-                        <p class="whitespace-pre-line text-slate-800 mt-0.5">${escapeCpHtml(p)}</p>
-                    </div>`).join('');
-                container.innerHTML = `
-                    <div class="space-y-2.5">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">X / Twitter Thread (${(xt.posts || []).length} Post)</span>
-                        <div class="space-y-2">${postsHtml}</div>
-                    </div>`;
-            } else if (ch === 'infographicBrief') {
-                const inf = currentContentPack.infographicBrief || {};
-                const metricsHtml = (inf.keyMetrics || []).map((m) => `
-                    <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70">
-                        <div class="text-[11px] text-slate-500">${escapeCpHtml(m.label)}</div>
-                        <div class="text-base font-extrabold text-[#2D95CA]">${escapeCpHtml(m.value)}</div>
-                        <div class="text-[11px] font-semibold text-[#75B547]">${escapeCpHtml(m.delta)}</div>
-                    </div>`).join('');
-                container.innerHTML = `
-                    <div class="space-y-3">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Brief Infografis</span>
-                        <h4 class="text-sm font-extrabold text-slate-900">${escapeCpHtml(inf.title || '-')}</h4>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${metricsHtml}</div>
-                        <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/50 border border-slate-200/70">
-                            <span class="font-bold text-slate-800">Arahan Tata Letak:</span>
-                            <p class="mt-0.5">${escapeCpHtml(inf.layoutNotes || '-')}</p>
-                        </div>
-                    </div>`;
-            } else if (ch === 'executiveBrief') {
-                const ex = currentContentPack.executiveBrief || {};
-                const bulletsHtml = (ex.summaryBullets || []).map((b) => `<li>${escapeCpHtml(b)}</li>`).join('');
-                container.innerHTML = `
-                    <div class="space-y-3">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D95CA]">Ringkasan Eksekutif Pimpinan</span>
-                        <ul class="list-disc pl-5 space-y-1.5 text-slate-800">${bulletsHtml}</ul>
-                        <div class="p-3 rounded-xl bg-[#75B547]/10 border border-[#75B547]/25">
-                            <span class="font-bold text-[#75B547]">Media Pitch Angle:</span>
-                            <p class="text-slate-800 mt-0.5">${escapeCpHtml(ex.mediaAngle || '-')}</p>
-                        </div>
-                    </div>`;
-            }
-        }
+            container.innerHTML = '';
+            const header = document.createElement('div');
+            header.className = 'flex items-center justify-between pb-2 border-b border-slate-200/60';
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'font-bold text-bps-navy uppercase tracking-wider text-[11px]';
+            titleSpan.textContent = CONTENT_PACK_LABELS[channelKey] || channelKey;
+            const countSpan = document.createElement('span');
+            countSpan.className = 'text-[11px] font-mono text-slate-400';
+            countSpan.textContent = `${formattedText.length} karakter`;
+            header.append(titleSpan, countSpan);
 
-        function formatChannelPlainText(channel) {
-            if (!currentContentPack) return '';
-            if (channel === 'pressRelease') {
-                const pr = currentContentPack.pressRelease || {};
-                return `${pr.headline || ''}\n\n${pr.lead || ''}\n\n${pr.body || ''}\n\n${pr.headQuote || ''}`.trim();
-            }
-            if (channel === 'instagramCarousel') {
-                const ig = currentContentPack.instagramCarousel || {};
-                const slides = (ig.slides || []).map((s) => `Slide ${s.slideNo}: ${s.headline} [${s.statHighlight}]\nVisual: ${s.visualNote}`).join('\n\n');
-                return `${slides}\n\nCaption:\n${ig.caption || ''}\n\n${(ig.hashtags || []).join(' ')}`.trim();
-            }
-            if (channel === 'reelsScript') {
-                const r = currentContentPack.reelsScript || {};
-                const cues = (r.visualCues || []).map((c) => `- ${c}`).join('\n');
-                return `Durasi: ${r.durationSec || 45} detik\nHook 3s: ${r.hook3s || ''}\n\nVoiceover:\n${r.voiceoverScript || ''}\n\nVisual Cues:\n${cues}`.trim();
-            }
-            if (channel === 'xThread') {
-                const xt = currentContentPack.xThread || {};
-                return (xt.posts || []).join('\n\n').trim();
-            }
-            if (channel === 'infographicBrief') {
-                const inf = currentContentPack.infographicBrief || {};
-                const metrics = (inf.keyMetrics || []).map((m) => `- ${m.label}: ${m.value} (${m.delta})`).join('\n');
-                return `Judul: ${inf.title || ''}\n\nMetrik Kunci:\n${metrics}\n\nArahan Layout:\n${inf.layoutNotes || ''}`.trim();
-            }
-            if (channel === 'executiveBrief') {
-                const ex = currentContentPack.executiveBrief || {};
-                const bullets = (ex.summaryBullets || []).map((b) => `• ${b}`).join('\n');
-                return `Poin Kunci:\n${bullets}\n\nMedia Angle:\n${ex.mediaAngle || ''}`.trim();
-            }
-            return '';
+            const bodyPre = document.createElement('div');
+            bodyPre.className = 'whitespace-pre-line text-xs text-slate-700 leading-relaxed select-all';
+            bodyPre.textContent = formattedText;
+
+            container.append(header, bodyPre);
         }
 
         async function copyCurrentContentPackChannel() {
-            const text = formatChannelPlainText(activeContentPackChannel);
-            if (!text) { showToast('Belum ada konten untuk disalin.'); return; }
+            if (!currentContentPackData) return;
+            const payload = resolveChannelPayload(currentContentPackData, activeContentPackChannel);
+            const text = formatContentPackValue(payload);
             try {
                 await navigator.clipboard.writeText(text);
-                showToast('Konten kanal berhasil disalin ke clipboard!');
+                showToast(`Konten "${CONTENT_PACK_LABELS[activeContentPackChannel]}" disalin ke clipboard!`);
             } catch (_) {
-                showToast('Gagal menyalin otomatis. Silakan salin manual dari kotak pratinjau.');
+                showToast('Gagal menyalin otomatis. Silakan blok teks dan tekan Ctrl+C.');
             }
         }
 
         async function copyAllContentPackChannels() {
-            if (!currentContentPack) { showToast('Belum ada Content Pack untuk disalin.'); return; }
-            const sections = [
-                ['SIARAN PERS', 'pressRelease'],
-                ['INSTAGRAM CAROUSEL', 'instagramCarousel'],
-                ['REELS / SHORTS', 'reelsScript'],
-                ['X THREAD', 'xThread'],
-                ['BRIEF INFOGRAFIS', 'infographicBrief'],
-                ['RINGKASAN PIMPINAN', 'executiveBrief']
-            ];
-            const fullText = sections.map(([label, key]) => `=== ${label} ===\n${formatChannelPlainText(key)}`).join('\n\n');
+            if (!currentContentPackData) return;
+            const sections = Object.keys(CONTENT_PACK_LABELS).map(key => {
+                const text = formatContentPackValue(resolveChannelPayload(currentContentPackData, key));
+                return `=== ${CONTENT_PACK_LABELS[key].toUpperCase()} ===\n${text}`;
+            }).join('\n\n----------------------------------------\n\n');
             try {
-                await navigator.clipboard.writeText(fullText);
+                await navigator.clipboard.writeText(sections);
                 showToast('Seluruh 6 kanal Content Pack berhasil disalin!');
             } catch (_) {
-                showToast('Gagal menyalin otomatis.');
+                showToast('Gagal menyalin otomatis. Silakan salin per kanal.');
             }
         }
 
         /* =====================================================================
-           10. SINKRONISASI DATA LIVE DARI GOOGLE APPS SCRIPT
+           10. SINKRONISASI DATA LIVE (MONITORING & STATUS UNIT HUMAS)
            ===================================================================== */
-        function setConnectionStatus(state, text) {
-            const pingDot = document.getElementById('apiPingDot');
-            const solidDot = document.getElementById('apiSolidDot');
-            const statusText = document.getElementById('apiStatusText');
-            const badge = document.getElementById('apiStatusBadge');
-            if (!statusText) return;
-
-            if (state === 'ok') {
-                if (pingDot) pingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-[#68B92E] opacity-75';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#68B92E]';
-                statusText.className = 'text-bps-greenDark dark:text-lime-300 font-bold';
-                if (badge) badge.className = 'hidden xl:flex bps-green-pill px-3 py-1.5 rounded-full items-center gap-2 text-xs whitespace-nowrap';
-            } else if (state === 'error') {
-                if (pingDot) pingDot.className = 'hidden';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
-                statusText.className = 'text-rose-600 font-semibold';
-                if (badge) badge.className = 'hidden xl:flex glass-pill-surface px-3 py-1.5 rounded-full items-center gap-2 text-xs whitespace-nowrap';
-            } else {
-                if (pingDot) pingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EB891B] opacity-75';
-                if (solidDot) solidDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#EB891B]';
-                statusText.className = 'text-amber-600 font-semibold';
-                if (badge) badge.className = 'hidden xl:flex bps-green-pill px-3 py-1.5 rounded-full items-center gap-2 text-xs whitespace-nowrap';
-            }
-            statusText.innerText = text;
-        }
-
         async function fetchLiveMonitoringData(isManual = false) {
+            if (isFetchingMonitoring) return;
             const session = getActiveRuwaiSession();
             if (!session) { logoutSession(); return; }
-            if (isFetchingMonitoring) return;
 
             isFetchingMonitoring = true;
-            const icon = document.getElementById('syncIcon');
-            if (icon) icon.classList.add('animate-spin');
-            setConnectionStatus('loading', 'Memutakhirkan...');
-
-            if (!intervalsStarted) {
-                intervalsStarted = true;
-                setInterval(fetchAgentStates, 6000);
-                setInterval(() => fetchLiveMonitoringData(false), 30000);
-            }
+            const statusText = document.getElementById('apiStatusText');
+            const syncIcon = document.getElementById('syncIcon');
+            const syncBtn = document.getElementById('syncBtn');
+            if (syncIcon) syncIcon.classList.add('animate-spin');
+            if (syncBtn) syncBtn.disabled = true;
 
             try {
-                const rawData = await window.RuwaiApi.fetchMonitoring(session, {
+                const result = await window.RuwaiApi.getMonitoringData(session, {
                     endpoint: API_URL,
-                    timeoutMs: 15000,
                     onUnauthorized: logoutSession
                 });
-                if (window.RuwaiApi.isUnauthorizedResponse(rawData)) return;
-                if (!Array.isArray(rawData)) throw new Error(rawData.error || 'Format data kliping tidak sesuai');
+                if (window.RuwaiApi.isUnauthorizedResponse(result)) return;
 
-                const prevCount = allNewsData.length;
-                allNewsData = rawData.map((row, idx) => {
-                    const parsedDate = parseSheetDate(row.tanggal);
+                const rawRows = Array.isArray(result) ? result : (result.data || result.rows || result.monitoring || []);
+                if (!Array.isArray(rawRows)) throw new Error('Struktur data tidak dikenali');
+
+                allNewsData = rawRows.map((row, idx) => {
+                    const rawTanggal = row.Tanggal || row.tanggal || row.date || '';
+                    const parsedDate = parseSheetDate(rawTanggal);
+                    const judul = String(row['Judul Berita'] || row.Judul || row.judul || row.title || '-').trim();
+                    const media = String(row['Nama Media'] || row.Media || row.media || '-').trim();
+                    const link = String(row['Link URL'] || row.Link || row.link || row.url || '#').trim();
+                    const analisis = String(row['Analisis Sentimen'] || row.Analisis || row.analisis || 'Belum ada telaah.').trim();
                     return {
                         id: idx + 1,
                         date: parsedDate.display,
                         sortKey: parsedDate.sortKey,
-                        title: row.judul || '(Tanpa Judul)',
-                        media: row.media || 'Media Daring',
-                        link: getSafeUrl(row.link),
-                        analisis: row.analisis || 'Belum ada catatan telaah.',
-                        sentiment: extractSentiment(row.analisis),
-                        topic: detectTopic(row.judul, row.analisis)
+                        title: judul,
+                        media,
+                        link,
+                        analisis,
+                        sentiment: extractSentiment(analisis),
+                        topic: detectTopic(judul, analisis)
                     };
-                }).filter(item => item.sortKey >= START_MONITORING_TS);
+                }).filter(item => item.title !== '-' && item.sortKey >= START_MONITORING_TS);
 
                 allNewsData.sort((a, b) => b.sortKey - a.sortKey);
                 try { localStorage.setItem(RUWAI_KEYS.cacheNews, JSON.stringify(allNewsData)); } catch (_) {}
@@ -3864,86 +3924,65 @@
                 updateDashboardMetricsAndCharts(allNewsData);
                 renderNewsTable(allNewsData);
 
-                const now = new Date();
-                const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                document.getElementById('lastUpdateText').innerText = `${hhmm} WIB`;
-                const compactBadge = document.getElementById('mobileCompactUpdateBadge');
-                if (compactBadge) compactBadge.innerText = hhmm;
-                setConnectionStatus('ok', `Aktif (${allNewsData.length} Berita)`);
+                const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+                statusText.textContent = 'Terhubung';
+                statusText.className = 'text-bps-greenDark dark:text-lime-300 font-bold';
+                document.getElementById('lastUpdateText').textContent = nowStr;
+                const mobileBadge = document.getElementById('mobileCompactUpdateBadge');
+                if (mobileBadge) mobileBadge.textContent = nowStr;
 
-                if (isManual) {
-                    showToast(`Pemutakhiran berhasil: ${allNewsData.length} arsip berita dimuat.`);
-                } else if (prevCount > 0 && allNewsData.length > prevCount) {
-                    showToast(`+${allNewsData.length - prevCount} kliping berita baru masuk ke portal!`);
-                }
-            } catch (err) {
-                console.error('Error fetch sheets:', err);
-                const errMsg = err.name === 'AbortError' ? 'Batas Waktu Koneksi (15 detik)' : err.message;
-                setConnectionStatus('error', 'Terputus');
-                if (isManual) showToast(`Gagal memuat kliping: ${errMsg}`);
+                if (isManual) showToast(`Data dimutakhirkan (${allNewsData.length} artikel terpantau).`);
+            } catch (error) {
+                console.error('Fetch error:', error);
+                statusText.textContent = 'Gangguan Koneksi';
+                statusText.className = 'text-amber-600 font-bold';
+                if (isManual) showToast('Gagal terhubung ke pusat data sementara waktu.');
             } finally {
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+                if (syncBtn) syncBtn.disabled = false;
                 isFetchingMonitoring = false;
-                if (icon) icon.classList.remove('animate-spin');
             }
         }
 
         async function fetchAgentStates() {
+            if (isFetchingAgents) return;
             const session = getActiveRuwaiSession();
-            if (!session || isFetchingAgents) return;
+            if (!session) return;
 
             isFetchingAgents = true;
-
             try {
-                const data = await window.RuwaiApi.fetchAgents(session, {
+                const json = await window.RuwaiApi.getAgentStates(session, {
                     endpoint: API_URL,
-                    timeoutMs: 12000,
                     onUnauthorized: logoutSession
                 });
-                if (window.RuwaiApi.isUnauthorizedResponse(data)) return;
-
-                if (data.latestBrs) {
-                    window.__RUWAI_LATEST_BRS__ = data.latestBrs;
+                if (window.RuwaiApi.isUnauthorizedResponse(json)) return;
+                if (json && json.status === 'success' && json.data) {
+                    const d = json.data;
+                    const mapLabel = (raw) => {
+                        const s = String(raw || '').toUpperCase();
+                        if (s === 'WORKING') return 'BEKERJA';
+                        if (s === 'ALERT') return 'PERHATIAN';
+                        return 'SIAGA';
+                    };
+                    if (d.crawler) document.getElementById('status-crawler').innerText = mapLabel(d.crawler.status);
+                    if (d.drafter) document.getElementById('status-drafter').innerText = mapLabel(d.drafter.status);
+                    if (d.auditor) document.getElementById('status-auditor').innerText = mapLabel(d.auditor.status);
                 }
-
-                if (Array.isArray(data.issueClusters)) {
-                    renderIssueClusters(data.issueClusters, data.issueClusters[0] ? data.issueClusters[0].updated_at : '-');
-                }
-
-                if (Array.isArray(data.agents)) {
-                    data.agents.forEach(agent => {
-                        const badgeEl = document.getElementById(`status-${String(agent.id || '').toLowerCase()}`);
-                        if (!badgeEl) return;
-                        const st = String(agent.status || 'IDLE').toUpperCase();
-                        if (st === 'WORKING') {
-                            badgeEl.innerText = 'PROSES';
-                            badgeEl.className = 'bg-bps-orange text-white px-2 py-0.5 rounded-full text-[10px] font-bold animate-pulse';
-                        } else if (st === 'DONE' || st === 'ACTIVE') {
-                            badgeEl.innerText = 'AKTIF';
-                            badgeEl.className = 'bg-bps-green text-white px-2 py-0.5 rounded-full text-[10px] font-bold';
-                        } else if (st === 'ERROR') {
-                            badgeEl.innerText = 'GANGGUAN';
-                            badgeEl.className = 'bg-rose-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold';
-                        } else {
-                            badgeEl.innerText = 'SIAGA';
-                            badgeEl.className = 'bg-slate-400 text-white px-2 py-0.5 rounded-full text-[10px] font-bold';
-                        }
-                    });
-                }
-            } catch (e) {
-                console.error('Gagal memuat status unit:', e);
+            } catch (err) {
+                console.warn('Unit status check skipped:', err);
             } finally {
                 isFetchingAgents = false;
             }
         }
 
         /* =====================================================================
-           10B. RADAR ISU & DETEKSI DINI KRISIS (v7.2.0)
+           11. RADAR ISU & DETEKSI DINI KRISIS (AI ISSUE CLUSTERING v7.2.0)
            ===================================================================== */
         let cachedIssueClusters = [];
-        let isRefreshingIssues = false;
+        const openIssueClusterIds = new Set();
 
-        function escapeIssueHtml_(str) {
-            return String(str || '')
+        function escapeHtmlSafe(str) {
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -3951,300 +3990,262 @@
                 .replace(/'/g, '&#39;');
         }
 
-        async function loadIssueClusters() {
-            const session = getActiveRuwaiSession();
-            if (!session || !window.RuwaiApi || typeof window.RuwaiApi.fetchIssueClusters !== 'function') return;
-            try {
-                const res = await window.RuwaiApi.fetchIssueClusters(session, {
-                    endpoint: API_URL,
-                    timeoutMs: 15000,
-                    onUnauthorized: logoutSession
-                });
-                if (res && Array.isArray(res.clusters)) {
-                    renderIssueClusters(res.clusters, res.updatedAt || (res.clusters[0] ? res.clusters[0].updated_at : '-'));
-                }
-            } catch (err) {
-                console.warn('Info Radar Isu:', err);
+        function getCrisisBadgeMeta(score) {
+            const num = Number(score) || 0;
+            if (num >= 70) {
+                return {
+                    level: 'SIAGA_KRISIS',
+                    label: 'SIAGA KRISIS',
+                    badgeClass: 'issue-badge-critical',
+                    barColor: '#E11D48'
+                };
             }
-        }
-
-        async function handleRefreshIssues() {
-            if (isRefreshingIssues) return;
-            const session = getActiveRuwaiSession();
-            if (!session || !window.RuwaiApi || typeof window.RuwaiApi.triggerRefreshIssues !== 'function') {
-                showToast('Sesi tidak valid untuk menjalankan analisis isu.');
-                return;
+            if (num >= 40) {
+                return {
+                    level: 'WASPADA',
+                    label: 'WASPADA',
+                    badgeClass: 'issue-badge-warning',
+                    barColor: '#E28939'
+                };
             }
-
-            isRefreshingIssues = true;
-            const btn = document.getElementById('btnRefreshIssues');
-            const icon = document.getElementById('btnRefreshIssuesIcon');
-            const txt = document.getElementById('btnRefreshIssuesText');
-            if (btn) btn.disabled = true;
-            if (icon) icon.classList.add('animate-spin');
-            if (txt) txt.textContent = 'Menganalisis Isu...';
-
-            try {
-                const res = await window.RuwaiApi.triggerRefreshIssues(session, {}, {
-                    endpoint: API_URL,
-                    timeoutMs: 90000,
-                    onUnauthorized: logoutSession
-                });
-                if (res && res.status === 'ok' && Array.isArray(res.clusters)) {
-                    renderIssueClusters(res.clusters, res.updatedAt || '-');
-                    const siagaCount = res.clusters.filter(c => Number(c.skor_krisis) >= 70).length;
-                    showToast(`Radar Isu diperbarui: ${res.clusters.length} klaster (${siagaCount} Siaga Krisis).`);
-                    fetchAgentStates();
-                } else {
-                    showToast((res && (res.error || res.message)) || 'Gagal menganalisis klaster isu.');
-                }
-            } catch (err) {
-                console.error('Gagal refreshIssues:', err);
-                showToast('Gagal menjalankan analisis ulang isu: ' + (err.message || 'Timeout/Jaringan'));
-            } finally {
-                isRefreshingIssues = false;
-                if (btn) btn.disabled = false;
-                if (icon) icon.classList.remove('animate-spin');
-                if (txt) txt.textContent = 'Analisis Ulang Isu';
-            }
+            return {
+                level: 'NORMAL',
+                label: 'NORMAL',
+                badgeClass: 'issue-badge-normal',
+                barColor: '#75B547'
+            };
         }
 
         function renderIssueClusters(clusters, updatedAt) {
             const container = document.getElementById('issueClustersContainer');
             const overallBadge = document.getElementById('issueRadarOverallBadge');
-            const updatedEl = document.getElementById('issueRadarUpdatedAt');
+            const updatedAtEl = document.getElementById('issueRadarUpdatedAt');
             if (!container) return;
 
-            const list = Array.isArray(clusters) ? clusters.slice().sort((a, b) => (Number(b.skor_krisis) || 0) - (Number(a.skor_krisis) || 0)) : [];
-            cachedIssueClusters = list;
+            cachedIssueClusters = Array.isArray(clusters) ? clusters : [];
+            updateSidebarIssueBadge(cachedIssueClusters);
 
-            if (updatedEl) {
-                updatedEl.textContent = updatedAt || (list[0] ? list[0].updated_at : '-') || '-';
+            if (updatedAtEl && updatedAt) {
+                updatedAtEl.textContent = updatedAt;
             }
 
-            if (overallBadge) {
-                const maxSkor = list.length > 0 ? Math.max(...list.map(c => Number(c.skor_krisis) || 0)) : 0;
-                if (maxSkor >= 70) {
-                    overallBadge.textContent = 'SIAGA KRISIS';
-                    overallBadge.className = 'issue-badge-siaga px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wide animate-pulse';
-                } else if (maxSkor >= 40) {
-                    overallBadge.textContent = 'WASPADA';
-                    overallBadge.className = 'issue-badge-waspada px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wide';
-                } else {
-                    overallBadge.textContent = list.length > 0 ? 'NORMAL / KONDUSIF' : 'BELUM ADA KLASTER';
+            if (cachedIssueClusters.length === 0) {
+                if (overallBadge) {
                     overallBadge.className = 'issue-badge-normal px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wide';
+                    overallBadge.textContent = 'NORMAL • TIDAK ADA KLASTER';
                 }
-            }
-
-            if (list.length === 0) {
                 container.innerHTML = `
                     <div class="issue-radar-card rounded-xl p-5 col-span-full text-center text-xs text-slate-500 dark:text-slate-400">
-                        Belum ada klaster isu tersimpan untuk 7 hari terakhir. Klik <b>Analisis Ulang Isu</b> untuk memindai klaster berita terbaru.
-                    </div>
-                `;
-                safeCreateIcons();
+                        Belum ada klaster isu aktif pada rentang 7 hari terakhir. Klik <strong>Analisis Ulang Isu</strong> untuk memindai kliping terbaru.
+                    </div>`;
                 return;
             }
 
-            container.innerHTML = list.map((c, idx) => {
-                const skor = Math.min(100, Math.max(0, Number(c.skor_krisis) || 0));
-                let badgeClass = 'issue-badge-normal';
-                let badgeLabel = 'NORMAL';
-                let barColor = 'bg-[#75B547]';
-                if (skor >= 70) {
-                    badgeClass = 'issue-badge-siaga';
-                    badgeLabel = 'SIAGA KRISIS';
-                    barColor = 'bg-rose-600';
-                } else if (skor >= 40) {
-                    badgeClass = 'issue-badge-waspada';
-                    badgeLabel = 'WASPADA';
-                    barColor = 'bg-[#E28939]';
-                }
+            const sorted = [...cachedIssueClusters].sort((a, b) => (Number(b.skor_krisis) || 0) - (Number(a.skor_krisis) || 0));
+            const maxScore = Math.max(...sorted.map(c => Number(c.skor_krisis) || 0), 0);
+            const overallMeta = getCrisisBadgeMeta(maxScore);
+            if (overallBadge) {
+                overallBadge.className = `${overallMeta.badgeClass} px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wide`;
+                overallBadge.textContent = `${overallMeta.label} • ${sorted.length} KLASTER`;
+            }
 
-                const tps = Array.isArray(c.talking_points) ? c.talking_points : [];
-                const links = Array.isArray(c.daftar_link) ? c.daftar_link : [];
-                const clusterKey = c.cluster_id || String(idx);
-                const isOpen = (window.openIssueClusterIds instanceof Set) && window.openIssueClusterIds.has(clusterKey);
+            container.innerHTML = sorted.map((cluster, idx) => {
+                const score = Math.max(0, Math.min(100, Math.round(Number(cluster.skor_krisis) || 0)));
+                const meta = getCrisisBadgeMeta(score);
+                const clusterId = String(cluster.id || `cluster-${idx}`);
+                const isExpanded = openIssueClusterIds.has(clusterId);
 
-                const tpHtml = tps.length > 0
-                    ? tps.map((tp, i) => `<li class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"><span class="font-bold text-[#2D95CA] mr-1">${i + 1}.</span>${escapeIssueHtml_(tp)}</li>`).join('')
-                    : '<li class="text-xs text-slate-400">Belum ada talking points.</li>';
+                const judulIsu = escapeHtmlSafe(cluster.judul_isu || cluster.nama_klaster || `Klaster Isu #${idx + 1}`);
+                const narasi = escapeHtmlSafe(cluster.narasi_publik || cluster.ringkasan || '-');
+                const rekomendasi = escapeHtmlSafe(cluster.rekomendasi_humas || 'Pantau perkembangan pemberitaan dan siapkan bahan klarifikasi data resmi.');
+                const totalArtikel = Number(cluster.jumlah_artikel) || (Array.isArray(cluster.daftar_artikel) ? cluster.daftar_artikel.length : 0);
+                const totalMedia = Number(cluster.jumlah_media) || 1;
+                const posCount = Number(cluster.positif) || 0;
+                const netCount = Number(cluster.netral) || 0;
+                const negCount = Number(cluster.negatif) || 0;
+                const tren = escapeHtmlSafe(cluster.tren || 'Stabil');
 
-                const linksHtml = links.length > 0
-                    ? links.map((url, i) => {
-                        const safeUrl = /^https?:\/\//i.test(String(url)) ? url : '#';
-                        let host = 'Sumber Berita';
-                        try { host = new URL(safeUrl).hostname.replace(/^www\./, ''); } catch (_) {}
-                        return `<a href="${escapeIssueHtml_(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-medium text-[#2D95CA] hover:underline bg-[#2D95CA]/10 px-2 py-0.5 rounded-md"><span>#${i + 1} ${escapeIssueHtml_(host)}</span><i data-lucide="external-link" class="w-3 h-3"></i></a>`;
+                const articles = Array.isArray(cluster.daftar_artikel) ? cluster.daftar_artikel : [];
+                const articlesHtml = articles.length > 0
+                    ? articles.map(art => {
+                        const artTitle = escapeHtmlSafe(art.judul || art.title || 'Artikel tanpa judul');
+                        const artMedia = escapeHtmlSafe(art.media || '-');
+                        const artDate = escapeHtmlSafe(art.tanggal || art.date || '');
+                        const artUrl = getSafeUrl(art.url || art.link || '#');
+                        return `
+                            <div class="flex items-start justify-between gap-2 py-2 border-b border-slate-200/50 dark:border-slate-700/50 last:border-b-0 text-[11.5px]">
+                                <div class="min-w-0">
+                                    <a href="${artUrl}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-800 dark:text-slate-100 hover:text-[#2D95CA] hover:underline line-clamp-2">${artTitle}</a>
+                                    <span class="text-[10.5px] text-slate-500 dark:text-slate-400 block mt-0.5">${artMedia}${artDate ? ` &bull; ${artDate}` : ''}</span>
+                                </div>
+                                ${artUrl !== '#' ? `<a href="${artUrl}" target="_blank" rel="noopener noreferrer" class="text-[#2D95CA] hover:underline shrink-0 text-[10.5px] font-bold">Buka &rarr;</a>` : ''}
+                            </div>`;
                     }).join('')
-                    : '<span class="text-[11px] text-slate-400">Tidak ada tautan sumber.</span>';
+                    : `<p class="text-[11px] text-slate-500 dark:text-slate-400 py-2">Rincian tautan artikel tidak tersedia pada klaster ini.</p>`;
 
                 return `
-                    <article class="issue-radar-card rounded-xl p-4 flex flex-col justify-between gap-3">
-                        <div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                <span class="${badgeClass} px-2.5 py-0.5 rounded-full text-[10.5px] font-bold tracking-wide inline-flex items-center gap-1.5">
-                                    <span>${badgeLabel}</span>
-                                    <span class="font-mono tabular-nums">&bull; Skor ${skor}/100</span>
+                    <article class="issue-radar-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+                        <div class="space-y-2.5">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <span class="${meta.badgeClass} px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                                    ${meta.label} (${score}/100)
                                 </span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#2D95CA]/12 text-[#2D95CA] border border-[#2D95CA]/25">
-                                    ${escapeIssueHtml_(c.kategori || 'Lainnya')}
-                                </span>
-                            </div>
-
-                            <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-700/60 overflow-hidden mb-2.5">
-                                <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${skor}%"></div>
-                            </div>
-
-                            <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-snug mb-1.5">${escapeIssueHtml_(c.topik_isu)}</h4>
-
-                            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-300 mb-2 tabular-nums">
-                                <span class="inline-flex items-center gap-1 font-semibold">
-                                    <i data-lucide="newspaper" class="w-3.5 h-3.5 text-[#2D95CA]"></i>
-                                    ${Number(c.jumlah_berita) || 0} berita klaster
-                                </span>
-                                <span class="inline-flex items-center gap-1 font-semibold ${Number(c.sentimen_negatif) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-[#75B547]'}">
-                                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
-                                    ${Number(c.sentimen_negatif) || 0} sentimen negatif
+                                <span class="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                                    ${totalArtikel} artikel &bull; ${totalMedia} media
                                 </span>
                             </div>
 
-                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeIssueHtml_(c.ringkasan_narasi)}</p>
+                            <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-[15px] leading-snug">${judulIsu}</h4>
+
+                            <!-- Progress Bar Skor Krisis -->
+                            <div>
+                                <div class="flex items-center justify-between text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                                    <span>Indeks Risiko Krisis</span>
+                                    <span class="font-mono tabular-nums">${score}% &bull; ${tren}</span>
+                                </div>
+                                <div class="h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-500" style="width: ${score}%; background-color: ${meta.barColor};"></div>
+                                </div>
+                            </div>
+
+                            <!-- Komposisi Sentimen Klaster -->
+                            <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold tabular-nums">
+                                <span class="px-2 py-0.5 rounded-md bg-[#75B547]/15 text-[#5a9432] dark:text-lime-300">Positif: ${posCount}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#2D95CA]/15 text-[#237aa8] dark:text-sky-300">Netral: ${netCount}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#E28939]/15 text-[#b86922] dark:text-amber-300">Negatif: ${negCount}</span>
+                            </div>
+
+                            <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${narasi}</p>
+
+                            <div class="p-3 rounded-xl bg-[#2D95CA]/[0.08] border border-[#2D95CA]/25 text-xs">
+                                <span class="font-bold text-[#2D95CA] block text-[10.5px] uppercase tracking-wider mb-0.5">Rekomendasi Tindak Lanjut Humas</span>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">${rekomendasi}</p>
+                            </div>
                         </div>
 
-                        <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70">
-                            <button type="button" onclick="toggleIssueAccordion(${idx}, event)" class="w-full flex items-center justify-between text-xs font-bold text-[#2D95CA] hover:text-[#237aa8] py-1 cursor-pointer">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <i data-lucide="message-square-quote" class="w-3.5 h-3.5"></i>
-                                    Talking Points Pimpinan &amp; Sumber (${links.length})
-                                </span>
-                                <i id="issue-chevron-${idx}" data-lucide="chevron-down" class="w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                        <div class="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                            <button type="button" onclick="toggleIssueClusterArticles('${escapeHtmlSafe(clusterId)}')" class="w-full flex items-center justify-between text-xs font-bold text-[#2D95CA] hover:underline cursor-pointer">
+                                <span>${isExpanded ? 'Sembunyikan Daftar Artikel' : `Lihat Daftar Artikel (${articles.length || totalArtikel})`}</span>
+                                <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
                             </button>
-
-                            <div id="issue-accordion-${idx}" class="${isOpen ? '' : 'hidden'} mt-2.5 space-y-3 bg-slate-50/80 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/60">
-                                <div>
-                                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                                        <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">3 Poin Talking Points Pimpinan</span>
-                                        <button type="button" id="copy-tp-btn-${idx}" onclick="copyIssueTalkingPoints(${idx})" class="px-2.5 py-1 rounded-lg bg-[#75B547] hover:bg-[#629a3a] text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-sm transition cursor-pointer">
-                                            <i data-lucide="copy" class="w-3 h-3"></i>
-                                            <span id="copy-tp-label-${idx}">Salin Talking Points</span>
-                                        </button>
-                                    </div>
-                                    <ul class="space-y-1.5">${tpHtml}</ul>
-                                </div>
-
-                                <div class="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                                    <span class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Daftar Berita Sumber</span>
-                                    <div class="flex flex-wrap gap-1.5">${linksHtml}</div>
-                                </div>
+                            <div id="issue-articles-${escapeHtmlSafe(clusterId)}" class="${isExpanded ? 'block' : 'hidden'} mt-2.5 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 max-h-52 overflow-y-auto pr-1">
+                                ${articlesHtml}
                             </div>
                         </div>
-                    </article>
-                `;
+                    </article>`;
             }).join('');
 
             safeCreateIcons();
         }
 
-        window.openIssueClusterIds = window.openIssueClusterIds || new Set();
-
-        function toggleIssueAccordion(idx, evt) {
-            if (evt) {
-                evt.preventDefault();
-                evt.stopPropagation();
-            }
-            const cluster = cachedIssueClusters[idx];
-            const key = cluster ? (cluster.cluster_id || String(idx)) : String(idx);
-            const body = document.getElementById(`issue-accordion-${idx}`);
-            const chevron = document.getElementById(`issue-chevron-${idx}`);
-            if (!body) return;
-            const willOpen = body.classList.contains('hidden');
-            body.classList.toggle('hidden', !willOpen);
-            if (chevron) chevron.classList.toggle('rotate-180', willOpen);
-            if (willOpen) {
-                window.openIssueClusterIds.add(key);
+        function toggleIssueClusterArticles(clusterId) {
+            if (openIssueClusterIds.has(clusterId)) {
+                openIssueClusterIds.delete(clusterId);
             } else {
-                window.openIssueClusterIds.delete(key);
+                openIssueClusterIds.add(clusterId);
+            }
+            const panel = document.getElementById(`issue-articles-${clusterId}`);
+            if (panel) {
+                panel.classList.toggle('hidden', !openIssueClusterIds.has(clusterId));
             }
         }
 
-        async function copyIssueTalkingPoints(idx) {
-            const cluster = cachedIssueClusters[idx];
-            if (!cluster) return;
-            const tps = Array.isArray(cluster.talking_points) ? cluster.talking_points : [];
-            const textToCopy =
-                `Talking Points BPS Provinsi Lampung — ${cluster.topik_isu}\n` +
-                tps.map((tp, i) => `${i + 1}. ${tp}`).join('\n');
+        async function loadIssueClusters() {
+            const session = getActiveRuwaiSession();
+            if (!session) return;
+            try {
+                const res = await window.RuwaiApi.getIssueClusters(session, {
+                    endpoint: API_URL,
+                    onUnauthorized: logoutSession
+                });
+                if (window.RuwaiApi.isUnauthorizedResponse(res)) return;
+                const clusters = (res && Array.isArray(res.clusters))
+                    ? res.clusters
+                    : (res && res.data && Array.isArray(res.data.clusters))
+                        ? res.data.clusters
+                        : (Array.isArray(res && res.data) ? res.data : []);
+                const updatedAt = (res && (res.updatedAt || (res.data && res.data.updatedAt))) || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+                renderIssueClusters(clusters, updatedAt);
+            } catch (err) {
+                console.warn('loadIssueClusters skipped:', err);
+                const container = document.getElementById('issueClustersContainer');
+                if (container && cachedIssueClusters.length === 0) {
+                    container.innerHTML = `
+                        <div class="issue-radar-card rounded-xl p-4 col-span-full text-center text-xs text-slate-500 dark:text-slate-400">
+                            Radar Isu belum memuat klaster dari server. Klik <strong>Analisis Ulang Isu</strong> untuk menjalankan klasterisasi.
+                        </div>`;
+                }
+            }
+        }
+
+        async function handleRefreshIssues() {
+            const session = getActiveRuwaiSession();
+            if (!session) { logoutSession(); return; }
+
+            const btn = document.getElementById('btnRefreshIssues');
+            const icon = document.getElementById('btnRefreshIssuesIcon');
+            const text = document.getElementById('btnRefreshIssuesText');
+            if (btn) btn.disabled = true;
+            if (icon) icon.classList.add('animate-spin');
+            if (text) text.textContent = 'Menganalisis Isu...';
 
             try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(textToCopy);
-                } else {
-                    const ta = document.createElement('textarea');
-                    ta.value = textToCopy;
-                    ta.style.position = 'fixed';
-                    ta.style.opacity = '0';
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
+                const res = await window.RuwaiApi.refreshIssueClusters(session, {
+                    endpoint: API_URL,
+                    onUnauthorized: logoutSession
+                });
+                if (window.RuwaiApi.isUnauthorizedResponse(res)) return;
+                if (res && res.status === 'error') {
+                    throw new Error(res.error || 'Gagal menjalankan klasterisasi isu.');
                 }
-                showToast('Talking Points berhasil disalin ke clipboard!');
-                const labelEl = document.getElementById(`copy-tp-label-${idx}`);
-                if (labelEl) {
-                    labelEl.textContent = 'Tersalin!';
-                    setTimeout(() => {
-                        labelEl.textContent = 'Salin Talking Points';
-                    }, 2000);
-                }
+                const clusters = (res && Array.isArray(res.clusters))
+                    ? res.clusters
+                    : (res && res.data && Array.isArray(res.data.clusters))
+                        ? res.data.clusters
+                        : (Array.isArray(res && res.data) ? res.data : []);
+                const updatedAt = (res && (res.updatedAt || (res.data && res.data.updatedAt))) || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+                renderIssueClusters(clusters, updatedAt);
+                showToast(`Radar Isu selesai diperbarui (${clusters.length} klaster terdeteksi).`);
             } catch (err) {
-                console.error('Gagal menyalin talking points:', err);
-                showToast('Gagal menyalin Talking Points.');
+                console.error('handleRefreshIssues error:', err);
+                showToast(`Gagal menganalisis ulang isu: ${err.message}`);
+            } finally {
+                if (btn) btn.disabled = false;
+                if (icon) icon.classList.remove('animate-spin');
+                if (text) text.textContent = 'Analisis Ulang Isu';
             }
+        }
+
+        function startPollingIntervals() {
+            if (intervalsStarted) return;
+            intervalsStarted = true;
+            setInterval(() => {
+                if (!document.hidden && getActiveRuwaiSession()) fetchLiveMonitoringData(false);
+            }, 30000);
+            setInterval(() => {
+                if (!document.hidden && getActiveRuwaiSession()) fetchAgentStates();
+            }, 15000);
+            setInterval(() => {
+                if (!document.hidden && getActiveRuwaiSession()) loadIssueClusters();
+            }, 60000);
         }
 
         /* =====================================================================
-           11. BOOTSTRAP APLIKASI
+           12. INISIALISASI SAAT HALAMAN SIAP
            ===================================================================== */
-        function bootRuwaiDashboard() {
-            const session = window.__RUWAI_SESSION__ || getActiveRuwaiSession();
-            if (!session) {
-                console.warn('[RUWAI Auth] Token/email tidak ditemukan di localStorage.');
-                logoutSession();
-                return;
-            }
-
-            unlockPortal(session);
-            if (window.location.hash === '#brs') {
-                switchTab('brs');
-            }
-
-            window.RuwaiApi.verifySession(session, { endpoint: API_URL })
-            .then(check => {
-                if (!check) return;
-                if (check.error && /unknown|invalid action|tidak dikenal/i.test(String(check.error))) return;
-                if (window.RuwaiApi.isUnauthorizedResponse(check)) {
-                    console.warn('[RUWAI Auth] Sesi ditolak server:', check);
-                    logoutSession();
-                    return;
+        window.addEventListener('DOMContentLoaded', async () => {
+            safeCreateIcons();
+            const activeSession = await window.RuwaiAuth.verifySessionOnLoad({
+                endpoint: API_URL,
+                loginPage: 'index.html',
+                fallbackNext: 'dashboard.html',
+                onAuthenticated: (session) => {
+                    unlockPortal(session);
+                    startPollingIntervals();
                 }
-                if (check.role) {
-                    const updated = window.RuwaiAuth.updateStoredRole(check.role, check.satker || session.satker);
-                    applyAdminVisibility(updated.isAdmin);
-                    const userBadge = document.getElementById('userSessionBadge');
-                    if (userBadge) userBadge.textContent = `${session.email.split('@')[0]} • Satker ${updated.satker}`;
-                }
-            })
-            .catch(() => {});
-        }
-
-        window.addEventListener('load', safeCreateIcons);
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bootRuwaiDashboard);
-        } else {
-            bootRuwaiDashboard();
-        }
+            });
+            if (!activeSession) return;
+        });
     </script>
 </body>
 </html>
