@@ -334,97 +334,250 @@
             }
         }
 
-        /* LEFT GLASS SIDEBAR RAIL */
+        /* LEFT GLASS SIDEBAR RAIL — GLASSY V20 COLLAPSIBLE / EXPANDABLE */
+        .ruwai-sidebar-aside {
+            width: 100%;
+            transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (min-width: 768px) {
+            .ruwai-sidebar-aside {
+                width: 268px;
+                position: sticky;
+                top: 84px;
+                max-height: calc(100vh - 104px);
+            }
+            .ruwai-sidebar-aside.is-collapsed {
+                width: 74px;
+            }
+        }
+
         .glass-sidebar-panel {
             position: relative;
-            background: linear-gradient(165deg, rgba(255, 255, 255, 0.90) 0%, rgba(241, 245, 249, 0.86) 100%);
+            background: linear-gradient(168deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 247, 255, 0.82) 55%, rgba(248, 250, 252, 0.86) 100%);
             border: 1px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 10px 26px -12px rgba(0, 143, 213, 0.14), inset 0 1px 0 0 #FFFFFF;
+            box-shadow:
+                0 16px 38px -14px rgba(6, 24, 46, 0.16),
+                0 4px 14px -4px rgba(0, 143, 213, 0.12),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+            transition: padding 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
         }
         html.dark .glass-sidebar-panel {
-            background: linear-gradient(165deg, rgba(15, 23, 42, 0.88) 0%, rgba(7, 13, 25, 0.92) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+            background: linear-gradient(168deg, rgba(13, 23, 42, 0.86) 0%, rgba(7, 14, 28, 0.92) 58%, rgba(5, 11, 22, 0.94) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            box-shadow:
+                0 18px 42px -14px rgba(0, 0, 0, 0.72),
+                0 0 24px -8px rgba(0, 143, 213, 0.22),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
         }
         @media (min-width: 768px) {
             .glass-sidebar-panel {
-                backdrop-filter: blur(18px) saturate(170%);
-                -webkit-backdrop-filter: blur(18px) saturate(170%);
+                backdrop-filter: blur(22px) saturate(180%);
+                -webkit-backdrop-filter: blur(22px) saturate(180%);
             }
             .glass-sidebar-panel::before {
                 content: '';
                 position: absolute;
-                top: -40px;
-                left: -40px;
-                width: 160px;
-                height: 160px;
-                background: radial-gradient(circle, rgba(0, 143, 213, 0.20) 0%, transparent 70%);
+                top: -45px;
+                left: -35px;
+                width: 170px;
+                height: 170px;
+                background: radial-gradient(circle, rgba(0, 143, 213, 0.22) 0%, transparent 70%);
                 pointer-events: none;
+                z-index: 0;
+            }
+            .glass-sidebar-panel::after {
+                content: '';
+                position: absolute;
+                bottom: -45px;
+                right: -35px;
+                width: 150px;
+                height: 150px;
+                background: radial-gradient(circle, rgba(104, 185, 46, 0.14) 0%, transparent 70%);
+                pointer-events: none;
+                z-index: 0;
             }
         }
 
-        /* SIDEBAR HOVER SELANG-SELING 3 WARNA BPS */
+        /* Top Window Controls & Brand Mini Card (V20 Style) */
+        .sidebar-v20-brand-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(241, 245, 249, 0.72) 100%);
+            border: 1px solid rgba(0, 143, 213, 0.22);
+            box-shadow: 0 4px 14px -6px rgba(6, 24, 46, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        html.dark .sidebar-v20-brand-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.78) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Custom Neon Glass SVG Icon Wrapper */
+        .ruwai-svg-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+        }
+        .ruwai-svg-icon svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* SIDEBAR NAV BUTTONS — GLASSY V20 + 3 WARNA BPS */
         .sidebar-nav-btn {
             position: relative;
             border: 1px solid transparent;
-            transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+            transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, padding 0.28s ease;
         }
-        .sidebar-nav-btn i { transition: color 0.2s ease, transform 0.2s ease; }
 
         @media (hover: hover) {
-            .sidebar-nav-btn:hover:not(.active) { transform: translateX(3px); }
-            .sidebar-nav-btn:hover:not(.active) i { transform: scale(1.08); }
+            .sidebar-nav-btn:hover:not(.active) {
+                transform: translateX(3px);
+            }
+            .ruwai-sidebar-aside.is-collapsed .sidebar-nav-btn:hover:not(.active) {
+                transform: scale(1.05);
+            }
+            .sidebar-nav-btn:hover .ruwai-svg-icon {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+            }
 
             .sidebar-nav-btn.bps-hover-blue:hover:not(.active) {
-                background: linear-gradient(90deg, rgba(0, 143, 213, 0.16) 0%, rgba(0, 143, 213, 0.05) 100%);
-                border-color: rgba(0, 143, 213, 0.35);
-                box-shadow: inset 3.5px 0 0 #008FD5, 0 4px 12px -4px rgba(0, 143, 213, 0.22);
+                background: linear-gradient(90deg, rgba(0, 143, 213, 0.16) 0%, rgba(0, 143, 213, 0.04) 100%);
+                border-color: rgba(0, 143, 213, 0.36);
+                box-shadow: inset 3.5px 0 0 #008FD5, 0 4px 14px -4px rgba(0, 143, 213, 0.24);
                 color: #0073AD;
             }
             html.dark .sidebar-nav-btn.bps-hover-blue:hover:not(.active) {
-                background: linear-gradient(90deg, rgba(0, 143, 213, 0.26) 0%, rgba(0, 143, 213, 0.08) 100%);
-                border-color: rgba(56, 189, 248, 0.40);
-                box-shadow: inset 3.5px 0 0 #38BDF8, 0 4px 14px -4px rgba(0, 143, 213, 0.32);
+                background: linear-gradient(90deg, rgba(0, 143, 213, 0.28) 0%, rgba(56, 189, 248, 0.08) 100%);
+                border-color: rgba(56, 189, 248, 0.42);
+                box-shadow: inset 3.5px 0 0 #38BDF8, 0 4px 16px -4px rgba(0, 143, 213, 0.35);
                 color: #7DD3FC;
             }
-            .sidebar-nav-btn.bps-hover-blue:hover:not(.active) i { color: #008FD5 !important; }
 
             .sidebar-nav-btn.bps-hover-green:hover:not(.active) {
-                background: linear-gradient(90deg, rgba(104, 185, 46, 0.16) 0%, rgba(104, 185, 46, 0.05) 100%);
+                background: linear-gradient(90deg, rgba(104, 185, 46, 0.16) 0%, rgba(104, 185, 46, 0.04) 100%);
                 border-color: rgba(104, 185, 46, 0.38);
-                box-shadow: inset 3.5px 0 0 #68B92E, 0 4px 12px -4px rgba(104, 185, 46, 0.22);
+                box-shadow: inset 3.5px 0 0 #68B92E, 0 4px 14px -4px rgba(104, 185, 46, 0.24);
                 color: #46831A;
             }
             html.dark .sidebar-nav-btn.bps-hover-green:hover:not(.active) {
-                background: linear-gradient(90deg, rgba(104, 185, 46, 0.24) 0%, rgba(104, 185, 46, 0.08) 100%);
-                border-color: rgba(134, 239, 172, 0.38);
-                box-shadow: inset 3.5px 0 0 #68B92E, 0 4px 14px -4px rgba(104, 185, 46, 0.30);
+                background: linear-gradient(90deg, rgba(104, 185, 46, 0.26) 0%, rgba(104, 185, 46, 0.08) 100%);
+                border-color: rgba(134, 239, 172, 0.40);
+                box-shadow: inset 3.5px 0 0 #68B92E, 0 4px 16px -4px rgba(104, 185, 46, 0.32);
                 color: #A3E635;
             }
-            .sidebar-nav-btn.bps-hover-green:hover:not(.active) i { color: #68B92E !important; }
 
             .sidebar-nav-btn.bps-hover-orange:hover:not(.active) {
-                background: linear-gradient(90deg, rgba(235, 137, 27, 0.16) 0%, rgba(235, 137, 27, 0.05) 100%);
+                background: linear-gradient(90deg, rgba(235, 137, 27, 0.16) 0%, rgba(235, 137, 27, 0.04) 100%);
                 border-color: rgba(235, 137, 27, 0.38);
-                box-shadow: inset 3.5px 0 0 #EB891B, 0 4px 12px -4px rgba(235, 137, 27, 0.22);
+                box-shadow: inset 3.5px 0 0 #EB891B, 0 4px 14px -4px rgba(235, 137, 27, 0.24);
                 color: #B86308;
             }
             html.dark .sidebar-nav-btn.bps-hover-orange:hover:not(.active) {
-                background: linear-gradient(90deg, rgba(235, 137, 27, 0.24) 0%, rgba(235, 137, 27, 0.08) 100%);
-                border-color: rgba(251, 191, 36, 0.38);
-                box-shadow: inset 3.5px 0 0 #EB891B, 0 4px 14px -4px rgba(235, 137, 27, 0.30);
+                background: linear-gradient(90deg, rgba(235, 137, 27, 0.26) 0%, rgba(235, 137, 27, 0.08) 100%);
+                border-color: rgba(251, 191, 36, 0.40);
+                box-shadow: inset 3.5px 0 0 #EB891B, 0 4px 16px -4px rgba(235, 137, 27, 0.32);
                 color: #FDBA74;
             }
-            .sidebar-nav-btn.bps-hover-orange:hover:not(.active) i { color: #EB891B !important; }
         }
 
         .sidebar-nav-btn.active {
-            background: linear-gradient(135deg, #008FD5 0%, #0073AD 100%);
+            background: linear-gradient(135deg, rgba(0, 143, 213, 0.92) 0%, rgba(6, 24, 46, 0.95) 100%);
             color: #FFFFFF !important;
-            box-shadow: 0 6px 16px -4px rgba(0, 143, 213, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow:
+                0 8px 20px -5px rgba(0, 143, 213, 0.48),
+                inset 0 1px 0 rgba(255, 255, 255, 0.38),
+                inset 3px 0 0 #7DD3FC;
+            border: 1px solid rgba(125, 211, 252, 0.45);
         }
-        .sidebar-nav-btn.active i { color: #FFFFFF !important; }
+        html.dark .sidebar-nav-btn.active {
+            background: linear-gradient(135deg, rgba(0, 143, 213, 0.38) 0%, rgba(15, 23, 42, 0.92) 100%);
+            box-shadow:
+                0 8px 22px -5px rgba(0, 143, 213, 0.52),
+                inset 0 1px 0 rgba(125, 211, 252, 0.38),
+                inset 3px 0 0 #38BDF8;
+            border: 1px solid rgba(56, 189, 248, 0.50);
+        }
+        .sidebar-nav-btn.active .ruwai-svg-icon {
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
+        }
+
+        /* Collapsed State Rules (Desktop md+) */
+        @media (min-width: 768px) {
+            .ruwai-sidebar-aside.is-collapsed .sidebar-label-hide {
+                display: none !important;
+            }
+            .ruwai-sidebar-aside.is-collapsed .sidebar-group-header {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+            .ruwai-sidebar-aside.is-collapsed .sidebar-nav-btn {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+                width: 44px;
+                height: 44px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .ruwai-sidebar-aside.is-collapsed .sidebar-v20-brand-card {
+                padding: 0.45rem;
+                justify-content: center;
+            }
+            .ruwai-sidebar-aside.is-collapsed .sidebar-v20-top-bar {
+                justify-content: center;
+            }
+            .ruwai-sidebar-aside.is-collapsed .sidebar-v20-dots {
+                display: none;
+            }
+            .ruwai-sidebar-aside.is-collapsed .sidebar-period-box {
+                padding: 0.45rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .ruwai-sidebar-aside.is-collapsed .sidebar-collapse-icon {
+                transform: rotate(180deg);
+            }
+        }
+
+        /* Floating Glass Tooltip saat Sidebar Collapsed (V20 Interaction) */
+        .sidebar-floating-tooltip {
+            position: fixed;
+            z-index: 90;
+            pointer-events: none;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            color: #06182E;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 249, 255, 0.92) 100%);
+            border: 1px solid rgba(0, 143, 213, 0.35);
+            box-shadow: 0 10px 24px -6px rgba(6, 24, 46, 0.22), inset 0 1px 0 #FFFFFF;
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            opacity: 0;
+            transform: translateX(-6px);
+            transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        html.dark .sidebar-floating-tooltip {
+            color: #F8FAFC;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(6, 24, 46, 0.94) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+        .sidebar-floating-tooltip.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
 
         @keyframes pulse-glow {
             0%, 100% { box-shadow: 0 0 0 0 rgba(0, 143, 213, 0.45), var(--glass-shadow); }
@@ -625,15 +778,52 @@
         <div class="flex-1 max-w-[1440px] w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-5">
             <div class="flex flex-col md:flex-row gap-4 lg:gap-5 items-start">
 
-                <!-- LEFT SIDEBAR: INDEPENDENT SCROLLABLE GLASS RAIL -->
-                <aside class="w-full md:w-60 lg:w-64 shrink-0 md:sticky md:top-[84px] md:max-h-[calc(100vh-104px)] md:overflow-y-auto slim-scrollbar rounded-2xl z-30">
-                    <div class="glass-sidebar-panel rounded-2xl p-3 sm:p-3.5">
+                <!-- LEFT SIDEBAR: GLASSY V20 COLLAPSIBLE RAIL WITH CUSTOM RUWAI KEHUMASAN ICONS -->
+                <aside id="ruwaiLeftSidebar" class="ruwai-sidebar-aside shrink-0 rounded-2xl z-30">
+                    <div class="glass-sidebar-panel rounded-2xl p-3 sm:p-3.5 md:max-h-[calc(100vh-104px)] md:overflow-y-auto slim-scrollbar">
 
-                        <!-- DROPDOWN NAVIGASI KHUSUS MOBILE -->
+                        <!-- V20 TOP WINDOW DOTS & COLLAPSE TOGGLE (DESKTOP) -->
+                        <div class="hidden md:flex sidebar-v20-top-bar items-center justify-between px-1 pb-2.5 mb-2.5 border-b border-slate-200/60 dark:border-slate-700/60 relative z-10">
+                            <div class="sidebar-v20-dots flex items-center gap-1.5" title="Identitas Tiga Warna BPS">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#008FD5] shadow-[0_0_6px_rgba(0,143,213,0.65)]"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#68B92E] shadow-[0_0_6px_rgba(104,185,46,0.65)]"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#EB891B] shadow-[0_0_6px_rgba(235,137,27,0.65)]"></span>
+                            </div>
+                            <button type="button" id="sidebarCollapseBtn" onclick="toggleDesktopSidebarCollapse()" title="Ciutkan / Bentangkan Sidebar" aria-label="Ciutkan atau Bentangkan Sidebar" class="w-7 h-7 rounded-lg glass-pill-surface hover:border-bps-blue/50 text-slate-600 dark:text-sky-300 hover:text-bps-blue flex items-center justify-center transition cursor-pointer shrink-0">
+                                <i data-lucide="panel-left-close" class="sidebar-collapse-icon w-3.5 h-3.5 transition-transform duration-300"></i>
+                            </button>
+                        </div>
+
+                        <!-- V20 BRAND / WORKSPACE MINI CARD (DESKTOP) -->
+                        <div class="hidden md:flex sidebar-v20-brand-card items-center gap-2.5 p-2 rounded-xl mb-3 relative z-10" data-tooltip="Humas BPS Provinsi Lampung">
+                            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#008FD5] via-[#06182E] to-[#68B92E] p-[1px] shrink-0 shadow-sm">
+                                <div class="w-full h-full rounded-[7px] bg-white/95 dark:bg-slate-900/95 flex items-center justify-center p-1">
+                                    <img src="BPS.webp" alt="BPS" class="w-full h-full object-contain">
+                                </div>
+                            </div>
+                            <div class="sidebar-label-hide min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-xs font-extrabold text-bps-navy dark:text-white tracking-tight truncate">RUWAI Hub</span>
+                                    <span class="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-[#008FD5]/15 text-bps-blue dark:text-sky-300">1800</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate block">BPS Provinsi Lampung</span>
+                            </div>
+                        </div>
+
+                        <!-- DROPDOWN NAVIGASI KHUSUS MOBILE (ICON: NAVIGASI HUMAS) -->
                         <button type="button" id="mobileNavDropdownBtn" onclick="toggleMobileSidebarDropdown()" aria-expanded="false" class="md:hidden relative z-10 w-full flex items-center justify-between gap-2 px-1.5 py-1 text-left rounded-xl transition active:scale-[0.99]">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-8 h-8 rounded-xl bg-bps-blue/15 border border-bps-blue/30 text-bps-blue flex items-center justify-center shrink-0">
-                                    <i data-lucide="menu" id="mobileNavActiveIcon" class="w-4 h-4"></i>
+                                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#008FD5]/15 to-[#68B92E]/15 border border-bps-blue/30 flex items-center justify-center shrink-0">
+                                    <!-- Custom Icon: Navigasi Humas -->
+                                    <span class="ruwai-svg-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none">
+                                            <circle cx="12" cy="12" r="9.5" stroke="#008FD5" stroke-width="1.6" fill="rgba(0,143,213,0.12)"/>
+                                            <circle cx="12" cy="12" r="7" stroke="#7DD3FC" stroke-width="0.9" stroke-opacity="0.65"/>
+                                            <path d="M8.5 9.2H15.5" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+                                            <path d="M8.5 12H15.5" stroke="#68B92E" stroke-width="1.8" stroke-linecap="round"/>
+                                            <path d="M8.5 14.8H15.5" stroke="#EB891B" stroke-width="1.8" stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
                                 </span>
                                 <div class="min-w-0">
                                     <span class="text-[9px] font-bold uppercase tracking-widest text-bps-blue block leading-none mb-0.5">Navigasi Humas</span>
@@ -648,86 +838,180 @@
                             </div>
                         </button>
 
-                        <!-- MENU SIDEBAR TERKELOMPOK -->
+                        <!-- MENU SIDEBAR TERKELOMPOK (ICON SHEET KEHUMASAN TERBARU) -->
                         <div id="sidebarCollapsibleContent" class="hidden md:block space-y-3 mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 md:mt-0 md:pt-0 md:border-t-0">
                             <nav class="relative z-10 space-y-3" id="navTabs">
                                 <!-- Kelompok 1: Analitik & Citra -->
                                 <div>
-                                    <div class="flex items-center justify-between px-2 mb-1.5">
-                                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-sky-300/70">Analitik &amp; Citra</span>
-                                        <span class="flex items-center gap-1">
+                                    <div class="sidebar-group-header flex items-center justify-between px-2 mb-1.5">
+                                        <span class="sidebar-label-hide text-[9.5px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-sky-300/75">Analitik &amp; Citra</span>
+                                        <span class="flex items-center gap-1" title="Analitik &amp; Citra">
                                             <span class="w-1.5 h-1.5 rounded-full bg-bps-blue"></span>
                                             <span class="w-1.5 h-1.5 rounded-full bg-bps-green"></span>
                                             <span class="w-1.5 h-1.5 rounded-full bg-bps-orange"></span>
                                         </span>
                                     </div>
-                                    <div class="grid grid-cols-1 gap-1">
-                                        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-nav-btn bps-hover-blue tab-btn active font-semibold text-xs px-3 py-2 rounded-xl text-white flex items-center gap-2.5 text-left">
-                                            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 shrink-0"></i>
-                                            <span class="truncate">Ringkasan Eksekutif</span>
+                                    <div class="grid grid-cols-1 gap-1.5">
+                                        <!-- 1. Ringkasan Eksekutif -->
+                                        <button onclick="switchTab('dashboard')" id="tab-dashboard" data-tooltip="Ringkasan Eksekutif" class="sidebar-nav-btn bps-hover-blue tab-btn active font-semibold text-xs px-2.5 py-2 rounded-xl text-white flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2.2" stroke="#38BDF8" stroke-width="1.5" fill="rgba(56,189,248,0.14)"/>
+                                                    <rect x="4.8" y="4.8" width="1.6" height="1.6" rx="0.4" fill="#7DD3FC"/>
+                                                    <rect x="7.2" y="4.8" width="1.6" height="1.6" rx="0.4" fill="#7DD3FC"/>
+                                                    <rect x="4.8" y="7.2" width="1.6" height="1.6" rx="0.4" fill="#7DD3FC"/>
+                                                    <rect x="7.2" y="7.2" width="1.6" height="1.6" rx="0.4" fill="#7DD3FC"/>
+                                                    <rect x="13" y="2.5" width="8.5" height="8.5" rx="2.2" stroke="#68B92E" stroke-width="1.5" fill="rgba(104,185,46,0.14)"/>
+                                                    <path d="M15.2 9V7.2M17.2 9V5.4M19.2 9V6.3" stroke="#A3E635" stroke-width="1.5" stroke-linecap="round"/>
+                                                    <rect x="2.5" y="13" width="8.5" height="8.5" rx="2.2" stroke="#38BDF8" stroke-width="1.5" fill="rgba(56,189,248,0.12)"/>
+                                                    <path d="M4.3 18.5L6.2 16.5L7.6 17.6L9.4 15.3" stroke="#7DD3FC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <rect x="13" y="13" width="8.5" height="8.5" rx="2.2" stroke="#EB891B" stroke-width="1.5" fill="rgba(235,137,27,0.14)"/>
+                                                    <circle cx="17.25" cy="17.25" r="2.3" stroke="#FDBA74" stroke-width="1.3"/>
+                                                    <path d="M17.25 14.95V17.25H19.55" stroke="#FDBA74" stroke-width="1.3" stroke-linecap="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Ringkasan Eksekutif</span>
                                         </button>
-                                        <button onclick="switchTab('insights')" id="tab-insights" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="lightbulb" class="w-3.5 h-3.5 shrink-0 text-bps-green"></i>
-                                            <span class="truncate">Intisari &amp; Analisis Isu</span>
+
+                                        <!-- 2. Intisari & Analisis Isu -->
+                                        <button onclick="switchTab('insights')" id="tab-insights" data-tooltip="Intisari &amp; Analisis Isu" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-2.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <path d="M12 2.5C7.86 2.5 4.5 5.86 4.5 10C4.5 12.68 5.91 15.03 8.03 16.35C8.58 16.69 8.95 17.27 9.05 17.91L9.2 18.8H14.8L14.95 17.91C15.05 17.27 15.42 16.69 15.97 16.35C18.09 15.03 19.5 12.68 19.5 10C19.5 5.86 16.14 2.5 12 2.5Z" stroke="#68B92E" stroke-width="1.6" fill="rgba(104,185,46,0.16)"/>
+                                                    <path d="M7.5 10.2H9.3L10.6 7.5L12.3 12.6L13.7 9.4L14.8 10.2H16.5" stroke="#A3E635" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M9.6 20.6H14.4M10.4 22.2H13.6" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Intisari &amp; Analisis Isu</span>
                                         </button>
-                                        <button onclick="switchTab('media-partner')" id="tab-media-partner" class="sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="pie-chart" class="w-3.5 h-3.5 shrink-0 text-bps-orange"></i>
-                                            <span class="truncate">Sebaran Media Massa</span>
+
+                                        <!-- 3. Sebaran Media Massa -->
+                                        <button onclick="switchTab('media-partner')" id="tab-media-partner" data-tooltip="Sebaran Media Massa" class="sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-2.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <circle cx="11" cy="13" r="8.2" stroke="#EB891B" stroke-width="1.5" stroke-dasharray="10 3.5" fill="rgba(235,137,27,0.12)"/>
+                                                    <circle cx="11" cy="13" r="4.6" stroke="#FDBA74" stroke-width="1.3"/>
+                                                    <path d="M9.2 12.3L12.3 11V15L9.2 13.7V12.3Z" fill="#EB891B" stroke="#FDBA74" stroke-width="1"/>
+                                                    <path d="M15.5 8.5L20.5 3.5M20.5 3.5H16.8M20.5 3.5V7.2" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Sebaran Media Massa</span>
                                         </button>
-                                        <button onclick="switchTab('reputasi')" id="tab-reputasi" class="sidebar-nav-btn bps-hover-blue tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="award" class="w-3.5 h-3.5 shrink-0 text-bps-blue"></i>
-                                            <span class="truncate">Indeks Reputasi Lembaga</span>
+
+                                        <!-- 4. Indeks Reputasi Lembaga -->
+                                        <button onclick="switchTab('reputasi')" id="tab-reputasi" data-tooltip="Indeks Reputasi Lembaga" class="sidebar-nav-btn bps-hover-blue tab-btn font-semibold text-xs px-2.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <circle cx="11" cy="10" r="6.2" stroke="#EB891B" stroke-width="1.6" fill="rgba(235,137,27,0.16)"/>
+                                                    <path d="M11 6.7L11.95 8.62L14.08 8.93L12.54 10.43L12.9 12.55L11 11.55L9.1 12.55L9.46 10.43L7.92 8.93L10.05 8.62L11 6.7Z" fill="#FBBF24" stroke="#FDE68A" stroke-width="0.8" stroke-linejoin="round"/>
+                                                    <path d="M8.2 15.5L6.8 21.5L11 19.3L15.2 21.5L13.8 15.5" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M16.5 5.2L20.8 2.5M20.8 2.5H17.6M20.8 2.5V5.7" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Indeks Reputasi Lembaga</span>
                                         </button>
-                                        <button onclick="switchTab('topik')" id="tab-topik" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="flame" class="w-3.5 h-3.5 shrink-0 text-bps-green"></i>
-                                            <span class="truncate">Isu Utama Pemberitaan</span>
+
+                                        <!-- 5. Isu Utama Pemberitaan -->
+                                        <button onclick="switchTab('topik')" id="tab-topik" data-tooltip="Isu Utama Pemberitaan" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-2.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <path d="M12.5 2.5C12.5 2.5 17.8 6.8 17.8 12.8C17.8 16.9 14.9 20.5 11.5 21.2C7.8 21.9 4.8 18.8 5.2 14.8C5.4 12.7 6.8 10.8 7.6 9.8C7.6 11.5 8.7 12.5 9.6 12.5C9.1 9.5 10.6 5.5 12.5 2.5Z" stroke="#68B92E" stroke-width="1.6" fill="rgba(104,185,46,0.18)" stroke-linejoin="round"/>
+                                                    <path d="M11.6 12.5C11.6 12.5 14.3 14.5 14.3 17.2C14.3 18.9 13 20.2 11.4 20.2C9.8 20.2 8.7 18.9 8.9 17.1C9.1 15.6 10.4 14 11.6 12.5Z" stroke="#EB891B" stroke-width="1.4" fill="rgba(235,137,27,0.28)" stroke-linejoin="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Isu Utama Pemberitaan</span>
                                         </button>
                                     </div>
                                 </div>
 
                                 <!-- Kelompok 2: Operasional Humas -->
                                 <div class="pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
-                                    <div class="px-2 mb-1.5">
-                                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-sky-300/70">Operasional Humas</span>
+                                    <div class="sidebar-group-header flex items-center justify-between px-2 mb-1.5">
+                                        <span class="sidebar-label-hide text-[9.5px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-sky-300/75">Operasional Humas</span>
+                                        <span class="hidden md:inline-block sidebar-label-hide w-1.5 h-1.5 rounded-full bg-bps-orange/70"></span>
                                     </div>
-                                    <div class="grid grid-cols-1 gap-1">
-                                        <button onclick="switchTab('laporan')" id="tab-laporan" class="sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0 text-bps-orange"></i>
-                                            <span class="truncate">Laporan Pimpinan</span>
+                                    <div class="grid grid-cols-1 gap-1.5">
+                                        <!-- 6. Laporan Pimpinan -->
+                                        <button onclick="switchTab('laporan')" id="tab-laporan" data-tooltip="Laporan Pimpinan" class="sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-2.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <path d="M5 3.5H13.5L17.5 7.5V19.5C17.5 20.3 16.8 21 16 21H5C4.2 21 3.5 20.3 3.5 19.5V5C3.5 4.2 4.2 3.5 5 3.5Z" stroke="#38BDF8" stroke-width="1.5" fill="rgba(56,189,248,0.12)"/>
+                                                    <path d="M6.5 9.5H13.5M6.5 12.5H11.5M6.5 15.5H10" stroke="#7DD3FC" stroke-width="1.4" stroke-linecap="round"/>
+                                                    <circle cx="16.5" cy="15.5" r="3.8" fill="#06182E" stroke="#EB891B" stroke-width="1.5"/>
+                                                    <path d="M16.5 13.6L17.05 14.72L18.28 14.9L17.39 15.77L17.6 17L16.5 16.42L15.4 17L15.61 15.77L14.72 14.9L15.95 14.72L16.5 13.6Z" fill="#FBBF24"/>
+                                                    <path d="M15 18.8L14.3 22L16.5 20.8L18.7 22L18 18.8" stroke="#EB891B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Laporan Pimpinan</span>
                                         </button>
-                                        <button onclick="switchTab('news')" id="tab-news" class="sidebar-nav-btn bps-hover-blue tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="newspaper" class="w-3.5 h-3.5 shrink-0 text-bps-blue"></i>
-                                            <span class="truncate">Kliping &amp; Pantauan Berita</span>
+
+                                        <!-- 7. Kliping & Pantauan Berita -->
+                                        <button onclick="switchTab('news')" id="tab-news" data-tooltip="Kliping &amp; Pantauan Berita" class="sidebar-nav-btn bps-hover-blue tab-btn font-semibold text-xs px-2.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <path d="M4 4.5H16.5C17.3 4.5 18 5.2 18 6V17.5C18 18.9 16.9 20 15.5 20H5.5C4.1 20 3 18.9 3 17.5V5.5C3 4.9 3.4 4.5 4 4.5Z" stroke="#38BDF8" stroke-width="1.5" fill="rgba(56,189,248,0.14)"/>
+                                                    <rect x="5.5" y="7.2" width="4.5" height="4" rx="0.8" stroke="#7DD3FC" stroke-width="1.2"/>
+                                                    <path d="M11.8 7.8H15.5M11.8 10.5H15.5M5.5 13.8H12" stroke="#7DD3FC" stroke-width="1.3" stroke-linecap="round"/>
+                                                    <circle cx="16.5" cy="16.2" r="3.4" fill="#06182E" stroke="#38BDF8" stroke-width="1.5"/>
+                                                    <path d="M19 18.7L21.5 21.2" stroke="#7DD3FC" stroke-width="1.7" stroke-linecap="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Kliping &amp; Pantauan Berita</span>
                                         </button>
-                                        <button onclick="switchTab('brs')" id="tab-brs" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 text-bps-green"></i>
-                                            <span class="truncate">Penyusunan Siaran Pers</span>
+
+                                        <!-- 8. Penyusunan Siaran Pers -->
+                                        <button onclick="switchTab('brs')" id="tab-brs" data-tooltip="Penyusunan Siaran Pers" class="sidebar-nav-btn bps-hover-green tab-btn font-semibold text-xs px-2.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <path d="M5 3.5H13.5L17.5 7.5V19.5C17.5 20.3 16.8 21 16 21H5C4.2 21 3.5 20.3 3.5 19.5V5C3.5 4.2 4.2 3.5 5 3.5Z" stroke="#68B92E" stroke-width="1.5" fill="rgba(104,185,46,0.14)"/>
+                                                    <path d="M6.5 9.2H13.5M6.5 12H12M6.5 14.8H10.5" stroke="#A3E635" stroke-width="1.4" stroke-linecap="round"/>
+                                                    <path d="M6.2 18.2C7.4 17.3 8.4 18.7 9.6 17.8C10.6 17.1 11.4 18.3 12.4 17.7" stroke="#A3E635" stroke-width="1.3" stroke-linecap="round"/>
+                                                    <path d="M14.2 16.4L19.6 11C20.2 10.4 21.1 10.4 21.6 11C22.2 11.5 22.2 12.4 21.6 13L16.2 18.4L13.5 19.1L14.2 16.4Z" fill="#06182E" stroke="#38BDF8" stroke-width="1.4" stroke-linejoin="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Penyusunan Siaran Pers</span>
                                         </button>
-                                        <button onclick="switchTab('bridge')" id="tab-bridge" class="hidden admin-only sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
-                                            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-bps-orange"></i>
-                                            <span class="truncate">Tata Kelola Data Humas</span>
+
+                                        <!-- 9. Tata Kelola Data Humas (Admin Only) -->
+                                        <button onclick="switchTab('bridge')" id="tab-bridge" data-tooltip="Tata Kelola Data Humas" class="hidden admin-only sidebar-nav-btn bps-hover-orange tab-btn font-semibold text-xs px-2.5 py-2 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2.5 text-left">
+                                            <span class="ruwai-svg-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <path d="M12 2.5L19.5 5.6V11.4C19.5 16.3 16.3 20.6 12 22C7.7 20.6 4.5 16.3 4.5 11.4V5.6L12 2.5Z" stroke="#EB891B" stroke-width="1.6" fill="rgba(235,137,27,0.16)" stroke-linejoin="round"/>
+                                                    <circle cx="12" cy="11.8" r="2.2" stroke="#FDBA74" stroke-width="1.4"/>
+                                                    <path d="M12 8.2V9.3M12 14.3V15.4M8.4 11.8H9.5M14.5 11.8H15.6M9.5 9.3L10.3 10.1M13.7 13.5L14.5 14.3M14.5 9.3L13.7 10.1M10.3 13.5L9.5 14.3" stroke="#FDBA74" stroke-width="1.3" stroke-linecap="round"/>
+                                                </svg>
+                                            </span>
+                                            <span class="sidebar-label-hide truncate">Tata Kelola Data Humas</span>
                                         </button>
                                     </div>
                                 </div>
                             </nav>
 
-                            <!-- Periode & Filter Bulan -->
+                            <!-- Periode & Filter Bulan (Icon: Periode Pemantauan dari Sheet) -->
                             <div class="relative z-10 pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
-                                <div class="glass-pill-surface p-2.5 rounded-xl space-y-2">
-                                    <div>
+                                <div class="sidebar-period-box glass-pill-surface p-2.5 rounded-xl space-y-2" data-tooltip="Periode Pemantauan">
+                                    <div class="w-full">
                                         <label for="sidebarMonthFilter" class="flex items-center justify-between text-[10px] font-semibold text-slate-500 mb-1">
                                             <span class="flex items-center gap-1.5">
-                                                <i data-lucide="calendar-range" class="w-3 h-3 text-bps-blue shrink-0"></i>
-                                                <span>Periode Pemantauan</span>
+                                                <!-- Custom Icon: Periode Pemantauan -->
+                                                <span class="ruwai-svg-icon !w-4 !h-4" aria-hidden="true">
+                                                    <svg viewBox="0 0 24 24" fill="none">
+                                                        <rect x="3" y="5" width="16" height="15" rx="2.5" stroke="#38BDF8" stroke-width="1.6" fill="rgba(56,189,248,0.14)"/>
+                                                        <path d="M7.5 3V6.5M14.5 3V6.5M3 9.5H19" stroke="#7DD3FC" stroke-width="1.6" stroke-linecap="round"/>
+                                                        <circle cx="17.2" cy="17.2" r="4.2" fill="#06182E" stroke="#68B92E" stroke-width="1.5"/>
+                                                        <path d="M17.2 15.2V17.3L18.6 18.2" stroke="#A3E635" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                </span>
+                                                <span class="sidebar-label-hide">Periode Pemantauan</span>
                                             </span>
-                                            <span class="px-2 py-0.5 rounded-full bps-green-pill text-[9px] font-extrabold uppercase tracking-wide">Aktif</span>
+                                            <span class="sidebar-label-hide px-2 py-0.5 rounded-full bps-green-pill text-[9px] font-extrabold uppercase tracking-wide">Aktif</span>
                                         </label>
-                                        <select id="sidebarMonthFilter" onchange="onGlobalMonthChange(this.value)" class="w-full text-[11px] font-bold text-slate-800 glass-pill-surface rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                                        <select id="sidebarMonthFilter" onchange="onGlobalMonthChange(this.value)" class="sidebar-label-hide w-full text-[11px] font-bold text-slate-800 glass-pill-surface rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
                                             <option value="CURRENT">Bulan Berjalan (Aktif)</option>
                                         </select>
-                                        <p id="dateRangeText" class="text-[10px] font-mono text-slate-500 tabular-nums mt-1 px-0.5">Memuat rentang...</p>
+                                        <p id="dateRangeText" class="sidebar-label-hide text-[10px] font-mono text-slate-500 tabular-nums mt-1 px-0.5">Memuat rentang...</p>
                                     </div>
-                                    <div class="flex items-center justify-between text-[10.5px] pt-1.5 border-t border-slate-200/60 dark:border-slate-700/60">
+                                    <div class="sidebar-label-hide flex items-center justify-between text-[10.5px] pt-1.5 border-t border-slate-200/60 dark:border-slate-700/60">
                                         <span class="text-slate-500 flex items-center gap-1.5">
                                             <span class="w-1.5 h-1.5 rounded-full bg-bps-green animate-pulse"></span>
                                             Pembaruan
@@ -753,7 +1037,12 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
                                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                         <span class="px-2.5 py-0.5 bg-white/15 border border-white/20 rounded-full text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
-                                            <i data-lucide="flame" class="w-3.5 h-3.5 text-bps-orange"></i>
+                                            <span class="ruwai-svg-icon !w-4 !h-4" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <path d="M12.5 2.5C12.5 2.5 17.8 6.8 17.8 12.8C17.8 16.9 14.9 20.5 11.5 21.2C7.8 21.9 4.8 18.8 5.2 14.8C5.4 12.7 6.8 10.8 7.6 9.8C7.6 11.5 8.7 12.5 9.6 12.5C9.1 9.5 10.6 5.5 12.5 2.5Z" stroke="#FDBA74" stroke-width="1.7" fill="rgba(235,137,27,0.35)" stroke-linejoin="round"/>
+                                                    <path d="M11.6 12.5C11.6 12.5 14.3 14.5 14.3 17.2C14.3 18.9 13 20.2 11.4 20.2C9.8 20.2 8.7 18.9 8.9 17.1C9.1 15.6 10.4 14 11.6 12.5Z" stroke="#FEF08A" stroke-width="1.4" fill="rgba(251,191,36,0.45)" stroke-linejoin="round"/>
+                                                </svg>
+                                            </span>
                                             Sorotan Isu Utama
                                         </span>
                                         <span id="heroLiveStreamBadge" class="px-2.5 py-0.5 bg-bps-green/25 border border-bps-green/60 rounded-full text-[11px] font-bold text-lime-200 inline-flex items-center gap-1.5 shadow-[0_0_12px_rgba(104,185,46,0.35)]">
@@ -1923,8 +2212,82 @@
         }
 
         /* =====================================================================
-           4. NAVIGASI SIDEBAR & TAB
+           4. NAVIGASI SIDEBAR GLASSY V20 (COLLAPSE/EXPAND + FLOATING TOOLTIP)
            ===================================================================== */
+        const SIDEBAR_COLLAPSE_KEY = 'RUWAI_sidebar_collapsed';
+
+        function applyDesktopSidebarState(collapsed) {
+            const aside = document.getElementById('ruwaiLeftSidebar');
+            if (!aside) return;
+            aside.classList.toggle('is-collapsed', Boolean(collapsed));
+            const btn = document.getElementById('sidebarCollapseBtn');
+            if (btn) {
+                btn.setAttribute('aria-expanded', String(!collapsed));
+                btn.title = collapsed ? 'Bentangkan Sidebar' : 'Ciutkan Sidebar';
+            }
+            requestAnimationFrame(() => {
+                if (sentimentChart) sentimentChart.resize();
+                if (mediaChart) mediaChart.resize();
+            });
+        }
+
+        function toggleDesktopSidebarCollapse() {
+            const aside = document.getElementById('ruwaiLeftSidebar');
+            if (!aside) return;
+            const willCollapse = !aside.classList.contains('is-collapsed');
+            applyDesktopSidebarState(willCollapse);
+            try {
+                localStorage.setItem(SIDEBAR_COLLAPSE_KEY, willCollapse ? '1' : '0');
+            } catch (_) {}
+            hideSidebarFloatingTooltip();
+        }
+
+        let sidebarTooltipEl = null;
+        function getSidebarFloatingTooltip() {
+            if (!sidebarTooltipEl) {
+                sidebarTooltipEl = document.createElement('div');
+                sidebarTooltipEl.className = 'sidebar-floating-tooltip';
+                document.body.appendChild(sidebarTooltipEl);
+            }
+            return sidebarTooltipEl;
+        }
+
+        function hideSidebarFloatingTooltip() {
+            if (sidebarTooltipEl) sidebarTooltipEl.classList.remove('visible');
+        }
+
+        (function initSidebarV20Interactions() {
+            try {
+                if (localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === '1') {
+                    applyDesktopSidebarState(true);
+                }
+            } catch (_) {}
+
+            const aside = document.getElementById('ruwaiLeftSidebar');
+            if (!aside) return;
+
+            aside.addEventListener('mouseover', (e) => {
+                if (window.innerWidth < 768 || !aside.classList.contains('is-collapsed')) return;
+                const target = e.target.closest('[data-tooltip]');
+                if (!target) return;
+                const text = target.getAttribute('data-tooltip');
+                if (!text) return;
+                const tip = getSidebarFloatingTooltip();
+                tip.textContent = text;
+                const rect = target.getBoundingClientRect();
+                tip.style.left = `${rect.right + 12}px`;
+                tip.style.top = `${rect.top + (rect.height / 2) - 14}px`;
+                tip.classList.add('visible');
+            });
+
+            aside.addEventListener('mouseout', (e) => {
+                const target = e.target.closest('[data-tooltip]');
+                if (target) hideSidebarFloatingTooltip();
+            });
+
+            window.addEventListener('scroll', hideSidebarFloatingTooltip, { passive: true });
+        })();
+
         function toggleMobileSidebarDropdown() {
             const content = document.getElementById('sidebarCollapsibleContent');
             const chevron = document.getElementById('mobileNavChevron');
