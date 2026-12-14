@@ -22,7 +22,6 @@
       });
     },
 
-        // Ambil kumpulan artikel berita yang sudah dimuat dashboard di memori global / DOM
     getLoadedArticles() {
       const candidates = [
         window.allNewsData,
@@ -39,7 +38,7 @@
         if (c && Array.isArray(c.articles) && c.articles.length > 0) return c.articles;
         if (c && Array.isArray(c.data) && c.data.length > 0) return c.data;
       }
-      // Fallback DOM: baca baris/kartu berita di #section-news tanpa tertukar badge sentimen
+
       const domItems = [];
       const seenUrls = new Set();
       document.querySelectorAll('#section-news a[href^="http"]').forEach((a) => {
@@ -57,10 +56,12 @@
           });
           if (mediaEl) mediaName = mediaEl.textContent.trim();
         }
+        let host = 'Portal Berita';
+        try { host = new URL(href).hostname.replace(/^www\./, ''); } catch (_) {}
         domItems.push({
           title,
           url: href,
-          media: mediaName || new URL(href).hostname.replace(/^www\./, ''),
+          media: mediaName || host,
           image: img ? img.src : ''
         });
       });
@@ -73,7 +74,6 @@
       const stopWords = new Set(['dan', 'yang', 'untuk', 'pada', 'dalam', 'berita', 'isu', 'utama', 'media']);
       const keywords = clean.split(/\s+/).filter((w) => w.length >= 3 && !stopWords.has(w));
 
-      // Beri skor kecocokan judul/topik/ringkasan agar tiap kartu isu mendapat berita paling relevan & unik
       const scored = articles.map((art, idx) => {
         const title = art.title || art.judul || '';
         const topic = art.topic || art.topik || art.cluster || art.kategori || '';
@@ -87,7 +87,7 @@
           if (title.toLowerCase().includes(kw)) score += 3;
           if (hay.includes(kw)) score += 1;
         });
-        if (usedKeys && usedKeys.has(key)) score -= 100; // Hindari duplikasi antar kartu isu
+        if (usedKeys && usedKeys.has(key)) score -= 100;
         return { art, score, key };
       });
 
@@ -96,7 +96,6 @@
       return picked.length ? picked : scored.map((s) => s.art);
     },
 
-    // Tarik foto asli (og:image) dari URL berita sumber secara otomatis dengan cache sessionStorage
     async resolveArticleHeroImage(art, imgEl) {
       if (!art || !imgEl) return;
       const direct = art.image || art.thumbnail || art.img || art.foto || art.urlToImage || '';
@@ -125,9 +124,7 @@
         } else {
           sessionStorage.setItem(cacheKey, 'NONE');
         }
-      } catch (_) {
-        // Biarkan fallback cover editorial tetap tampil rapi jika jaringan terbatas
-      }
+      } catch (_) {}
     },
 
     buildEditorialCoverDataUri(mediaName, headline) {
@@ -151,7 +148,6 @@
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     },
 
-    // 1. Perkaya Kartu Isu Utama Pemberitaan dengan Foto Berita Asli Unik per Topik
     enhanceTopikWithRealNewsPhotos() {
       const secTopik = document.getElementById('section-topik');
       if (!secTopik) return;
@@ -168,7 +164,6 @@
 
       topicCards.forEach((card) => {
         card.classList.add('isu-card-enhanced', 'cursor-pointer', 'transition-all', 'duration-300');
-        // Ambil judul isu dari elemen heading setelah banner (hindari mengambil teks di dalam .isu-photo-banner)
         const headingEl = Array.from(card.querySelectorAll('h3, h4, .text-base, .text-lg, .font-extrabold, .font-bold'))
           .find((el) => !el.closest('.isu-photo-banner') && !(el.textContent || '').includes('Lihat Media'));
         const topicTitle = headingEl ? (headingEl.textContent || '').trim() : 'Isu Utama';
@@ -208,7 +203,6 @@
           </div>
         `;
 
-        // Tarik foto asli (og:image) dari URL berita aslinya
         const imgEl = banner.querySelector('img');
         this.resolveArticleHeroImage(leadArt, imgEl);
 
@@ -217,24 +211,10 @@
         };
       });
 
-      // Render galeri headline untuk isu #1 secara otomatis & perbarui jika data baru masuk
       const firstHeading = Array.from(topicCards[0].querySelectorAll('h3, h4, .text-base, .text-lg, .font-extrabold, .font-bold'))
         .find((el) => !el.closest('.isu-photo-banner') && !(el.textContent || '').includes('Lihat Media'));
       const firstTitle = firstHeading ? firstHeading.textContent.trim() : 'Isu Utama';
       this.renderTopicHeadlineGallery(secTopik, firstTitle, this.findMatchingArticlesForTopic(firstTitle, articles, new Set()));
-    },
-
-    renderTopicHeadlineGallery(secTopik, topicTitle, matched);
-          });
-        }
-      });
-
-      // Otomatis tampilkan galeri headline untuk isu #1 saat pertama kali dibuka agar halaman tidak sepi
-      if (!document.getElementById('isuLiveHeadlineDrawer')) {
-        const firstHeading = topicCards[0].querySelector('h3, h4, .text-base, .text-lg, .font-extrabold, .font-bold');
-        const firstTitle = firstHeading ? firstHeading.textContent.trim() : 'Isu Utama';
-        this.renderTopicHeadlineGallery(secTopik, firstTitle, this.findMatchingArticlesForTopic(firstTitle, articles));
-      }
     },
 
     renderTopicHeadlineGallery(secTopik, topicTitle, matchedArticles) {
@@ -255,17 +235,14 @@
       const cardsHtml = items.length
         ? items.map((art) => {
             const title = art.title || art.judul || 'Berita Terkait';
-            const media = art.media || art.source || art.sumber || 'Portal Berita';
+            const media = (art.media || art.source || art.sumber || 'Portal Berita').replace(/^(Positif|Netral|Negatif)\s*/i, '');
             const date = art.date || art.tanggal || '';
             const url = art.url || art.link || '#';
-            const rawImg = art.image || art.thumbnail || art.img || '';
-            const thumb = rawImg && /^https?:\/\//i.test(rawImg)
-              ? rawImg
-              : this.buildEditorialCoverDataUri(media, title);
+            const thumb = this.buildEditorialCoverDataUri(media, title);
             return `
               <a href="${url}" target="_blank" rel="noopener noreferrer" class="isu-news-thumb-card group">
-                <img src="${thumb}" data-news-url="${url}" alt="" class="isu-drawer-thumb w-20 h-16 rounded-lg object-cover shrink-0 border border-white/10"
-                     onerror="this.onerror=null;this.src='${this.buildEditorialCoverDataUri(media, title)}'">
+                <img src="${thumb}" alt="" class="isu-drawer-thumb w-20 h-16 rounded-lg object-cover shrink-0 border border-white/10"
+                     onerror="this.onerror=null;this.src='${thumb}'">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-1 text-[10px] font-bold text-sky-400 mb-0.5">
                     <span class="truncate">${media}</span>
@@ -290,14 +267,16 @@
         </div>
         <div class="isu-headline-preview">${cardsHtml}</div>
       `;
+
+      drawer.querySelectorAll('img.isu-drawer-thumb').forEach((img, idx) => {
+        if (items[idx]) this.resolveArticleHeroImage(items[idx], img);
+      });
     },
 
-    // 2. Redesign Indeks Reputasi PR menjadi Modern Data Visualization Bento (Tanpa Dinding Teks AI Slop)
     enhanceReputasiBento() {
       const secRep = document.getElementById('section-reputasi');
       if (!secRep || document.getElementById('repModernBento')) return;
 
-      // Ekstrak angka dinamis yang sudah dirender oleh skrip asli RUWAI
       const rawText = secRep.textContent || '';
       const scoreMatch = rawText.match(/(\d+(?:[.,]\d+)?)\s*\/\s*10/);
       const scoreVal = scoreMatch ? parseFloat(scoreMatch[1].replace(',', '.')) : 9.2;
@@ -326,7 +305,6 @@
         </div>
 
         <div class="rep-bento-grid items-center">
-          <!-- Kiri: Radial SVG Score Ring -->
           <div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-950/35 border border-white/10">
             <div class="relative w-36 h-36 flex items-center justify-center">
               <svg class="w-36 h-36 -rotate-90" viewBox="0 0 128 128">
@@ -351,12 +329,11 @@
             </span>
           </div>
 
-          <!-- Kanan: Stacked Polarity Bar + 3 Metric Tiles Ringkas -->
           <div class="space-y-4">
             <div>
               <div class="flex items-center justify-between text-xs font-bold mb-1.5">
                 <span class="text-slate-600 dark:text-slate-300">Komposisi Pembentuk Skor Reputasi</span>
-                <span class="text-[11px] text-slate-400">Klik segmen untuk rincian bobot</span>
+                <span class="text-[11px] text-slate-400">Proporsi & kontribusi bobot</span>
               </div>
               <div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-800/60 p-0.5 gap-0.5">
                 <div class="rep-seg-pill h-full rounded-l-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width:${posPct}%" title="Apresiatif: ${posPct}%"></div>
@@ -396,7 +373,6 @@
         </div>
       `;
 
-      // Bungkus kartu-kartu teks padat lama ke dalam accordion terlipat agar tidak menumpuk di layar
       const legacyWrapper = document.createElement('div');
       legacyWrapper.id = 'repLegacyDetails';
       legacyWrapper.className = 'hidden space-y-4 mt-3';
@@ -430,7 +406,6 @@
       });
     },
 
-    // (A) Analis Isu & Sentimen: 2 Tab Bersih (Tanpa Tab Gabungan)
     injectIsuSubTabs() {
       const secTopik = document.getElementById('section-topik');
       if (!secTopik || document.getElementById('isuInteractiveSwitcher')) return;
@@ -469,7 +444,6 @@
       };
     },
 
-    // (B) Sebaran & Kliping Media: 2 Tab Bersih (Tanpa Tab Gabungan)
     injectMediaKlipingSubTabs() {
       const secMedia = document.getElementById('section-media-partner');
       if (!secMedia || document.getElementById('mediaInteractiveSwitcher')) return;
@@ -529,7 +503,6 @@
       });
     },
 
-    // (C) Studio Publikasi BRS: 2 Tahapan Kerja Bersih (Tanpa Tab Tampilan Penuh)
     injectBrsWorkflowStepper() {
       const secBrs = document.getElementById('section-brs');
       if (!secBrs || document.getElementById('brsWorkflowStepper')) return;
@@ -567,7 +540,6 @@
     },
 
     observeDynamicRenders() {
-      // Pantau saat data API selesai dimuat ke DOM agar foto berita & skor reputasi otomatis sinkron
       const secTopik = document.getElementById('section-topik');
       if (secTopik) {
         const mo = new MutationObserver(() => {
@@ -658,6 +630,7 @@
     StorytellingEngine.init();
   }
 })(window, document);
+
 /* =========================================================
    BPS MONTH-TO-MONTH (m-to-m) FORMATTER & INTERACTIVE TOOLTIP
    ========================================================= */
@@ -709,7 +682,6 @@
         desc: `Skor kualitas citra kelembagaan (skala 10) ${arah} dibanding ${prevMonth} berdasarkan pembobotan rasio liputan positif, netral, dan kritis.`
       };
     }
-    // mom-atensi
     const maknaAtensi = isDown
       ? `Berita netral/kritis berkurang dibanding ${prevMonth} (tren positif; tekanan isu mereda).`
       : isUp
@@ -727,7 +699,6 @@
     const current = (el.textContent || '').trim();
     if (!current || current.includes('Menghitung')) return;
 
-    // Simpan teks asli (yang memuat nama bulan pembanding) sebelum diubah ke (m-to-m)
     if (!current.includes('(m-to-m)')) {
       el.dataset.rawMtm = current;
       const formatted = current
