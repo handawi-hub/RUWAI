@@ -94,7 +94,7 @@
     // Ambil judul asli kartu isu (melewati angka ranking "1", "2", "3" dan teks "Lihat Media")
     extractRealTopicTitle(card) {
       const candidates = Array.from(card.querySelectorAll('h2, h3, h4, p, div, span')).filter((el) => {
-        if (el.closest('.isu-orange-glass-banner') || el.closest('.isu-rep-news-box')) return false;
+        if (el.closest('.isu-bento-slot') || el.closest('.isu-rep-news-box')) return false;
         if (el.children.length > 0) return false;
         const txt = (el.textContent || '').trim();
         if (!txt || txt.length < 4) return false;
@@ -115,11 +115,11 @@
         return {
           sector: 'Makroekonomi & PDRB',
           svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
-            <path d="M3.5 19.5H20.5" stroke="#FED7AA" stroke-width="1.75" stroke-linecap="round"/>
-            <rect x="5" y="13" width="3" height="4.5" rx="0.8" fill="#FFB454" fill-opacity="0.5" stroke="#FFEDD5" stroke-width="1.4"/>
-            <rect x="10.5" y="9.5" width="3" height="8" rx="0.8" fill="#FB923C" fill-opacity="0.75" stroke="#FFEDD5" stroke-width="1.4"/>
-            <rect x="16" y="6" width="3" height="11.5" rx="0.8" fill="#F97316" stroke="#FFFFFF" stroke-width="1.4"/>
-            <path d="M5 9.5L10.5 6.5L14.5 7.5L19.5 3.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3.5 19.5H20.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <rect x="5" y="13" width="3" height="4.5" rx="0.8" fill="#38bdf8" fill-opacity="0.5" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="10.5" y="9.5" width="3" height="8" rx="0.8" fill="#2d95ca" fill-opacity="0.75" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="16" y="6" width="3" height="11.5" rx="0.8" fill="#F97316" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M5 9.5L10.5 6.5L14.5 7.5L19.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>`
         };
       }
@@ -128,9 +128,9 @@
         return {
           sector: 'Indeks Harga & IHK',
           svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
-            <path d="M12 4V20M6.5 7.5H17.5" stroke="#FFEDD5" stroke-width="1.75" stroke-linecap="round"/>
-            <path d="M6.5 7.5L4 13H9L6.5 7.5Z" fill="#FFB454" fill-opacity="0.6" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
-            <path d="M17.5 7.5L15 13H20L17.5 7.5Z" fill="#FB923C" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M12 4V20M6.5 7.5H17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <path d="M6.5 7.5L4 13H9L6.5 7.5Z" fill="#38bdf8" fill-opacity="0.6" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M17.5 7.5L15 13H20L17.5 7.5Z" fill="#2d95ca" fill-opacity="0.85" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
             <path d="M8.5 20H15.5" stroke="#FDBA74" stroke-width="1.8" stroke-linecap="round"/>
           </svg>`
         };
@@ -140,10 +140,10 @@
         return {
           sector: 'Agrikultur & NTP',
           svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
-            <path d="M12 20.5V6.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M12 15.5C8.2 15.5 6 13.2 6 10.2C9.2 10.2 12 12.2 12 15.5Z" fill="#FFB454" fill-opacity="0.65" stroke="#FFEDD5" stroke-width="1.4"/>
-            <path d="M12 12C15.8 12 18 9.7 18 6.7C14.8 6.7 12 8.7 12 12Z" fill="#FB923C" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="1.4"/>
-            <path d="M12 6.5C10.5 4.7 10.8 3.2 12 2.2C13.2 3.2 13.5 4.7 12 6.5Z" fill="#FDBA74"/>
+            <path d="M12 20.5V6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 15.5C8.2 15.5 6 13.2 6 10.2C9.2 10.2 12 12.2 12 15.5Z" fill="#38bdf8" fill-opacity="0.65" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M12 12C15.8 12 18 9.7 18 6.7C14.8 6.7 12 8.7 12 12Z" fill="#2d95ca" fill-opacity="0.85" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M12 6.5C10.5 4.7 10.8 3.2 12 2.2C13.2 3.2 13.5 4.7 12 6.5Z" fill="#0284c7"/>
           </svg>`
         };
       }
@@ -152,9 +152,9 @@
         return {
           sector: 'Sosial & Kependudukan',
           svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
-            <circle cx="9" cy="8.5" r="3" fill="#FFB454" fill-opacity="0.6" stroke="#FFFFFF" stroke-width="1.6"/>
-            <circle cx="16" cy="9.5" r="2.3" fill="#FB923C" fill-opacity="0.7" stroke="#FFEDD5" stroke-width="1.5"/>
-            <path d="M4 18.5C4 15.8 6.2 14 9 14C11.8 14 14 15.8 14 18.5" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round"/>
+            <circle cx="9" cy="8.5" r="3" fill="#38bdf8" fill-opacity="0.6" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="16" cy="9.5" r="2.3" fill="#2d95ca" fill-opacity="0.7" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M4 18.5C4 15.8 6.2 14 9 14C11.8 14 14 15.8 14 18.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
             <path d="M14.5 18.5C14.8 16.6 16.2 15.3 18.2 15.3C19.3 15.3 20.2 15.7 20.8 16.4" stroke="#FDBA74" stroke-width="1.6" stroke-linecap="round"/>
           </svg>`
         };
@@ -163,8 +163,8 @@
       return {
         sector: 'Daerah & Kelembagaan',
         svg: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
-          <path d="M4 19.5H20M6 19.5V9.5L12 5L18 9.5V19.5" stroke="#FFFFFF" stroke-width="1.65" stroke-linejoin="round"/>
-          <rect x="10" y="13" width="4" height="6.5" rx="0.6" fill="#FB923C" stroke="#FFEDD5" stroke-width="1.3"/>
+          <path d="M4 19.5H20M6 19.5V9.5L12 5L18 9.5V19.5" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+          <rect x="10" y="13" width="4" height="6.5" rx="0.6" fill="#2d95ca" stroke="currentColor" stroke-width="1.3"/>
         </svg>`
       };
     },
@@ -232,10 +232,10 @@
         const oldBanner = card.querySelector('.isu-photo-banner');
         if (oldBanner) oldBanner.remove();
 
-        let banner = card.querySelector('.isu-orange-glass-banner');
+        let banner = card.querySelector('.isu-bento-slot');
         if (!banner) {
           banner = document.createElement('div');
-          banner.className = 'isu-orange-glass-banner';
+          banner.className = 'isu-bento-slot';
           card.insertBefore(banner, card.firstChild);
         }
 
@@ -243,12 +243,12 @@
         const newsHtml = repArt
           ? `
             <a href="${repArt.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
-               class="isu-rep-news-box relative z-10 block group/news">
-              <div class="flex items-center justify-between gap-1.5 text-[10px] font-bold text-orange-300 mb-0.5">
+               class="isu-bento-news-link block group/news">
+              <div class="flex items-center justify-between gap-1.5 isu-bento-meta flex items-center justify-between gap-1.5 mb-0.5">
                 <span class="truncate">📰 ${repArt.media}</span>
                 <span class="text-orange-100/70 shrink-0 group-hover/news:translate-x-0.5 transition-transform">Baca ↗</span>
               </div>
-              <p class="text-[11.5px] font-bold text-white group-hover/news:text-orange-200 leading-snug line-clamp-2">
+              <p class="isu-bento-headline group-hover/news:text-bps-blue dark:group-hover/news:text-sky-300 line-clamp-2">
                 “${repArt.title}”
               </p>
             </a>
@@ -260,9 +260,9 @@
           `;
 
         banner.innerHTML = `
-          <div class="isu-orange-orb"></div>
+          <div class="hidden"></div>
           <div class="relative z-10 flex items-center justify-between gap-2">
-            <span class="isu-orange-icon-box">${spec.svg}</span>
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-bps-blue/15 text-bps-blue dark:text-sky-300">${spec.svg}</span>
             <span class="px-2.5 py-1 rounded-full bg-orange-500/20 backdrop-blur-md border border-orange-300/35 text-[10px] font-extrabold uppercase tracking-wider text-orange-200">
               ${spec.sector}
             </span>
@@ -302,9 +302,9 @@
       const cardsHtml = items.length
         ? items.map((art) => `
             <a href="${art.url}" target="_blank" rel="noopener noreferrer" class="isu-news-thumb-card group hover:border-orange-400/50">
-              <div class="isu-orange-icon-box shrink-0" style="width:42px;height:42px;">${spec.svg}</div>
+              <div class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-bps-blue/15 text-bps-blue dark:text-sky-300 shrink-0" style="width:42px;height:42px;">${spec.svg}</div>
               <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1 text-[10px] font-bold text-orange-300 mb-0.5">
+                <div class="flex items-center justify-between gap-1 isu-bento-meta flex items-center justify-between gap-1.5 mb-0.5">
                   <span class="truncate">${art.media}</span>
                   <span class="text-slate-400 font-mono shrink-0">${art.date}</span>
                 </div>
@@ -360,7 +360,7 @@
         </div>
 
         <div class="rep-bento-grid items-center">
-          <div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-950/35 border border-white/10">
+          <div class="flex flex-col items-center justify-center p-4 rounded-2xl rep-gauge-box">
             <div class="relative w-36 h-36 flex items-center justify-center">
               <svg class="w-36 h-36 -rotate-90" viewBox="0 0 128 128">
                 <circle cx="64" cy="64" r="54" stroke="rgba(148,163,184,0.18)" stroke-width="11" fill="none"/>
@@ -375,7 +375,7 @@
                 </defs>
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span class="text-3xl font-black text-white tabular-nums leading-none">${scoreVal.toFixed(1)}</span>
+                <span class="text-3xl font-black rep-val-text tabular-nums leading-none">${scoreVal.toFixed(1)}</span>
                 <span class="text-[11px] font-bold text-slate-400 mt-1">dari 10.0</span>
               </div>
             </div>
@@ -400,17 +400,17 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/25">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Apresiatif (Bobot 10)</div>
-                <div class="text-xl font-black text-white tabular-nums mt-0.5">${posPct}%</div>
+                <div class="text-xl font-black rep-val-text tabular-nums mt-0.5">${posPct}%</div>
                 <div class="text-[10.5px] text-slate-400 mt-0.5">Kontribusi: +${((posPct / 100) * 10).toFixed(2)} poin</div>
               </div>
               <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/25">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Faktual (Bobot 7.5)</div>
-                <div class="text-xl font-black text-white tabular-nums mt-0.5">${neuPct}%</div>
+                <div class="text-xl font-black rep-val-text tabular-nums mt-0.5">${neuPct}%</div>
                 <div class="text-[10.5px] text-slate-400 mt-0.5">Kontribusi: +${((neuPct / 100) * 7.5).toFixed(2)} poin</div>
               </div>
               <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/25">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Kritis (Bobot 2.0)</div>
-                <div class="text-xl font-black text-white tabular-nums mt-0.5">${negPct}%</div>
+                <div class="text-xl font-black rep-val-text tabular-nums mt-0.5">${negPct}%</div>
                 <div class="text-[10.5px] text-slate-400 mt-0.5">Kontribusi: +${((negPct / 100) * 2).toFixed(2)} poin</div>
               </div>
             </div>
