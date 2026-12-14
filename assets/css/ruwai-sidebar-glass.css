@@ -1,5 +1,5 @@
 /* =========================================================
-   RUWAI SIDEBAR REVAMP ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â GLASS TILE ICONS & AUTO-HOVER
+   RUWAI SIDEBAR REVAMP ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â GLASS TILE ICONS & AUTO-HOVER
    ========================================================= */
 @media (min-width: 768px) {
   #ruwaiAside {
@@ -111,7 +111,7 @@
   transform: translateY(0);
 }
 /* =========================================================
-   RUWAI SIDEBAR ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â AUTOMATIC DARK MODE ADAPTATION
+   RUWAI SIDEBAR ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â AUTOMATIC DARK MODE ADAPTATION
    ========================================================= */
 html.dark #ruwaiAside,
 body.dark #ruwaiAside,
@@ -404,4 +404,60 @@ body.dark .ruwai-lg-media-row {
 html.dark .ruwai-lg-headline,
 body.dark .ruwai-lg-headline {
   color: #f8fafc;
+}
+/* =========================================================
+   WHITE ISSUE SYMBOL BADGE & ADAPTIVE CAPSULE PILLS
+   ========================================================= */
+.ruwai-lg-icon-badge {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #ffffff !important;
+  color: #047857 !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+  flex-shrink: 0 !important;
+}
+
+html.dark .ruwai-lg-icon-badge,
+body.dark .ruwai-lg-icon-badge {
+  background: #ffffff !important;
+  color: #065f46 !important;
+  border-color: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+.ruwai-lg-icon-badge svg,
+.ruwai-lg-icon-badge svg path,
+.ruwai-lg-icon-badge svg rect,
+.ruwai-lg-icon-badge svg circle {
+  stroke: #047857 !important;
+}
+
+/* Kapsul topik utama & indikator sorotan: latar putih + teks hitam di Mode Terang */
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-emerald"],
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-green"],
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-teal"],
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-sky"],
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-blue"],
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-slate"],
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-white/"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+}
+
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-emerald"] *,
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-green"] *,
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-teal"] *,
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-sky"] *,
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-blue"] *,
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-slate"] *,
+html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-white/"] * {
+  color: #0f172a !important;
 }
