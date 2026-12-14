@@ -22,49 +22,116 @@
       });
     },
 
-    // Ambil kumpulan artikel berita yang sudah dimuat dashboard di memori global / DOM
+        // Ambil kumpulan artikel berita yang sudah dimuat dashboard di memori global / DOM
     getLoadedArticles() {
       const candidates = [
         window.allNewsData,
+        window.allNews,
         window.monitoringData,
         window.filteredNewsData,
         window.ruwaiNewsCache,
-        window.currentArticles
+        window.currentArticles,
+        window.dashboardData && window.dashboardData.articles,
+        window.dashboardData && window.dashboardData.news
       ];
       for (const c of candidates) {
         if (Array.isArray(c) && c.length > 0) return c;
         if (c && Array.isArray(c.articles) && c.articles.length > 0) return c.articles;
         if (c && Array.isArray(c.data) && c.data.length > 0) return c.data;
       }
-      // Fallback: ekstrak dari kartu/baris berita di #section-news jika ada
+      // Fallback DOM: baca baris/kartu berita di #section-news tanpa tertukar badge sentimen
       const domItems = [];
+      const seenUrls = new Set();
       document.querySelectorAll('#section-news a[href^="http"]').forEach((a) => {
-        const card = a.closest('tr, .glass-card, article, div');
+        const href = a.href;
+        const title = (a.textContent || '').trim();
+        if (!title || title.length < 15 || seenUrls.has(href)) return;
+        seenUrls.add(href);
+        const card = a.closest('tr, article, .glass-card, div');
         const img = card ? card.querySelector('img') : null;
+        let mediaName = '';
+        if (card) {
+          const mediaEl = Array.from(card.querySelectorAll('span, td, p, div')).find((el) => {
+            const t = (el.textContent || '').trim();
+            return t.length >= 3 && t.length <= 36 && !/^(Positif|Netral|Negatif|Semua|Baca|Selengkapnya)$/i.test(t) && t !== title;
+          });
+          if (mediaEl) mediaName = mediaEl.textContent.trim();
+        }
         domItems.push({
-          title: (a.textContent || '').trim(),
-          url: a.href,
-          media: card ? ((card.querySelector('.font-bold, strong')?.textContent || '').trim()) : 'Media Mitra',
+          title,
+          url: href,
+          media: mediaName || new URL(href).hostname.replace(/^www\./, ''),
           image: img ? img.src : ''
         });
       });
       return domItems;
     },
 
-    findMatchingArticlesForTopic(topicTitle, articles) {
+    findMatchingArticlesForTopic(topicTitle, articles, usedKeys) {
       if (!articles || !articles.length) return [];
       const clean = (topicTitle || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
-      const keywords = clean.split(/\s+/).filter((w) => w.length >= 4 && !['dan', 'yang', 'untuk', 'pada', 'dalam', 'berita'].includes(w));
-      const matched = articles.filter((art) => {
-        const hay = `${art.title || art.judul || ''} ${art.topic || art.topik || art.cluster || ''} ${art.summary || art.ringkasan || ''}`.toLowerCase();
-        return keywords.some((kw) => hay.includes(kw));
+      const stopWords = new Set(['dan', 'yang', 'untuk', 'pada', 'dalam', 'berita', 'isu', 'utama', 'media']);
+      const keywords = clean.split(/\s+/).filter((w) => w.length >= 3 && !stopWords.has(w));
+
+      // Beri skor kecocokan judul/topik/ringkasan agar tiap kartu isu mendapat berita paling relevan & unik
+      const scored = articles.map((art, idx) => {
+        const title = art.title || art.judul || '';
+        const topic = art.topic || art.topik || art.cluster || art.kategori || '';
+        const summary = art.summary || art.ringkasan || art.snippet || '';
+        const hay = `${title} ${topic} ${summary}`.toLowerCase();
+        const key = art.url || art.link || title || String(idx);
+
+        let score = 0;
+        keywords.forEach((kw) => {
+          if (topic.toLowerCase().includes(kw)) score += 5;
+          if (title.toLowerCase().includes(kw)) score += 3;
+          if (hay.includes(kw)) score += 1;
+        });
+        if (usedKeys && usedKeys.has(key)) score -= 100; // Hindari duplikasi antar kartu isu
+        return { art, score, key };
       });
-      return matched.length ? matched : articles.slice(0, 4);
+
+      scored.sort((a, b) => b.score - a.score);
+      const picked = scored.filter((s) => !usedKeys || !usedKeys.has(s.key)).map((s) => s.art);
+      return picked.length ? picked : scored.map((s) => s.art);
     },
 
-    // Bangun fallback SVG editorial tajuk berita jika artikel sumber tidak menyertakan og:image
+    // Tarik foto asli (og:image) dari URL berita sumber secara otomatis dengan cache sessionStorage
+    async resolveArticleHeroImage(art, imgEl) {
+      if (!art || !imgEl) return;
+      const direct = art.image || art.thumbnail || art.img || art.foto || art.urlToImage || '';
+      if (direct && /^https?:\/\//i.test(direct)) {
+        imgEl.src = direct;
+        return;
+      }
+      const url = art.url || art.link || '';
+      if (!url || !/^https?:\/\//i.test(url)) return;
+
+      const cacheKey = 'ruwai_og_' + url;
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        if (cached !== 'NONE') imgEl.src = cached;
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}&meta=true`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const ogUrl = json && json.data && json.data.image && json.data.image.url;
+        if (ogUrl && /^https?:\/\//i.test(ogUrl)) {
+          sessionStorage.setItem(cacheKey, ogUrl);
+          imgEl.src = ogUrl;
+        } else {
+          sessionStorage.setItem(cacheKey, 'NONE');
+        }
+      } catch (_) {
+        // Biarkan fallback cover editorial tetap tampil rapi jika jaringan terbatas
+      }
+    },
+
     buildEditorialCoverDataUri(mediaName, headline) {
-      const m = (mediaName || 'PORTAL BERITA LAMPUNG').toUpperCase().slice(0, 26);
+      const m = (mediaName || 'PORTAL BERITA LAMPUNG').toUpperCase().slice(0, 28);
       const h = (headline || 'Liputan Statistik BPS Provinsi Lampung').replace(/[<>&'"]/g, '').slice(0, 56);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
         <defs>
@@ -76,7 +143,7 @@
         </defs>
         <rect width="640" height="320" fill="url(#g)"/>
         <circle cx="560" cy="60" r="140" fill="#2d95ca" fill-opacity="0.16"/>
-        <rect x="28" y="28" rx="6" width="240" height="26" fill="#2d95ca" fill-opacity="0.28"/>
+        <rect x="28" y="28" rx="6" width="250" height="26" fill="#2d95ca" fill-opacity="0.28"/>
         <text x="40" y="45" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700" fill="#7dd3fc" letter-spacing="1.2">${m}</text>
         <text x="28" y="245" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#ffffff">${h}</text>
         <text x="28" y="275" font-family="Inter,Arial,sans-serif" font-size="12" fill="#cbd5e1">Dokumentasi Kliping Media • BPS Provinsi Lampung</text>
@@ -84,13 +151,12 @@
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     },
 
-    // 1. Perkaya Kartu Isu Utama Pemberitaan dengan Foto Berita Asli & Galeri Headline Interaktif
+    // 1. Perkaya Kartu Isu Utama Pemberitaan dengan Foto Berita Asli Unik per Topik
     enhanceTopikWithRealNewsPhotos() {
       const secTopik = document.getElementById('section-topik');
       if (!secTopik) return;
 
       const articles = this.getLoadedArticles();
-      // Cari kartu-kartu isu utama (biasanya di dalam grid 3 kolom pertama di #section-topik)
       const topicCards = Array.from(secTopik.querySelectorAll('.grid > div')).filter((card) => {
         const txt = (card.textContent || '').trim();
         return txt.includes('liputan') && (txt.includes('Lihat Media') || card.querySelector('h3, h4, .font-bold'));
@@ -98,18 +164,24 @@
 
       if (!topicCards.length) return;
 
+      const usedArticleKeys = new Set();
+
       topicCards.forEach((card) => {
         card.classList.add('isu-card-enhanced', 'cursor-pointer', 'transition-all', 'duration-300');
-        const headingEl = card.querySelector('h3, h4, .text-base, .text-lg, .font-extrabold, .font-bold');
+        // Ambil judul isu dari elemen heading setelah banner (hindari mengambil teks di dalam .isu-photo-banner)
+        const headingEl = Array.from(card.querySelectorAll('h3, h4, .text-base, .text-lg, .font-extrabold, .font-bold'))
+          .find((el) => !el.closest('.isu-photo-banner') && !(el.textContent || '').includes('Lihat Media'));
         const topicTitle = headingEl ? (headingEl.textContent || '').trim() : 'Isu Utama';
-        const matched = this.findMatchingArticlesForTopic(topicTitle, articles);
+
+        const matched = this.findMatchingArticlesForTopic(topicTitle, articles, usedArticleKeys);
         const leadArt = matched[0] || {};
-        const leadImg = leadArt.image || leadArt.thumbnail || leadArt.img || leadArt.foto || '';
-        const leadMedia = leadArt.media || leadArt.source || leadArt.sumber || 'Liputan Media Mitra';
+        const leadKey = leadArt.url || leadArt.link || leadArt.title || leadArt.judul;
+        if (leadKey) usedArticleKeys.add(leadKey);
+
+        const leadMedia = (leadArt.media || leadArt.source || leadArt.sumber || 'Liputan Media Mitra')
+          .replace(/^(Positif|Netral|Negatif)\s*/i, '') || 'Portal Berita Lampung';
         const leadTitle = leadArt.title || leadArt.judul || `Sorotan Pemberitaan: ${topicTitle}`;
-        const coverSrc = leadImg && /^https?:\/\//i.test(leadImg)
-          ? leadImg
-          : this.buildEditorialCoverDataUri(leadMedia, leadTitle);
+        const fallbackCover = this.buildEditorialCoverDataUri(leadMedia, leadTitle);
 
         let banner = card.querySelector('.isu-photo-banner');
         if (!banner) {
@@ -119,15 +191,15 @@
         }
 
         banner.innerHTML = `
-          <img src="${coverSrc}" alt="${leadTitle.replace(/"/g, '')}" loading="lazy"
-               onerror="this.onerror=null;this.src='${this.buildEditorialCoverDataUri(leadMedia, leadTitle)}'">
+          <img src="${fallbackCover}" alt="${leadTitle.replace(/"/g, '')}" loading="lazy"
+               onerror="this.onerror=null;this.src='${fallbackCover}'">
           <div class="isu-photo-overlay">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-slate-950/70 backdrop-blur-md border border-white/15 text-[10px] font-bold text-sky-300 truncate max-w-[75%]">
+              <span class="px-2 py-0.5 rounded-md bg-slate-950/75 backdrop-blur-md border border-white/15 text-[10px] font-bold text-sky-300 truncate max-w-[72%]">
                 ${leadMedia}
               </span>
-              <span class="px-2 py-0.5 rounded-md bg-bps-blue/80 text-[9.5px] font-bold text-white">
-                Foto Headline
+              <span class="px-2 py-0.5 rounded-md bg-bps-blue/85 text-[9.5px] font-bold text-white shrink-0">
+                Headline Asli
               </span>
             </div>
             <p class="text-[11px] font-semibold text-white leading-snug line-clamp-2 drop-shadow">
@@ -136,11 +208,23 @@
           </div>
         `;
 
-        // Klik pada kartu isu membuka galeri foto & headline berita pembentuk isu tepat di bawah grid
-        if (!card.dataset.photoGalleryBound) {
-          card.dataset.photoGalleryBound = '1';
-          card.addEventListener('click', () => {
-            this.renderTopicHeadlineGallery(secTopik, topicTitle, matched);
+        // Tarik foto asli (og:image) dari URL berita aslinya
+        const imgEl = banner.querySelector('img');
+        this.resolveArticleHeroImage(leadArt, imgEl);
+
+        card.onclick = () => {
+          this.renderTopicHeadlineGallery(secTopik, topicTitle, matched);
+        };
+      });
+
+      // Render galeri headline untuk isu #1 secara otomatis & perbarui jika data baru masuk
+      const firstHeading = Array.from(topicCards[0].querySelectorAll('h3, h4, .text-base, .text-lg, .font-extrabold, .font-bold'))
+        .find((el) => !el.closest('.isu-photo-banner') && !(el.textContent || '').includes('Lihat Media'));
+      const firstTitle = firstHeading ? firstHeading.textContent.trim() : 'Isu Utama';
+      this.renderTopicHeadlineGallery(secTopik, firstTitle, this.findMatchingArticlesForTopic(firstTitle, articles, new Set()));
+    },
+
+    renderTopicHeadlineGallery(secTopik, topicTitle, matched);
           });
         }
       });
@@ -180,7 +264,7 @@
               : this.buildEditorialCoverDataUri(media, title);
             return `
               <a href="${url}" target="_blank" rel="noopener noreferrer" class="isu-news-thumb-card group">
-                <img src="${thumb}" alt="" class="w-20 h-16 rounded-lg object-cover shrink-0 border border-white/10"
+                <img src="${thumb}" data-news-url="${url}" alt="" class="isu-drawer-thumb w-20 h-16 rounded-lg object-cover shrink-0 border border-white/10"
                      onerror="this.onerror=null;this.src='${this.buildEditorialCoverDataUri(media, title)}'">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-1 text-[10px] font-bold text-sky-400 mb-0.5">
