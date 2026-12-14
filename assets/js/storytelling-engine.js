@@ -22,7 +22,7 @@
       });
     },
 
-        getLoadedArticles() {
+    getLoadedArticles() {
       const candidates = [
         window.allNewsData,
         window.allNews,
@@ -56,7 +56,6 @@
           });
           if (mediaEl) mediaName = mediaEl.textContent.trim();
         }
-        // Ekstrak nama media dari akhiran judul Google News ("Judul Berita - Nama Media")
         if ((!mediaName || /^\d/.test(mediaName)) && title.includes(' - ')) {
           mediaName = title.split(' - ').pop().trim();
         }
@@ -118,7 +117,6 @@
       return (unused.length ? unused : scored).map((s) => s.art);
     },
 
-    // Multi-Resolver Foto Asli Artikel (Direct -> Microlink -> JsonLink -> CORS HTML og:image Scraper)
     async resolveArticleHeroImage(art, imgEl) {
       if (!art || !imgEl) return;
       const direct = art.image || art.thumbnail || art.img || art.foto || art.urlToImage || '';
@@ -129,20 +127,19 @@
       const rawUrl = art.url || art.link || '';
       if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) return;
 
-      const cacheKey = 'ruwai_hero_v2_' + rawUrl;
+      const cacheKey = 'ruwai_hero_v3_' + rawUrl;
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
         if (cached !== 'NONE') imgEl.src = cached;
         return;
       }
 
-      // Resolver 1: Microlink (mengikuti redirect Google News ke portal asli)
       try {
         const r1 = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(rawUrl)}&meta=true&prerender=false`);
         if (r1.ok) {
           const j1 = await r1.json();
-          const u1 = j1?.data?.image?.url || j1?.data?.logo?.url;
-          if (u1 && /^https?:\/\//i.test(u1) && !u1.includes('googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc')) {
+          const u1 = j1 && j1.data && j1.data.image && j1.data.image.url;
+          if (u1 && /^https?:\/\//i.test(u1) && !u1.includes('J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc')) {
             sessionStorage.setItem(cacheKey, u1);
             imgEl.src = u1;
             return;
@@ -150,12 +147,11 @@
         }
       } catch (_) {}
 
-      // Resolver 2: JsonLink metadata extractor
       try {
         const r2 = await fetch(`https://jsonlink.io/api/extract?url=${encodeURIComponent(rawUrl)}`);
         if (r2.ok) {
           const j2 = await r2.json();
-          const u2 = Array.isArray(j2?.images) ? j2.images.find((x) => /^https?:\/\//i.test(x)) : '';
+          const u2 = Array.isArray(j2 && j2.images) ? j2.images.find((x) => /^https?:\/\//i.test(x)) : '';
           if (u2) {
             sessionStorage.setItem(cacheKey, u2);
             imgEl.src = u2;
@@ -164,12 +160,11 @@
         }
       } catch (_) {}
 
-      // Resolver 3: AllOrigins HTML parser untuk mengambil <meta property="og:image"> langsung dari sumber
       try {
         const r3 = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rawUrl)}`);
         if (r3.ok) {
           const j3 = await r3.json();
-          const htmlText = j3?.contents || '';
+          const htmlText = (j3 && j3.contents) || '';
           const m = htmlText.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/i)
                  || htmlText.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/i);
           if (m && m[1] && /^https?:\/\//i.test(m[1])) {
@@ -184,7 +179,6 @@
     },
 
     buildEditorialCoverDataUri() {
-      // Latar belakang gradien kaca bersih tanpa teks ganda (judul & media dirender rapi oleh HTML overlay)
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -273,16 +267,6 @@
       this.renderTopicHeadlineGallery(secTopik, firstTitle, this.findMatchingArticlesForTopic(firstTitle, articles, new Set()));
     },
 
-    renderTopicHeadlineGallery(secTopik, topicTitle, matched);
-        };
-      });
-
-      const firstHeading = Array.from(topicCards[0].querySelectorAll('h3, h4, .text-base, .text-lg, .font-extrabold, .font-bold'))
-        .find((el) => !el.closest('.isu-photo-banner') && !(el.textContent || '').includes('Lihat Media'));
-      const firstTitle = firstHeading ? firstHeading.textContent.trim() : 'Isu Utama';
-      this.renderTopicHeadlineGallery(secTopik, firstTitle, this.findMatchingArticlesForTopic(firstTitle, articles, new Set()));
-    },
-
     renderTopicHeadlineGallery(secTopik, topicTitle, matchedArticles) {
       let drawer = document.getElementById('isuLiveHeadlineDrawer');
       if (!drawer) {
@@ -298,24 +282,29 @@
       }
 
       const items = (matchedArticles || []).slice(0, 4);
+      const fallbackCover = this.buildEditorialCoverDataUri();
       const cardsHtml = items.length
         ? items.map((art) => {
-            const title = art.title || art.judul || 'Berita Terkait';
-            const media = (art.media || art.source || art.sumber || 'Portal Berita').replace(/^(Positif|Netral|Negatif)\s*/i, '');
+            const rawTitle = art.title || art.judul || 'Berita Terkait';
+            let media = (art.media || art.source || art.sumber || '').replace(/^(Positif|Netral|Negatif)\s*/i, '').trim();
+            if ((!media || /^\d{2}\/\d{2}\/\d{4}$/.test(media)) && rawTitle.includes(' - ')) {
+              media = rawTitle.split(' - ').pop().trim();
+            }
+            if (!media) media = 'Portal Berita';
+            const cleanTitle = rawTitle.includes(' - ') ? rawTitle.slice(0, rawTitle.lastIndexOf(' - ')).trim() : rawTitle;
             const date = art.date || art.tanggal || '';
             const url = art.url || art.link || '#';
-            const thumb = this.buildEditorialCoverDataUri(media, title);
             return `
               <a href="${url}" target="_blank" rel="noopener noreferrer" class="isu-news-thumb-card group">
-                <img src="${thumb}" alt="" class="isu-drawer-thumb w-20 h-16 rounded-lg object-cover shrink-0 border border-white/10"
-                     onerror="this.onerror=null;this.src='${thumb}'">
+                <img src="${fallbackCover}" alt="" class="isu-drawer-thumb w-20 h-16 rounded-lg object-cover shrink-0 border border-white/10"
+                     onerror="this.onerror=null;this.src='${fallbackCover}'">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-1 text-[10px] font-bold text-sky-400 mb-0.5">
                     <span class="truncate">${media}</span>
                     <span class="text-slate-400 font-mono shrink-0">${date}</span>
                   </div>
                   <p class="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-bps-blue line-clamp-2 leading-snug">
-                    ${title}
+                    ${cleanTitle}
                   </p>
                 </div>
               </a>
@@ -347,11 +336,11 @@
       const scoreMatch = rawText.match(/(\d+(?:[.,]\d+)?)\s*\/\s*10/);
       const scoreVal = scoreMatch ? parseFloat(scoreMatch[1].replace(',', '.')) : 9.2;
       const pctMatches = Array.from(rawText.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)).map((m) => parseFloat(m[1].replace(',', '.')));
-      const posPct = pctMatches[0] ?? 81.3;
-      const neuPct = pctMatches[1] ?? 12.5;
-      const negPct = pctMatches[2] ?? 6.3;
+      const posPct = pctMatches[0] !== undefined ? pctMatches[0] : 81.3;
+      const neuPct = pctMatches[1] !== undefined ? pctMatches[1] : 12.5;
+      const negPct = pctMatches[2] !== undefined ? pctMatches[2] : 6.3;
       const momMatch = rawText.match(/([+-]\d+(?:[.,]\d+)?\s*poin)/i);
-      const momText = momMatch ? momMatch[1] : '+0.5 poin vs bulan lalu';
+      const momText = momMatch ? momMatch[1] : '+0.5 poin (m-to-m)';
 
       const circumference = 2 * Math.PI * 54;
       const offset = circumference - (Math.min(10, Math.max(0, scoreVal)) / 10) * circumference;
