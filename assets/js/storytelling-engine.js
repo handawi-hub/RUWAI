@@ -94,7 +94,7 @@
     // Ambil judul asli kartu isu (melewati angka ranking "1", "2", "3" dan teks "Lihat Media")
     extractRealTopicTitle(card) {
       const candidates = Array.from(card.querySelectorAll('h2, h3, h4, p, div, span')).filter((el) => {
-        if (el.closest('.isu-bento-slot') || el.closest('.isu-rep-news-box')) return false;
+        if (el.closest('.ruwai-lg-orange-card') || el.closest('.isu-rep-news-box')) return false;
         if (el.children.length > 0) return false;
         const txt = (el.textContent || '').trim();
         if (!txt || txt.length < 4) return false;
@@ -232,10 +232,10 @@
         const oldBanner = card.querySelector('.isu-photo-banner');
         if (oldBanner) oldBanner.remove();
 
-        let banner = card.querySelector('.isu-bento-slot');
+        let banner = card.querySelector('.ruwai-lg-orange-card');
         if (!banner) {
           banner = document.createElement('div');
-          banner.className = 'isu-bento-slot';
+          banner.className = 'ruwai-lg-orange-card';
           card.insertBefore(banner, card.firstChild);
         }
 
@@ -243,12 +243,12 @@
         const newsHtml = repArt
           ? `
             <a href="${repArt.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
-               class="isu-bento-news-link block group/news">
-              <div class="flex items-center justify-between gap-1.5 isu-bento-meta flex items-center justify-between gap-1.5 mb-0.5">
+               class="ruwai-lg-news-divider block group/news">
+              <div class="flex items-center justify-between gap-1.5 ruwai-lg-media-row">
                 <span class="truncate">📰 ${repArt.media}</span>
                 <span class="text-orange-100/70 shrink-0 group-hover/news:translate-x-0.5 transition-transform">Baca ↗</span>
               </div>
-              <p class="isu-bento-headline group-hover/news:text-bps-blue dark:group-hover/news:text-sky-300 line-clamp-2">
+              <p class="ruwai-lg-headline group-hover/news:text-orange-600 dark:group-hover/news:text-orange-300 line-clamp-2">
                 “${repArt.title}”
               </p>
             </a>
@@ -262,8 +262,8 @@
         banner.innerHTML = `
           <div class="hidden"></div>
           <div class="relative z-10 flex items-center justify-between gap-2">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-bps-blue/15 text-bps-blue dark:text-sky-300">${spec.svg}</span>
-            <span class="px-2.5 py-1 rounded-full bg-orange-500/20 backdrop-blur-md border border-orange-300/35 text-[10px] font-extrabold uppercase tracking-wider text-orange-200">
+            <span class="ruwai-lg-icon-badge">${spec.svg}</span>
+            <span class="ruwai-lg-sector-pill">
               ${spec.sector}
             </span>
           </div>
@@ -302,9 +302,9 @@
       const cardsHtml = items.length
         ? items.map((art) => `
             <a href="${art.url}" target="_blank" rel="noopener noreferrer" class="isu-news-thumb-card group hover:border-orange-400/50">
-              <div class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-bps-blue/15 text-bps-blue dark:text-sky-300 shrink-0" style="width:42px;height:42px;">${spec.svg}</div>
+              <div class="ruwai-lg-icon-badge shrink-0" style="width:42px;height:42px;">${spec.svg}</div>
               <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1 isu-bento-meta flex items-center justify-between gap-1.5 mb-0.5">
+                <div class="flex items-center justify-between gap-1 ruwai-lg-media-row">
                   <span class="truncate">${art.media}</span>
                   <span class="text-slate-400 font-mono shrink-0">${art.date}</span>
                 </div>
