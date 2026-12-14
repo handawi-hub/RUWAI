@@ -289,7 +289,7 @@
       if (!drawer) {
         drawer = document.createElement('div');
         drawer.id = 'isuLiveHeadlineDrawer';
-        drawer.className = 'glass-card p-4 rounded-2xl mt-4 border border-orange-400/30';
+        drawer.className = 'glass-card p-4 rounded-2xl mt-4 border border-emerald-400/30';
         const firstMainCard = secTopik.querySelector('.glass-card:not(#isuInteractiveSwitcher)');
         if (firstMainCard && firstMainCard.nextSibling) {
           secTopik.insertBefore(drawer, firstMainCard.nextSibling);
@@ -301,7 +301,7 @@
       const items = (matchedArticles || []).slice(0, 4);
       const cardsHtml = items.length
         ? items.map((art) => `
-            <a href="${art.url}" target="_blank" rel="noopener noreferrer" class="isu-news-thumb-card group hover:border-orange-400/50">
+            <a href="${art.url}" target="_blank" rel="noopener noreferrer" class="isu-news-thumb-card group hover:border-emerald-400/50">
               <div class="ruwai-lg-icon-badge shrink-0" style="width:42px;height:42px;">${spec.svg}</div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1 ruwai-lg-media-row">
@@ -319,7 +319,7 @@
       drawer.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">Sorotan Pemberitaan • ${spec.sector}</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">Sorotan Pemberitaan • ${spec.sector}</span>
             <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">Daftar Berita Terkait Topik: ${topicTitle}</h4>
           </div>
           <span class="text-[11px] text-slate-400">Klik berita untuk membuka sumber asli</span>
