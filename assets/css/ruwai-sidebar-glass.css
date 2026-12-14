@@ -1,5 +1,5 @@
 /* =========================================================
-   RUWAI SIDEBAR REVAMP ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â GLASS TILE ICONS & AUTO-HOVER
+   RUWAI SIDEBAR REVAMP ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â GLASS TILE ICONS & AUTO-HOVER
    ========================================================= */
 @media (min-width: 768px) {
   #ruwaiAside {
@@ -111,7 +111,7 @@
   transform: translateY(0);
 }
 /* =========================================================
-   RUWAI SIDEBAR ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â AUTOMATIC DARK MODE ADAPTATION
+   RUWAI SIDEBAR ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â AUTOMATIC DARK MODE ADAPTATION
    ========================================================= */
 html.dark #ruwaiAside,
 body.dark #ruwaiAside,
@@ -461,4 +461,42 @@ html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-blue"] *,
 html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-slate"] *,
 html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-white/"] * {
   color: #0f172a !important;
+}
+/* =========================================================
+   MOBILE PERFORMANCE MODE & RESPONSIVE DROPDOWN NAVIGATION
+   ========================================================= */
+.ruwai-nav-dropdown-toggle {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ruwai-nav-chevron {
+  transition: transform 0.2s ease;
+}
+
+.ruwai-nav-dropdown-toggle[aria-expanded="false"] .ruwai-nav-chevron {
+  transform: rotate(-90deg);
+}
+
+.ruwai-nav-drawer-body.is-collapsed {
+  display: none !important;
+}
+
+/* Optimasi performa HP: kurangi backdrop-blur & glow berat pada layar kecil */
+@media (max-width: 768px) {
+  .glass-card,
+  .kpi-card,
+  .ruwai-lg-orange-card,
+  [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 2px 8px rgba(2, 6, 23, 0.22) !important;
+  }
+
+  .story-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
