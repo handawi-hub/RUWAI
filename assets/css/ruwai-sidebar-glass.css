@@ -462,41 +462,54 @@ html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-slate"] *,
 html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-white/"] * {
   color: #0f172a !important;
 }
+
 /* =========================================================
-   MOBILE PERFORMANCE MODE & RESPONSIVE DROPDOWN NAVIGATION
+   MOBILE COLLAPSE FIX, LIGHT SCROLL & DROPDOWN STATE
    ========================================================= */
-.ruwai-nav-dropdown-toggle {
+.ruwai-nav-toggle-bar {
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 .ruwai-nav-chevron {
-  transition: transform 0.2s ease;
+  transition: transform 0.18s ease;
 }
 
-.ruwai-nav-dropdown-toggle[aria-expanded="false"] .ruwai-nav-chevron {
+.ruwai-nav-toggle-bar[aria-expanded="false"] .ruwai-nav-chevron {
   transform: rotate(-90deg);
 }
 
-.ruwai-nav-drawer-body.is-collapsed {
+.ruwai-nav-collapsible.is-collapsed {
   display: none !important;
 }
 
-/* Optimasi performa HP: kurangi backdrop-blur & glow berat pada layar kecil */
 @media (max-width: 768px) {
+  html, body {
+    scroll-behavior: auto !important;
+    overflow-x: hidden;
+  }
+
+  /* Ringankan render & scroll atas-bawah di HP */
   .glass-card,
   .kpi-card,
   .ruwai-lg-orange-card,
-  [class*="backdrop-blur"] {
+  [class*="backdrop-blur"],
+  [class*="shadow-"] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    box-shadow: 0 2px 8px rgba(2, 6, 23, 0.22) !important;
+    box-shadow: none !important;
   }
 
-  .story-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
+  [id^="section-"] {
+    content-visibility: auto;
+    contain-intrinsic-size: 460px;
+  }
+
+  .story-reveal,
+  .story-reveal.is-visible,
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

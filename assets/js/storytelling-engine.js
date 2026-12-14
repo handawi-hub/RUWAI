@@ -809,130 +809,168 @@
     initMtmBadges();
   }
 })(window, document);
+
 /* =========================================================
-   UNIVERSAL NAVIGATION DROPDOWN CONTROLLER (MOBILE & DESKTOP)
+   RELIABLE MOBILE/DESKTOP NAV DROPDOWN & LIGHT RESIZE GUARD
    ========================================================= */
 (function (window, document) {
   'use strict';
 
-  function findNavContainer() {
-    const candidates = Array.from(document.querySelectorAll('aside, nav, [id*="sidebar"], [class*="sidebar"]'));
-    return candidates.find((el) => /NAVIGASI KEHUMASAN/i.test(el.textContent || '')) || document.body;
-  }
-
-  function findDropdownHeader(container) {
-    const allEls = Array.from(container.querySelectorAll('button, [role="button"], div, a'));
-    const labelEl = allEls.find((el) => {
-      const t = (el.textContent || '').trim();
-      return /^NAVIGASI KEHUMASAN$/i.test(t) && el.children.length === 0;
-    });
-    if (!labelEl) return null;
-
-    let box = labelEl.parentElement;
-    for (let i = 0; i < 4 && box && box !== container; i++) {
-      const txt = (box.textContent || '').trim();
-      const hasMenuItems = /Ikhtisar Eksekutif|Analis Isu/i.test(txt);
-      if (!hasMenuItems && (box.tagName === 'BUTTON' || box.getAttribute('role') === 'button' || box.querySelector('svg'))) {
-        return box;
+  function locateNavDropdown() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
+    let navHeadingEl = null;
+    while (walker.nextNode()) {
+      const el = walker.currentNode;
+      if (el.children.length === 0 && /^NAVIGASI KEHUMASAN$/i.test((el.textContent || '').trim())) {
+        navHeadingEl = el;
+        break;
       }
-      box = box.parentElement;
     }
-    return labelEl.closest('div') || labelEl.parentElement;
+    if (!navHeadingEl) return null;
+
+    // Cari wadah header kapsul/kartu NAVIGASI KEHUMASAN (yang memuat chevron/ikon dan belum memuat daftar menu)
+    let toggleEl = navHeadingEl;
+    let probe = navHeadingEl.parentElement;
+    for (let i = 0; i < 5 && probe && probe !== document.body; i++) {
+      const txt = (probe.textContent || '').trim();
+      const hasNavItems = /Ikhtisar Eksekutif|Analis Isu|Sebaran & Kliping|Indeks Reputasi|Studio Publikasi/i.test(txt);
+      if (hasNavItems) break;
+      toggleEl = probe;
+      probe = probe.parentElement;
+    }
+
+    // Cari semua blok menu navigasi yang berada di bawah/selevel dengan toggleEl
+    const parentBox = toggleEl.parentElement;
+    if (!parentBox) return null;
+
+    const menuSections = Array.from(parentBox.children).filter((child) => {
+      if (child === toggleEl || child.contains(toggleEl)) return false;
+      const t = (child.textContent || '').trim();
+      return /Ikhtisar Eksekutif|Analis Isu|Sebaran & Kliping|Indeks Reputasi|Studio Publikasi|INTELIJEN|PRODUKSI/i.test(t) || child.querySelector('button, a');
+    });
+
+    if (!menuSections.length && parentBox.parentElement) {
+      const grandParent = parentBox.parentElement;
+      Array.from(grandParent.children).forEach((sib) => {
+        if (sib !== parentBox && !sib.contains(toggleEl)) {
+          const t = (sib.textContent || '').trim();
+          if (/Ikhtisar Eksekutif|Analis Isu|Sebaran & Kliping|Indeks Reputasi|Studio Publikasi|INTELIJEN|PRODUKSI/i.test(t)) {
+            menuSections.push(sib);
+          }
+        }
+      });
+    }
+
+    return {
+      root: parentBox,
+      toggleEl,
+      menuSections
+    };
   }
 
-  function findCollapsibleBody(container, headerEl) {
-    const sections = Array.from(container.children).filter((el) => el !== headerEl && !el.contains(headerEl));
-    if (sections.length > 0) return sections;
-
-    const parent = headerEl.parentElement;
-    if (!parent) return [];
-    return Array.from(parent.children).filter((el) => el !== headerEl);
-  }
-
-  function syncActiveLabel(headerEl) {
-    if (!headerEl) return;
-    const activeItem = document.querySelector(
-      '[data-tab].active, [onclick*="switchTab"].active, .nav-active, .bg-bps-blue, [aria-current="page"]'
+  function updateCurrentTabLabel(toggleEl) {
+    if (!toggleEl) return;
+    const activeEl = document.querySelector(
+      '[data-tab].active, [data-tab].bg-bps-blue, [onclick*="switchTab"].active, [onclick*="switchTab"].bg-bps-blue, .nav-item-active'
     );
-    const activeText = activeItem ? (activeItem.textContent || '').trim() : '';
-    if (!activeText || activeText.length > 42 || /NAVIGASI KEHUMASAN/i.test(activeText)) return;
+    const activeName = activeEl ? (activeEl.textContent || '').trim() : '';
+    if (!activeName || activeName.length > 40 || /NAVIGASI KEHUMASAN/i.test(activeName)) return;
 
-    const textNodes = Array.from(headerEl.querySelectorAll('span, div, p')).filter((el) => {
+    const leafTexts = Array.from(toggleEl.querySelectorAll('span, div, p')).filter((el) => {
       if (el.children.length > 0) return false;
       const t = (el.textContent || '').trim();
       return t.length > 0 && !/^NAVIGASI KEHUMASAN$/i.test(t);
     });
-    if (textNodes.length > 0) {
-      textNodes[0].textContent = activeText;
+    if (leafTexts.length) {
+      leafTexts[0].textContent = activeName;
     }
   }
 
-  function initDropdownNavigation() {
-    const container = findNavContainer();
-    const headerEl = findDropdownHeader(container);
-    if (!headerEl) return;
+  function bindNavDropdown() {
+    const found = locateNavDropdown();
+    if (!found || !found.menuSections.length) return false;
+    if (found.toggleEl.dataset.ruwaiDropdownBound === '1') return true;
+    found.toggleEl.dataset.ruwaiDropdownBound = '1';
 
-    const bodyEls = findCollapsibleBody(container, headerEl);
-    if (!bodyEls.length) return;
+    const { root, toggleEl, menuSections } = found;
+    toggleEl.classList.add('ruwai-nav-toggle-bar');
+    toggleEl.setAttribute('role', 'button');
+    toggleEl.setAttribute('tabindex', '0');
 
-    bodyEls.forEach((el) => el.classList.add('ruwai-nav-drawer-body'));
-    headerEl.classList.add('ruwai-nav-dropdown-toggle');
-    headerEl.setAttribute('role', 'button');
-    headerEl.setAttribute('tabindex', '0');
-
-    const chevron = headerEl.querySelector('svg');
-    if (chevron) chevron.classList.add('ruwai-nav-chevron');
+    const svgIcon = toggleEl.querySelector('svg');
+    if (svgIcon) svgIcon.classList.add('ruwai-nav-chevron');
 
     const isMobile = () => window.innerWidth <= 768;
-    let isExpanded = !isMobile();
+    let open = !isMobile();
 
-    const applyState = (expanded) => {
-      isExpanded = expanded;
-      headerEl.setAttribute('aria-expanded', String(expanded));
-      bodyEls.forEach((el) => {
-        if (expanded) el.classList.remove('is-collapsed');
-        else el.classList.add('is-collapsed');
+    const setOpen = (nextOpen) => {
+      open = Boolean(nextOpen);
+      toggleEl.setAttribute('aria-expanded', String(open));
+      menuSections.forEach((sec) => {
+        if (open) {
+          sec.classList.remove('ruwai-nav-collapsible', 'is-collapsed');
+          sec.style.removeProperty('display');
+        } else {
+          sec.classList.add('ruwai-nav-collapsible', 'is-collapsed');
+          sec.style.setProperty('display', 'none', 'important');
+        }
       });
-      syncActiveLabel(headerEl);
+      updateCurrentTabLabel(toggleEl);
     };
 
-    applyState(isExpanded);
+    // Terapkan status awal (tertutup di HP agar Sorotan Isu Utama langsung terlihat)
+    setOpen(open);
 
-    const toggleHandler = (e) => {
+    // Pasang listener di fase capture agar tidak tertahan handler lain
+    const onToggle = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      applyState(!isExpanded);
+      setOpen(!open);
     };
 
-    headerEl.addEventListener('click', toggleHandler);
-    headerEl.addEventListener('keydown', (e) => {
+    toggleEl.addEventListener('click', onToggle, true);
+    toggleEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
-        toggleHandler(e);
+        onToggle(e);
       }
-    });
+    }, true);
 
-    // Tutup otomatis di HP setelah memilih salah satu menu navigasi
-    container.addEventListener('click', (e) => {
-      if (headerEl.contains(e.target)) return;
-      const clickedNav = e.target.closest('button, a, [data-tab], [onclick*="switchTab"]');
-      if (clickedNav) {
+    // Saat item menu dipilih: update label & tutup otomatis jika di HP
+    root.addEventListener('click', (e) => {
+      if (toggleEl.contains(e.target)) return;
+      const item = e.target.closest('button, a, [data-tab], [onclick*="switchTab"]');
+      if (item) {
         setTimeout(() => {
-          syncActiveLabel(headerEl);
-          if (isMobile()) applyState(false);
-        }, 80);
+          updateCurrentTabLabel(toggleEl);
+          if (isMobile()) setOpen(false);
+        }, 60);
       }
-    });
+    }, true);
 
+    let resizeTimer = null;
     window.addEventListener('resize', () => {
-      if (!isMobile() && !isExpanded) {
-        applyState(true);
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!isMobile() && !open) setOpen(true);
+      }, 180);
+    }, { passive: true });
+
+    return true;
+  }
+
+  function bootNavDropdownWithRetry() {
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts++;
+      if (bindNavDropdown() || attempts >= 20) {
+        clearInterval(timer);
       }
-    });
+    }, 150);
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(initDropdownNavigation, 150));
+    document.addEventListener('DOMContentLoaded', bootNavDropdownWithRetry);
   } else {
-    setTimeout(initDropdownNavigation, 150);
+    bootNavDropdownWithRetry();
   }
 })(window, document);
