@@ -4,3 +4,7 @@ node_modules/
 
 temp_*.html
 backup/
+
+*.bak
+
+.clasp.json

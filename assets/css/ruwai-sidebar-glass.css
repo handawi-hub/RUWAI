@@ -1,0 +1,274 @@
+/* =========================================================
+   RUWAI SIDEBAR REVAMP — GLASS TILE ICONS & AUTO-HOVER
+   ========================================================= */
+@media (min-width: 768px) {
+  #ruwaiAside {
+    width: 74px !important;
+    overflow-x: hidden !important;
+    transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.34s ease,
+                background-color 0.3s ease !important;
+  }
+
+  #ruwaiAside:hover,
+  #ruwaiAside.is-pinned {
+    width: 268px !important;
+    box-shadow: 0 24px 48px -12px rgba(6, 24, 46, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  }
+
+  #ruwaiAside .sb-fade-text {
+    opacity: 0;
+    transform: translateX(-6px);
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.24s ease;
+  }
+
+  #ruwaiAside:hover .sb-fade-text,
+  #ruwaiAside.is-pinned .sb-fade-text {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+}
+
+/* Glass Tile 3D untuk setiap ikon menu */
+.glass-tile {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #0f253e 0%, #06182e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 6px 14px -3px rgba(6, 24, 46, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.24s ease;
+}
+
+.glass-tile::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
+}
+
+.glass-tile svg {
+  width: 19px;
+  height: 19px;
+  position: relative;
+  z-index: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+}
+
+.sidebar-nav-btn {
+  width: 100%;
+  padding: 5px 6px !important;
+  border-radius: 14px !important;
+  transition: all 0.22s ease !important;
+}
+
+.sidebar-nav-btn:hover .glass-tile,
+.sidebar-nav-btn.active .glass-tile {
+  transform: translateY(-1px) scale(1.05);
+}
+
+.sidebar-nav-btn[data-cat="analitik"].active .glass-tile,
+.sidebar-nav-btn[data-cat="analitik"]:hover .glass-tile {
+  background: linear-gradient(145deg, #0b4a6f 0%, #06182e 100%);
+  border-color: rgba(94, 200, 255, 0.65);
+  box-shadow: 0 8px 18px rgba(45, 149, 202, 0.36), inset 0 1px 1px rgba(94, 200, 255, 0.7);
+}
+
+.sidebar-nav-btn[data-cat="operasional"].active .glass-tile,
+.sidebar-nav-btn[data-cat="operasional"]:hover .glass-tile {
+  background: linear-gradient(145deg, #6b3410 0%, #1c130d 100%);
+  border-color: rgba(255, 180, 84, 0.65);
+  box-shadow: 0 8px 18px rgba(226, 137, 57, 0.34), inset 0 1px 1px rgba(255, 180, 84, 0.7);
+}
+
+.story-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* =========================================================
+   RUWAI SIDEBAR — AUTOMATIC DARK MODE ADAPTATION
+   ========================================================= */
+html.dark #ruwaiAside,
+body.dark #ruwaiAside,
+[data-theme="dark"] #ruwaiAside {
+  background: rgba(13, 22, 38, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55),
+              inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark #ruwaiAside:hover,
+html.dark #ruwaiAside.is-pinned,
+body.dark #ruwaiAside:hover,
+body.dark #ruwaiAside.is-pinned,
+[data-theme="dark"] #ruwaiAside:hover,
+[data-theme="dark"] #ruwaiAside.is-pinned {
+  background: rgba(13, 22, 38, 0.92) !important;
+  border-color: rgba(94, 200, 255, 0.28) !important;
+}
+
+/* Teks menu & label footer saat Dark Mode */
+html.dark #ruwaiAside .sidebar-nav-btn:not(.active),
+body.dark #ruwaiAside .sidebar-nav-btn:not(.active),
+[data-theme="dark"] #ruwaiAside .sidebar-nav-btn:not(.active) {
+  color: #e2e8f0 !important;
+}
+
+html.dark #ruwaiAside .sidebar-nav-btn:not(.active):hover,
+body.dark #ruwaiAside .sidebar-nav-btn:not(.active):hover,
+[data-theme="dark"] #ruwaiAside .sidebar-nav-btn:not(.active):hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+html.dark #ruwaiAside #dateRangeText,
+html.dark #ruwaiAside #lastUpdateText,
+body.dark #ruwaiAside #dateRangeText,
+body.dark #ruwaiAside #lastUpdateText,
+[data-theme="dark"] #ruwaiAside #dateRangeText,
+[data-theme="dark"] #ruwaiAside #lastUpdateText {
+  color: #cbd5e1 !important;
+}
+
+html.dark #ruwaiAside .glass-tile,
+body.dark #ruwaiAside .glass-tile,
+[data-theme="dark"] #ruwaiAside .glass-tile {
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* =========================================================
+   ISU UTAMA NEWS PHOTO CARDS & MODERN REPUTATION BENTO UI
+   ========================================================= */
+.isu-photo-banner {
+  position: relative;
+  height: 126px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #0b2545 0%, #134074 55%, #1d4e89 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.isu-photo-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.isu-card-enhanced:hover .isu-photo-banner img {
+  transform: scale(1.06);
+}
+.isu-photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 24, 46, 0.12) 0%, rgba(6, 24, 46, 0.86) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+.isu-headline-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.isu-news-thumb-card {
+  display: flex;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  transition: all 0.22s ease;
+}
+.isu-news-thumb-card:hover {
+  border-color: rgba(94, 200, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+/* Modern Bento Reputation Gauge */
+.rep-bento-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 18px;
+}
+@media (max-width: 900px) {
+  .rep-bento-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.rep-gauge-ring {
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rep-seg-pill {
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+.rep-seg-pill:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   BPS MONTH-TO-MONTH (m-to-m) BADGE & HOVER GLASS TOOLTIP
+   ========================================================= */
+.ruwai-mtm-badge {
+  position: relative;
+  cursor: help !important;
+  border-bottom: 1px dashed currentColor;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.ruwai-mtm-badge:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+
+#ruwaiMtmTooltip {
+  position: fixed;
+  z-index: 99999;
+  max-width: 295px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgba(9, 20, 38, 0.94);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(94, 200, 255, 0.35);
+  box-shadow: 0 18px 38px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+#ruwaiMtmTooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
