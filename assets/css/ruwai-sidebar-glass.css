@@ -463,11 +463,12 @@ html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-white/"] *
   color: #0f172a !important;
 }
 
+
 /* =========================================================
-   MOBILE COLLAPSE FIX, LIGHT SCROLL & DROPDOWN STATE
+   MOBILE NAV COLLAPSE LOCK & CLEAN SOROTAN ISU LAYOUT
    ========================================================= */
 .ruwai-nav-toggle-bar {
-  cursor: pointer;
+  cursor: pointer !important;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -480,8 +481,13 @@ html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-white/"] *
   transform: rotate(-90deg);
 }
 
-.ruwai-nav-collapsible.is-collapsed {
+.ruwai-nav-drawer-hidden {
   display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 @media (max-width: 768px) {
@@ -490,7 +496,6 @@ html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-white/"] *
     overflow-x: hidden;
   }
 
-  /* Ringankan render & scroll atas-bawah di HP */
   .glass-card,
   .kpi-card,
   .ruwai-lg-orange-card,
@@ -503,13 +508,11 @@ html:not(.dark) #section-dashboard [class*="rounded-full"][class*="bg-white/"] *
 
   [id^="section-"] {
     content-visibility: auto;
-    contain-intrinsic-size: 460px;
+    contain-intrinsic-size: 420px;
   }
 
-  .story-reveal,
-  .story-reveal.is-visible,
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  /* Cegah blok sorotan isu terdorong terlalu jauh di layar HP */
+  #section-dashboard .space-y-6 > :first-child {
+    margin-top: 0 !important;
   }
 }
