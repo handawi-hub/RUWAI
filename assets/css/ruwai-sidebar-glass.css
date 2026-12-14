@@ -1,5 +1,5 @@
 /* =========================================================
-   RUWAI SIDEBAR REVAMP ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â GLASS TILE ICONS & AUTO-HOVER
+   RUWAI SIDEBAR REVAMP ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â GLASS TILE ICONS & AUTO-HOVER
    ========================================================= */
 @media (min-width: 768px) {
   #ruwaiAside {
@@ -111,7 +111,7 @@
   transform: translateY(0);
 }
 /* =========================================================
-   RUWAI SIDEBAR ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â AUTOMATIC DARK MODE ADAPTATION
+   RUWAI SIDEBAR ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â AUTOMATIC DARK MODE ADAPTATION
    ========================================================= */
 html.dark #ruwaiAside,
 body.dark #ruwaiAside,
@@ -405,6 +405,7 @@ html.dark .ruwai-lg-headline,
 body.dark .ruwai-lg-headline {
   color: #f8fafc;
 }
+
 /* =========================================================
    WHITE ISSUE SYMBOL BADGE & ADAPTIVE CAPSULE PILLS
    ========================================================= */
