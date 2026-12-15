@@ -230,7 +230,7 @@
         if (!session) return Promise.reject(new Error('Sesi RUWAI tidak ditemukan.'));
         return requestGet(Object.assign({ timeoutMs: 15000 }, opts, {
             params: Object.assign({
-                mode: 'issues',
+                mode: 'issues', ...(kanal && kanal !== 'ALL' ? { kanal } : {}),
                 token: session.token,
                 sessionToken: session.token,
                 email: session.email

@@ -199,6 +199,8 @@ function handleGenerateExecutiveReport_(data, user) {
   const { start, end, labelPeriode } = resolveReportRange_(data);
   const filterSentimen = String(data.sentimen || 'semua').trim().toLowerCase();
   const filterTopik = String(data.topik || '').trim().toLowerCase();
+  const rawKanal = String(data.kanal || 'semua').trim().toUpperCase();
+  const filterKanal = (rawKanal === 'PEMPROV_KEBIJAKAN' || rawKanal === 'PEMPROV') ? 'PEMPROV' : (rawKanal === 'BPS_INTERNAL' ? 'BPS_INTERNAL' : 'SEMUA');
   const formatOutput = String(data.format || 'pdf').trim().toLowerCase();
 
   const rows = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
@@ -297,7 +299,8 @@ function handleGenerateExecutiveReport_(data, user) {
   const folderId = PropertiesService.getScriptProperties().getProperty('FOLDER_ID_BRS');
   const folder = folderId ? DriveApp.getFolderById(folderId) : DriveApp.getRootFolder();
   const stamp = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyyMMdd_HHmm');
-  const baseTitle = `Laporan Eksekutif RUWAI - ${labelPeriode} (${stamp})`;
+  const kanalSuffix = filterKanal === 'PEMPROV' ? ' [Kanal Pemprov]' : (filterKanal === 'BPS_INTERNAL' ? ' [Kanal BPS]' : '');
+  const baseTitle = `Laporan Eksekutif RUWAI${kanalSuffix} - ${labelPeriode} (${stamp})`;
 
   let result;
   if (formatOutput === 'slides') {

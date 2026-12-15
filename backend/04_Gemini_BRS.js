@@ -50,7 +50,7 @@ function eksekusiFetchGemini(promptText) {
 }
 
 function analisisGemini_(judul, isi, media, kanal) {
-  const isPemprov = (kanal === 'PEMPROV_KEBIJAKAN');
+  const isPemprov = (kanal === 'PEMPROV');
   const konteksPeran = isPemprov
     ? 'Bertindaklah sebagai Policy & Media Intelligence Analyst untuk pimpinan BPS Provinsi Lampung. Analisis berita kebijakan/isu Pemerintah Provinsi Lampung berikut dari sudut pandang relevansi data statistik, TPID, inflasi, dan dukungan data BPS bagi kebijakan daerah:'
     : 'Bertindaklah sebagai Public Relations Analyst profesional di BPS Provinsi Lampung. Analisis artikel pemberitaan terkait BPS Provinsi Lampung berikut:';
@@ -75,7 +75,7 @@ function analisisGemini_(judul, isi, media, kanal) {
 }
 
 function fallbackAnalisis_(judul, kanal) {
-  if (kanal === 'PEMPROV_KEBIJAKAN') {
+  if (kanal === 'PEMPROV') {
     return 'RINGKASAN: [Template otomatis, AI tidak tersedia] Berita kebijakan/isu daerah Pemprov Lampung berjudul "' + judul + '".\nSENTIMEN: Netral\nREKOMENDASI: Petakan indikator statistik BPS Provinsi Lampung yang relevan untuk mendukung evaluasi kebijakan daerah tersebut.';
   }
   return 'RINGKASAN: [Template otomatis, AI tidak tersedia] Berita berjudul "' + judul + '" dari media terkait isu data dan pembangunan di Lampung.\nSENTIMEN: Netral\nREKOMENDASI: Pantau pemberitaan lanjutan dan pastikan rujukan data resmi BPS Provinsi Lampung tersampaikan dengan jelas.';

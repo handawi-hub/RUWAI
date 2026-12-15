@@ -133,3 +133,70 @@ html.dark .issue-badge-normal {
     border: 1px solid rgba(45, 149, 202, 0.42);
     color: #bef264;
 }
+
+
+/* === DUAL-STREAM CHANNEL UI v7.2.1 === */
+.ruwai-kanal-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(12px);
+}
+[data-theme="dark"] .ruwai-kanal-switcher {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.ruwai-kanal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0.78;
+}
+.ruwai-kanal-btn:hover { opacity: 1; }
+.ruwai-kanal-btn.active {
+  opacity: 1;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2D95CA, #1d6fa5);
+  box-shadow: 0 4px 12px rgba(45, 149, 202, 0.28);
+}
+.ruwai-kanal-btn[data-kanal="PEMPROV"].active {
+  background: linear-gradient(135deg, #E28939, #c96f1f);
+  box-shadow: 0 4px 12px rgba(226, 137, 57, 0.28);
+}
+.ruwai-badge-kanal {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  margin-right: 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  line-height: 1.35;
+}
+.ruwai-badge-bps {
+  background: rgba(45, 149, 202, 0.14);
+  color: #2D95CA;
+  border: 1px solid rgba(45, 149, 202, 0.32);
+}
+.ruwai-badge-pemprov {
+  background: rgba(226, 137, 57, 0.15);
+  color: #E28939;
+  border: 1px solid rgba(226, 137, 57, 0.35);
+}

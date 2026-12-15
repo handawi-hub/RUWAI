@@ -1,493 +1,312 @@
-// ============================================================
-// 07_Issue_Radar.js — Deteksi Dini Krisis & Clustering Isu v7.2.0
-// ============================================================
+/**
+ * ============================================================
+ * MODUL 07: ISSUE CLUSTERING & DETEKSI DINI KRISIS (v7.2.4)
+ * Multi-Model Fallback (Anti-503) + JSON 4096 Tokens + Kanal Pemprov
+ * ============================================================
+ */
 
-const ISSUE_CLUSTERS_SHEET_NAME = 'Issue_Clusters';
-const ISSUE_CLUSTERS_HEADER = [
-  'Cluster_ID',
-  'Updated_At',
-  'Topik_Isu',
-  'Kategori',
-  'Jumlah_Berita',
-  'Sentimen_Negatif',
-  'Skor_Krisis',
-  'Level_Waspada',
-  'Ringkasan_Narasi',
-  'Talking_Points',
-  'Daftar_Link'
+const ISSUE_HEADER = [
+  'Cluster_ID', 'Updated_At', 'Kanal', 'Topik_Isu', 'Kategori',
+  'Jumlah_Berita', 'Sentimen_Negatif', 'Skor_Krisis',
+  'Level_Waspada', 'Ringkasan_Narasi', 'Talking_Points', 'Daftar_Link'
 ];
 
-const ISSUE_RADAR_CATEGORIES = [
-  'Inflasi & Harga',
-  'Kemiskinan & Kesejahteraan',
-  'Ekonomi & PDRB',
-  'Ketenagakerjaan',
-  'Sensus & Survei',
-  'Lainnya'
-];
-
-function ensureIssueClustersSheet_(ss) {
-  return ensureSheet_(ss, ISSUE_CLUSTERS_SHEET_NAME, ISSUE_CLUSTERS_HEADER);
+function deteksiKanalDariAnalisis_(analisis) {
+  const s = String(analisis || '');
+  return (s.indexOf('[KANAL: PEMPROV]') !== -1 || s.indexOf('[KANAL: PEMPROV_KEBIJAKAN]') !== -1)
+    ? 'PEMPROV'
+    : 'BPS_INTERNAL';
 }
 
-function tentukanLevelWaspada_(skor) {
-  const s = Number(skor) || 0;
-  if (s >= 70) return 'SIAGA_KRISIS';
-  if (s >= 40) return 'WASPADA';
-  return 'NORMAL';
-}
+const RUWAI_CONSISTENT_MODELS = ['gemini-4-hydrogen', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 
-function normalisasiKategoriIsu_(rawKategori) {
-  const val = String(rawKategori || '').trim();
-  const exact = ISSUE_RADAR_CATEGORIES.find(c => c.toLowerCase() === val.toLowerCase());
-  if (exact) return exact;
-
-  const low = val.toLowerCase();
-  if (/inflasi|harga|komoditas|pangan|cabai|beras/.test(low)) return 'Inflasi & Harga';
-  if (/miskin|kemiskinan|kesejahteraan|gini|bansos/.test(low)) return 'Kemiskinan & Kesejahteraan';
-  if (/ekonomi|pdrb|ekspor|impor|ntp|neraca/.test(low)) return 'Ekonomi & PDRB';
-  if (/kerja|tenaga|pengangguran|tpt|upah/.test(low)) return 'Ketenagakerjaan';
-  if (/sensus|survei|se2026|susenas|sakernas|regsosek/.test(low)) return 'Sensus & Survei';
-  return 'Lainnya';
-}
-
-function bersihkanTeksTanpaBintang_(text) {
-  return String(text || '')
-    .replace(/\*\*/g, '')
-    .replace(/\*/g, '')
-    .replace(/^#+\s*/gm, '')
-    .trim();
-}
-
-function ambilBerita7HariTerakhir_(ss, maxArticles) {
-  const sheet = getTargetSheet(ss);
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return [];
-
-  const rows = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
-  const nowMs = Date.now();
-  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-  const cutoffMs = nowMs - sevenDaysMs;
-  const hasil = [];
-
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i];
-    const rawJudul = String(row[1] || '').trim();
-    if (!rawJudul) continue;
-    if (!isBarisValidUntukMonitoring_(row)) continue;
-
-    const dateObj = parseDateCustom(row[0]);
-    const timeMs = dateObj.getTime();
-    if (!timeMs || timeMs < cutoffMs) continue;
-
-    const media = String(row[2] || '').trim();
-    const link = String(row[3] || '').trim();
-    const analisis = String(row[4] || '').trim();
-    const sentimen = ekstrakSentimen_(analisis);
-    const ringkasan = ekstrakRingkasanSingkat_(analisis);
-
-    hasil.push({
-      timeMs: timeMs,
-      tanggal: Utilities.formatDate(dateObj, CONFIG.TIMEZONE, 'dd/MM/yyyy'),
-      judul: bersihkanJudulGnews_(rawJudul, media),
-      media: normalisasiNamaMediaLaporan_(media),
-      link: link,
-      sentimen: sentimen,
-      ringkasan: ringkasan
-    });
-  }
-
-  hasil.sort((a, b) => b.timeMs - a.timeMs);
-  return hasil.slice(0, maxArticles || 60);
-}
-
-function buildIssueRadarPrompt_(articles) {
-  const daftarArtikel = articles.map((a, idx) => (
-    `[${idx + 1}] Tanggal: ${a.tanggal} | Media: ${a.media} | Sentimen: ${a.sentimen}\n` +
-    `Judul: ${a.judul}\n` +
-    `Ringkasan: ${String(a.ringkasan || '-').substring(0, 220)}\n` +
-    `URL: ${a.link}`
-  )).join('\n\n');
-
-  return (
-    'Anda adalah Senior Public Relations & Crisis Strategist di BPS Provinsi Lampung.\n' +
-    'Tugas Anda mengelompokkan daftar artikel berita lokal Lampung (7 hari terakhir) di bawah ini ke dalam klaster isu/narasi yang sama ' +
-    '(misalnya: inflasi komoditas pangan, kemiskinan, pengangguran, pertumbuhan ekonomi/PDRB, Sensus Ekonomi 2026, atau miskonsepsi data BPS).\n\n' +
-    'ATURAN KETAT:\n' +
-    '1. Kembalikan HANYA JSON valid dengan struktur root: { "clusters": [ ... ] }.\n' +
-    '2. Maksimal 8 klaster paling signifikan, diurutkan dari skor_krisis tertinggi ke terendah.\n' +
-    '3. Kategori wajib salah satu dari: "Inflasi & Harga", "Kemiskinan & Kesejahteraan", "Ekonomi & PDRB", "Ketenagakerjaan", "Sensus & Survei", atau "Lainnya".\n' +
-    '4. skor_krisis adalah bilangan bulat 1 sampai 100 dengan mempertimbangkan volume berita, proporsi sentimen negatif, serta potensi salah tafsir terhadap data/citra BPS Provinsi Lampung.\n' +
-    '5. level_waspada wajib mengikuti skor_krisis: "SIAGA_KRISIS" jika >= 70, "WASPADA" jika 40-69, "NORMAL" jika < 40.\n' +
-    '6. ringkasan_narasi berisi 2-3 kalimat objektif mengenai dinamika pemberitaan klaster tersebut.\n' +
-    '7. talking_points wajib berisi tepat 3 poin klarifikasi resmi bergaya bahasa pimpinan BPS Provinsi Lampung (formal, berbasis data, empatik, dan TANPA tanda bintang Markdown * atau **).\n' +
-    '8. daftar_link wajib berisi array URL artikel terkait yang diambil persis dari daftar artikel input.\n\n' +
-    'FORMAT JSON:\n' +
-    '{\n' +
-    '  "clusters": [\n' +
-    '    {\n' +
-    '      "topik_isu": "Judul isu singkat dan tajam",\n' +
-    '      "kategori": "Inflasi & Harga",\n' +
-    '      "jumlah_berita": 4,\n' +
-    '      "sentimen_negatif": 1,\n' +
-    '      "skor_krisis": 65,\n' +
-    '      "level_waspada": "WASPADA",\n' +
-    '      "ringkasan_narasi": "2-3 kalimat objektif...",\n' +
-    '      "talking_points": ["Poin 1", "Poin 2", "Poin 3"],\n' +
-    '      "daftar_link": ["https://..."]\n' +
-    '    }\n' +
-    '  ]\n' +
-    '}\n\n' +
-    'DAFTAR ARTIKEL:\n' +
-    daftarArtikel
-  );
-}
-
-function callGeminiIssueRadarJson_(promptText) {
+function panggilGeminiKlasterJson_(prompt) {
   const apiKey = PropertiesService.getScriptProperties().getProperty(CONFIG.API_KEY_PROPERTY);
-  if (!apiKey) return { ok: false, data: null, error: 'GEMINI_API_KEY belum diatur.' };
+  if (!apiKey) return { ok: false, error: 'GEMINI_API_KEY belum diatur' };
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.MODEL}:generateContent`;
+  const models = Array.isArray(CONFIG.GEMINI_FALLBACK_MODELS) && CONFIG.GEMINI_FALLBACK_MODELS.length
+    ? CONFIG.GEMINI_FALLBACK_MODELS
+    : RUWAI_CONSISTENT_MODELS;
+
   const payload = {
-    contents: [{ parts: [{ text: promptText }] }],
+    contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 4096,
       responseMimeType: 'application/json'
     }
   };
 
-  const maxRetries = 3;
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+  let lastErr = 'Unknown error';
+  for (let m = 0; m < models.length; m++) {
+    const model = models[m];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     try {
-      const res = UrlFetchApp.fetch(url, {
+      const resp = UrlFetchApp.fetch(url, {
         method: 'post',
         contentType: 'application/json',
-        headers: { 'x-goog-api-key': apiKey },
         payload: JSON.stringify(payload),
         muteHttpExceptions: true
       });
-      const code = res.getResponseCode();
-      const bodyText = res.getContentText();
-
+      const code = resp.getResponseCode();
+      const body = resp.getContentText();
       if (code === 200) {
-        const json = JSON.parse(bodyText);
-        const parts = json.candidates?.[0]?.content?.parts || [];
-        const rawText = parts.filter(p => p && p.text && !p.thought).map(p => p.text).join('').trim();
-        if (!rawText) return { ok: false, data: null, error: 'Respons Gemini kosong.' };
-
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        try {
-          return { ok: true, data: JSON.parse(cleaned), error: '' };
-        } catch (parseErr) {
-          if (typeof repairJsonString_ === 'function') {
-            const repaired = repairJsonString_(cleaned);
-            return { ok: true, data: JSON.parse(repaired), error: '' };
-          }
-          return { ok: false, data: null, error: 'Gagal parse JSON Gemini: ' + parseErr.message };
+        const json = JSON.parse(body);
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (text) {
+          Logger.log(`✅ Sukses via: ${model}`);
+          return { ok: true, text: text };
         }
+        lastErr = 'Empty candidate text';
+      } else {
+        let detail = '';
+        try { detail = JSON.parse(body)?.error?.message || ''; } catch (_) {}
+        lastErr = `${model} -> HTTP ${code}${detail ? ' (' + detail.slice(0, 70) + ')' : ''}`;
+        Logger.log(`⏭️ ${lastErr}`);
+        Utilities.sleep(1500);
       }
-
-      const retryable = code === 503 || code === 429 ||
-        bodyText.includes('UNAVAILABLE') || bodyText.includes('high demand');
-      if (retryable && attempt < maxRetries) {
-        Utilities.sleep(4000);
-        continue;
-      }
-      return {
-        ok: false,
-        data: null,
-        error: `HTTP ${code}: ${String(bodyText || '').replace(/\s+/g, ' ').trim().substring(0, 180)}`
-      };
-    } catch (err) {
-      if (attempt < maxRetries) {
-        Utilities.sleep(3000);
-        continue;
-      }
-      return { ok: false, data: null, error: err.toString() };
+    } catch (e) {
+      lastErr = e.message;
+      Utilities.sleep(1200);
     }
   }
-  return { ok: false, data: null, error: 'Gagal menghubungi Gemini.' };
+  return { ok: false, error: lastErr };
 }
 
-function normalisasiHasilKlaster_(rawClusters, articles, updatedAtStr) {
-  const validUrls = new Set(articles.map(a => a.link).filter(Boolean));
-  const list = Array.isArray(rawClusters) ? rawClusters : [];
-  const nowStamp = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyyMMdd-HHmm');
-
-  const normalized = list
-    .filter(item => item && typeof item === 'object' && String(item.topik_isu || '').trim())
-    .map((item, idx) => {
-      const linksRaw = Array.isArray(item.daftar_link) ? item.daftar_link : [];
-      const links = linksRaw
-        .map(u => String(u || '').trim())
-        .filter(u => u && (validUrls.size === 0 || validUrls.has(u) || /^https?:\/\//i.test(u)));
-      const uniqueLinks = Array.from(new Set(links));
-
-      const jumlahBerita = Math.max(1, Number(item.jumlah_berita) || uniqueLinks.length || 1);
-      const sentimenNegatif = Math.min(jumlahBerita, Math.max(0, Number(item.sentimen_negatif) || 0));
-      const skorKrisis = Math.min(100, Math.max(1, Math.round(Number(item.skor_krisis) || 20)));
-      const levelWaspada = tentukanLevelWaspada_(skorKrisis);
-
-      const rawTp = Array.isArray(item.talking_points) ? item.talking_points : [];
-      const talkingPoints = rawTp
-        .map(tp => bersihkanTeksTanpaBintang_(tp))
-        .filter(Boolean)
-        .slice(0, 3);
-      while (talkingPoints.length < 3) {
-        talkingPoints.push('BPS Provinsi Lampung senantiasa menyajikan data statistik resmi secara objektif, transparan, dan berbasis metodologi standar nasional.');
-      }
-
-      return {
-        cluster_id: `CL-${nowStamp}-${idx + 1}`,
-        updated_at: updatedAtStr,
-        topik_isu: bersihkanTeksTanpaBintang_(item.topik_isu).substring(0, 160),
-        kategori: normalisasiKategoriIsu_(item.kategori),
-        jumlah_berita: jumlahBerita,
-        sentimen_negatif: sentimenNegatif,
-        skor_krisis: skorKrisis,
-        level_waspada: levelWaspada,
-        ringkasan_narasi: bersihkanTeksTanpaBintang_(item.ringkasan_narasi || '-'),
-        talking_points: talkingPoints,
-        daftar_link: uniqueLinks
-      };
-    });
-
-  normalized.sort((a, b) => b.skor_krisis - a.skor_krisis);
-  return normalized;
-}
-
-function simpanIssueClustersKeSheet_(ss, clusters) {
-  const sheet = ensureIssueClustersSheet_(ss);
-  const lastRow = sheet.getLastRow();
-  if (lastRow >= 2) {
-    sheet.getRange(2, 1, lastRow - 1, ISSUE_CLUSTERS_HEADER.length).clearContent();
-  }
-
-  if (!clusters || clusters.length === 0) {
-    SpreadsheetApp.flush();
-    return;
-  }
-
-  const rows = clusters.map(c => [
-    c.cluster_id,
-    c.updated_at,
-    c.topik_isu,
-    c.kategori,
-    c.jumlah_berita,
-    c.sentimen_negatif,
-    c.skor_krisis,
-    c.level_waspada,
-    c.ringkasan_narasi,
-    JSON.stringify(c.talking_points || []),
-    JSON.stringify(c.daftar_link || [])
-  ]);
-
-  sheet.getRange(2, 1, rows.length, ISSUE_CLUSTERS_HEADER.length).setValues(rows);
-  SpreadsheetApp.flush();
-}
-
-function parseJsonArrayOrLines_(rawVal) {
-  if (Array.isArray(rawVal)) return rawVal;
-  const str = String(rawVal || '').trim();
-  if (!str) return [];
-  if (str.startsWith('[')) {
-    try {
-      const parsed = JSON.parse(str);
-      if (Array.isArray(parsed)) return parsed.map(x => String(x || '').trim()).filter(Boolean);
-    } catch (_) {}
-  }
-  return str.split(/\r?\n/).map(s => s.replace(/^[-•\d.)\s]+/, '').trim()).filter(Boolean);
-}
-
-function getIssueClustersFromSheet_(ss, limit) {
-  ss = ss || getTargetSpreadsheet_();
-  const sheet = ss.getSheetByName(ISSUE_CLUSTERS_SHEET_NAME);
-  if (!sheet || sheet.getLastRow() < 2) return [];
-
-  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, ISSUE_CLUSTERS_HEADER.length).getValues();
-  const list = [];
-
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i];
-    if (!r[0] && !r[2]) continue;
-    const rawUpdated = r[1];
-    const updatedAt = rawUpdated instanceof Date
-      ? Utilities.formatDate(rawUpdated, CONFIG.TIMEZONE, 'dd/MM/yyyy HH:mm:ss') + ' WIB'
-      : String(rawUpdated || '-').trim();
-    const skor = Number(r[6]) || 0;
-
-    list.push({
-      cluster_id: String(r[0] || '').trim(),
-      updated_at: updatedAt,
-      topik_isu: String(r[2] || '').trim(),
-      kategori: String(r[3] || 'Lainnya').trim(),
-      jumlah_berita: Number(r[4]) || 0,
-      sentimen_negatif: Number(r[5]) || 0,
-      skor_krisis: skor,
-      level_waspada: String(r[7] || tentukanLevelWaspada_(skor)).trim(),
-      ringkasan_narasi: String(r[8] || '').trim(),
-      talking_points: parseJsonArrayOrLines_(r[9]),
-      daftar_link: parseJsonArrayOrLines_(r[10])
-    });
-  }
-
-  list.sort((a, b) => b.skor_krisis - a.skor_krisis);
-  return limit > 0 ? list.slice(0, limit) : list;
-}
-
-function kirimAlertKrisisTelegram_(clusters, sheetUrl) {
-  const krisisList = (clusters || []).filter(c => Number(c.skor_krisis) >= 70 || c.level_waspada === 'SIAGA_KRISIS');
-  if (krisisList.length === 0) {
-    return { sent: false, count: 0, reason: 'Tidak ada klaster berstatus SIAGA_KRISIS.' };
-  }
-
-  const props = PropertiesService.getScriptProperties();
-  const botToken = props.getProperty(CONFIG.TELEGRAM_TOKEN_PROPERTY);
-  const rawChatIds = props.getProperty(CONFIG.TELEGRAM_CHAT_ID_PROPERTY);
-
-  if (!botToken || !rawChatIds) {
-    Logger.log('⚠️ TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diatur untuk Alert Krisis.');
-    return { sent: false, count: 0, reason: 'Konfigurasi Telegram belum lengkap.' };
-  }
-
-  const header =
-    `🚨 <b>PERINGATAN DINI KRISIS ISU — RUWAI BPS LAMPUNG</b>\n` +
-    `Terdeteksi <b>${krisisList.length} klaster isu</b> berstatus <b>SIAGA KRISIS</b> (Skor ≥ 70):\n\n`;
-
-  let footer = '';
-  if (sheetUrl) {
-    footer += `🔗 <a href="${escapeHtml_(sheetUrl)}">Buka Sheet Issue_Clusters</a> | `;
-  }
-  footer += `🏛️ <a href="https://handawi-hub.github.io/RUWAI/">Dashboard RUWAI</a>`;
-
-  const blocks = krisisList.map((c, idx) => {
-    const tpHtml = (c.talking_points || [])
-      .slice(0, 3)
-      .map((tp, i) => `  ${i + 1}. ${escapeHtml_(tp)}`)
-      .join('\n');
-
-    return (
-      `<b>${idx + 1}. ${escapeHtml_(c.topik_isu)}</b>\n` +
-      `🏷️ Kategori: ${escapeHtml_(c.kategori)} | 🔥 Skor Krisis: <b>${c.skor_krisis}/100</b>\n` +
-      `📰 Volume: ${c.jumlah_berita} berita (${c.sentimen_negatif} sentimen negatif)\n` +
-      `📝 <i>${escapeHtml_(c.ringkasan_narasi)}</i>\n` +
-      `🎙️ <b>Talking Points Pimpinan:</b>\n${tpHtml}\n\n`
-    );
-  });
-
-  const pesanList = [];
-  let cur = header;
-  blocks.forEach(b => {
-    if ((cur + b).length > 3500) {
-      pesanList.push(cur);
-      cur = '🚨 <b>Lanjutan Alert Krisis Isu:</b>\n\n';
-    }
-    cur += b;
-  });
-  cur += footer;
-  pesanList.push(cur);
-
-  const chatIds = rawChatIds.split(',').map(id => id.trim()).filter(Boolean);
-  const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
-  let sentCount = 0;
-
-  chatIds.forEach(chatId => {
-    pesanList.forEach(pesan => {
+function parseJsonArrayAman_(rawText) {
+  const s = String(rawText || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+  const start = s.indexOf('[');
+  if (start === -1) return [];
+  const slice = s.slice(start);
+  try {
+    const direct = JSON.parse(slice);
+    return Array.isArray(direct) ? direct : [];
+  } catch (e) {
+    let pos = slice.lastIndexOf('}');
+    while (pos > 0) {
+      const candidate = slice.slice(0, pos + 1) + ']';
       try {
-        const res = UrlFetchApp.fetch(url, {
-          method: 'post',
-          contentType: 'application/json',
-          payload: JSON.stringify({
-            chat_id: chatId,
-            text: pesan,
-            parse_mode: 'HTML',
-            disable_web_page_preview: true
-          }),
-          muteHttpExceptions: true
-        });
-        const code = res.getResponseCode();
-        if (code === 200) sentCount++;
-        Logger.log(`🚨 Telegram Crisis Alert [${chatId}] HTTP ${code}: ${res.getContentText()}`);
-      } catch (err) {
-        Logger.log(`⚠️ Gagal kirim Alert Krisis Telegram ke ${chatId}: ` + err.message);
-      }
-      Utilities.sleep(400);
-    });
-  });
-
-  return { sent: sentCount > 0, count: krisisList.length, sentCount: sentCount };
+        const recovered = JSON.parse(candidate);
+        if (Array.isArray(recovered) && recovered.length > 0) {
+          Logger.log(`🩹 JSON terpotong dipulihkan (${recovered.length} klaster utuh).`);
+          return recovered;
+        }
+      } catch (_) {}
+      pos = slice.lastIndexOf('}', pos - 1);
+    }
+    throw e;
+  }
 }
 
-function analisisKlasterIsu(options) {
-  const opts = (options && typeof options === 'object') ? options : {};
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(30000)) {
-    Logger.log('⏭️ Issue Radar dilewati: proses lain masih memegang ScriptLock.');
-    throw new Error('Sistem sedang sibuk menjalankan proses lain. Coba beberapa saat lagi.');
-  }
+function jalankanAnalisisKlasterIsu(opsi) {
+  const o = (opsi && typeof opsi === 'object') ? opsi : {};
+  const kirimTelegram = o.kirimTelegram !== false;
 
-  const ss = getTargetSpreadsheet_();
-  ensureAgentStateSheet_(ss);
-  ensureIssueClustersSheet_(ss);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) {
+    Logger.log('⏭️ Analisis klaster isu dilewati: proses lain berjalan.');
+    return { status: 'busy', clusters: [] };
+  }
 
   try {
-    updateAgentStatus('auditor', 'WORKING', 'Mengelompokkan klaster isu & mendeteksi potensi krisis (7 hari terakhir)...', ss.getUrl());
+    const ss = getTargetSpreadsheet_();
+    const sheet = getTargetSheet(ss);
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return { status: 'empty', clusters: [] };
 
-    const articles = ambilBerita7HariTerakhir_(ss, 60);
-    const updatedAtStr = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'dd/MM/yyyy HH:mm:ss') + ' WIB';
+    const rows = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
+    const batas7Hari = new Date(Date.now() - 7 * 86400000);
 
-    if (articles.length === 0) {
-      simpanIssueClustersKeSheet_(ss, []);
-      updateAgentStatus('auditor', 'IDLE', 'Belum ada berita valid dalam 7 hari terakhir untuk klasterisasi.', ss.getUrl());
-      return {
-        status: 'ok',
-        version: 'v7.2.0',
-        updatedAt: updatedAtStr,
-        articleCount: 0,
-        clusters: [],
-        telegramAlertSent: false
-      };
-    }
+    const kumpulkanArtikel_ = (pakaiBatas7Hari) => {
+      const bucket = { BPS_INTERNAL: [], PEMPROV: [] };
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const judul = String(rows[i][1] || '').trim();
+        if (!judul) continue;
+        const tglObj = parseDateCustom(rows[i][0]);
+        if (pakaiBatas7Hari && (!tglObj || isNaN(tglObj.getTime()) || tglObj < batas7Hari)) continue;
 
-    const prompt = buildIssueRadarPrompt_(articles);
-    const aiRes = callGeminiIssueRadarJson_(prompt);
-    if (!aiRes.ok || !aiRes.data) {
-      throw new Error(aiRes.error || 'Gagal mendapatkan hasil klasterisasi dari Gemini.');
-    }
+        const analisis = String(rows[i][4] || '').trim();
+        const kanal = deteksiKanalDariAnalisis_(analisis);
+        if (bucket[kanal].length >= 20) continue;
 
-    const clusters = normalisasiHasilKlaster_(aiRes.data.clusters, articles, updatedAtStr);
-    simpanIssueClustersKeSheet_(ss, clusters);
-
-    let alertResult = { sent: false, count: 0 };
-    if (!opts.skipTelegram) {
-      alertResult = kirimAlertKrisisTelegram_(clusters, ss.getUrl());
-    }
-
-    const siagaCount = clusters.filter(c => c.level_waspada === 'SIAGA_KRISIS').length;
-    const waspadaCount = clusters.filter(c => c.level_waspada === 'WASPADA').length;
-    const statusMsg = `Radar Isu v7.2.0 selesai: ${clusters.length} klaster (${siagaCount} Siaga Krisis, ${waspadaCount} Waspada).`;
-    updateAgentStatus('auditor', clusters.length > 0 ? 'DONE' : 'IDLE', statusMsg, ss.getUrl());
-
-    return {
-      status: 'ok',
-      version: 'v7.2.0',
-      updatedAt: updatedAtStr,
-      articleCount: articles.length,
-      clusters: clusters,
-      telegramAlertSent: Boolean(alertResult && alertResult.sent),
-      siagaCount: siagaCount
+        bucket[kanal].push({
+          tanggal: rows[i][0] instanceof Date
+            ? Utilities.formatDate(rows[i][0], CONFIG.TIMEZONE, 'dd/MM/yyyy')
+            : String(rows[i][0]).trim(),
+          judul: judul,
+          media: String(rows[i][2] || '').trim(),
+          link: String(rows[i][3] || '').trim(),
+          sentimen: ekstrakSentimen_(analisis),
+          ringkasan: ekstrakRingkasanSingkat_(analisis).slice(0, 140)
+        });
+      }
+      return bucket;
     };
-  } catch (err) {
-    updateAgentStatus('auditor', 'ERROR', 'Gagal analisis klaster isu: ' + err.message, '-');
-    throw err;
+
+    let perKanal = kumpulkanArtikel_(true);
+    if (perKanal.BPS_INTERNAL.length + perKanal.PEMPROV.length === 0) {
+      perKanal = kumpulkanArtikel_(false);
+    }
+
+    Logger.log(`📊 Artikel kandidat klaster (v7.2.4) -> BPS_INTERNAL: ${perKanal.BPS_INTERNAL.length}, PEMPROV: ${perKanal.PEMPROV.length}`);
+    if (perKanal.BPS_INTERNAL.length + perKanal.PEMPROV.length === 0) {
+      return { status: 'empty', clusters: [] };
+    }
+
+    updateAgentStatus('auditor', 'WORKING',
+      `Memetakan klaster isu (BPS: ${perKanal.BPS_INTERNAL.length}, Pemprov: ${perKanal.PEMPROV.length})...`, ss.getUrl());
+
+    const waktuStr = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'dd/MM/yyyy HH:mm') + ' WIB';
+    const allClusters = [];
+    const sheetRows = [];
+
+    ['BPS_INTERNAL', 'PEMPROV'].forEach((kanal, kIdx) => {
+      const items = perKanal[kanal];
+      if (items.length === 0) return;
+      if (kIdx > 0) Utilities.sleep(1000);
+
+      const isPemprov = kanal === 'PEMPROV';
+      const daftarTeks = items.map((b, idx) =>
+        `[${idx + 1}] (${b.tanggal} | ${b.media} | ${b.sentimen}) ${b.judul} — ${b.ringkasan}`
+      ).join('\n');
+
+      const peranPrompt = isPemprov
+        ? 'Anda adalah Policy & Media Intelligence Analyst BPS Provinsi Lampung. Kelompokkan berita Kanal Pemprov berikut menjadi maksimal 4 klaster isu strategis daerah yang membutuhkan dukungan data statistik BPS (ekonomi/inflasi, kemiskinan/sosial, pertanian/NTP, atau statistik sektoral SDI).'
+        : 'Anda adalah PR & Crisis Intelligence Analyst BPS Provinsi Lampung. Kelompokkan pemberitaan internal BPS Lampung berikut menjadi maksimal 4 klaster narasi utama dan evaluasi potensi mispersepsi/krisis reputasi statistik.';
+
+      const prompt = peranPrompt + '\n' +
+        'Kembalikan JSON array valid sesuai skema:\n' +
+        '[{"topik_isu":"...","kategori":"...","indeks_berita":[1,2],"skor_krisis":25,"ringkasan_narasi":"maks 2 kalimat singkat","talking_points":["poin 1 singkat","poin 2 singkat","poin 3 singkat"]}]\n' +
+        'Aturan: talking_points wajib 3 kalimat padat dan lugas tanpa karakter bintang (* atau #).\n\n' +
+        'Daftar Berita:\n' + daftarTeks;
+
+      const res = panggilGeminiKlasterJson_(prompt);
+      if (!res.ok) {
+        Logger.log('❌ Gemini gagal untuk [' + kanal + ']: ' + res.error);
+        return;
+      }
+
+      let parsed = [];
+      try {
+        parsed = parseJsonArrayAman_(res.text);
+      } catch (e) {
+        Logger.log('⚠️ Gagal parse JSON klaster [' + kanal + ']: ' + e.message);
+        return;
+      }
+
+      parsed.forEach((c, idx) => {
+        const idxs = Array.isArray(c.indeks_berita) ? c.indeks_berita : [];
+        const matched = idxs.map(n => items[Number(n) - 1]).filter(Boolean);
+        const jmlBerita = matched.length || 1;
+        const jmlNegatif = matched.filter(m => m.sentimen === 'Negatif').length;
+        const skor = Math.max(1, Math.min(100, Number(c.skor_krisis) || 20));
+        const level = skor >= 70 ? 'SIAGA_KRISIS' : (skor >= 40 ? 'WASPADA' : 'NORMAL');
+        const tp = (Array.isArray(c.talking_points) ? c.talking_points : [])
+          .slice(0, 3)
+          .map(p => String(p || '').replace(/[*#_]/g, '').trim())
+          .filter(Boolean)
+          .join(' | ');
+        const links = matched.map(m => m.link).filter(Boolean).slice(0, 8).join('\n');
+        const cid = `${isPemprov ? 'PMV' : 'BPS'}-${Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyyMMdd')}-${idx + 1}`;
+
+        const obj = {
+          cluster_id: cid,
+          updated_at: waktuStr,
+          kanal: kanal,
+          topik_isu: String(c.topik_isu || 'Isu Terpantau').replace(/[*#_]/g, '').trim(),
+          kategori: String(c.kategori || 'Umum').replace(/[*#_]/g, '').trim(),
+          jumlah_berita: jmlBerita,
+          sentimen_negatif: jmlNegatif,
+          skor_krisis: skor,
+          level_waspada: level,
+          ringkasan_narasi: String(c.ringkasan_narasi || '').replace(/[*#_]/g, '').trim(),
+          talking_points: tp,
+          daftar_link: links
+        };
+        allClusters.push(obj);
+        sheetRows.push([
+          obj.cluster_id, obj.updated_at, obj.kanal, obj.topik_isu, obj.kategori,
+          obj.jumlah_berita, obj.sentimen_negatif, obj.skor_krisis,
+          obj.level_waspada, obj.ringkasan_narasi, obj.talking_points, obj.daftar_link
+        ]);
+      });
+    });
+
+    const issueSheet = ensureSheet_(ss, 'Issue_Clusters', ISSUE_HEADER);
+    if (sheetRows.length > 0) {
+      issueSheet.clearContents();
+      issueSheet.getRange(1, 1, 1, ISSUE_HEADER.length).setValues([ISSUE_HEADER]).setFontWeight('bold');
+      issueSheet.getRange(2, 1, sheetRows.length, ISSUE_HEADER.length).setValues(sheetRows);
+      SpreadsheetApp.flush();
+      Logger.log(`✅ Berhasil menulis ${sheetRows.length} baris klaster ke Issue_Clusters.`);
+    } else {
+      Logger.log('⚠️ Tidak ada klaster baru yang berhasil dibentuk; data lama dipertahankan.');
+    }
+
+    if (kirimTelegram && allClusters.length > 0) {
+      kirimAlertKrisisTelegram_(allClusters, ss.getUrl());
+    }
+
+    updateAgentStatus('auditor', 'DONE', `Radar Isu diperbarui: ${allClusters.length} klaster terpetakan.`, ss.getUrl());
+    return { status: 'ok', clusters: allClusters };
   } finally {
     lock.releaseLock();
   }
 }
 
+function kirimAlertKrisisTelegram_(clusters, sheetUrl) {
+  const highPriority = (clusters || []).filter(c => Number(c.skor_krisis) >= 70);
+  if (highPriority.length === 0) return;
+
+  const props = PropertiesService.getScriptProperties();
+  const botToken = props.getProperty(CONFIG.TELEGRAM_TOKEN_PROPERTY);
+  const rawChatIds = props.getProperty(CONFIG.TELEGRAM_CHAT_ID_PROPERTY);
+  if (!botToken || !rawChatIds) return;
+
+  const baris = highPriority.map((c, i) => {
+    const isPemprov = c.kanal === 'PEMPROV';
+    const badge = isPemprov
+      ? '📌 <b>[PELUANG DATA — KANAL PEMPROV]</b>'
+      : '🚨 <b>[ALARM KRISIS — KANAL BPS]</b>';
+    return `${i + 1}. ${badge}\n<b>${escapeHtml_(c.topik_isu)}</b> (Skor: ${c.skor_krisis}/100 • ${c.jumlah_berita} berita)\n${escapeHtml_(c.ringkasan_narasi)}\n`;
+  }).join('\n');
+
+  const pesan = `🛰️ <b>RUWAI Radar Isu & Intelijen Media</b>\n\n${baris}\n🏛️ <a href="https://handawi-hub.github.io/RUWAI/">Buka Radar Isu di RUWAI</a>` +
+    (sheetUrl ? ` | 🔗 <a href="${escapeHtml_(sheetUrl)}">Database</a>` : '');
+
+  const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+  rawChatIds.split(',').map(s => s.trim()).filter(Boolean).forEach(chatId => {
+    try {
+      UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify({ chat_id: chatId, text: pesan, parse_mode: 'HTML', disable_web_page_preview: true }),
+        muteHttpExceptions: true
+      });
+    } catch (e) {
+      Logger.log('⚠️ Gagal kirim alert radar isu: ' + e.message);
+    }
+  });
+}
+
+function getIssueClustersFromSheet_(ss) {
+  const sheet = ss.getSheetByName('Issue_Clusters');
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  const rows = sheet.getDataRange().getValues();
+  const headers = rows[0].map(h => String(h || '').trim().toLowerCase());
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (!rows[i][0]) continue;
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = rows[i][idx]; });
+    if (!obj.kanal || obj.kanal === 'PEMPROV_KEBIJAKAN') {
+      obj.kanal = String(obj.cluster_id || '').startsWith('PMV-') ? 'PEMPROV' : 'BPS_INTERNAL';
+    }
+    out.push(obj);
+  }
+  return out;
+}
+
 function tesAnalisisKlasterIsu() {
-  const hasil = analisisKlasterIsu({ silentIfNormal: false, skipTelegram: true });
-  Logger.log(JSON.stringify(hasil, null, 2));
-  return hasil;
+  return jalankanAnalisisKlasterIsu({ kirimTelegram: false });
 }

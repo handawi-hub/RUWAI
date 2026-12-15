@@ -1,3 +1,20 @@
+
+const KAMUS_STATISTIK_PEMPROV = {
+  ekonomi_harga: /\b(inflasi|deflasi|tpid|ihk|harga\s+(?:pangan|beras|cabai|bawang|minyak|telur|daging)|sembako|operasi\s+pasar|pdrb|pertumbuhan\s+ekonomi|investasi|ekspor|impor|umkm|industri|pariwisata|wisatawan|okupansi\s+hotel|bakauheni|sensus\s+ekonomi)\b/i,
+  sosial_demografi: /\b(kemiskinan|penduduk\s+miskin|garis\s+kemiskinan|gini|ketimpangan|pengangguran|tpt|tenaga\s+kerja|upah\s+minimum|ump|ipm|pembangunan\s+manusia|stunting|sanitasi|kependudukan|bonus\s+demografi|bansos)\b/i,
+  pertanian_podes: /\b(ntp|nilai\s+tukar\s+petani|produksi\s+padi|panen|jagung|singkong|kopi|lada|sawit|ketahanan\s+pangan|surplus\s+beras|luasan\s+panen|perikanan|peternakan|desa\s+maju|desa\s+mandiri|podes|infrastruktur\s+desa)\b/i,
+  sektoral_sdi: /\b(satu\s+data|sdi|data\s+sektoral|epss|indeks\s+pembangunan\s+statistik|ips|desa\s+cantik|metadata|bappeda|rpjmd|rkpd|kebijakan\s+berbasis\s+data|validasi\s+data)\b/i
+};
+const NOISE_PEMPROV_EXCL = /\b(laka\s+lantas|kecelakaan\s+tunggal|curanmor|begal|narkoba|sabu|tawuran|pencurian|perampokan|pembunuhan|selebritis|artis|liga\s+1|turnamen\s+futsal)\b/i;
+
+function deteksiDomainStatistikPemprov_(teks) {
+  const s = String(teks || '');
+  if (KAMUS_STATISTIK_PEMPROV.ekonomi_harga.test(s)) return 'Ekonomi & Harga';
+  if (KAMUS_STATISTIK_PEMPROV.sosial_demografi.test(s)) return 'Sosial & Kependudukan';
+  if (KAMUS_STATISTIK_PEMPROV.pertanian_podes.test(s)) return 'Pertanian & Podes';
+  if (KAMUS_STATISTIK_PEMPROV.sektoral_sdi.test(s)) return 'Statistik Sektoral & SDI';
+  return '';
+}
 // ============================================================
 // 03_Crawler_RSS.js — Autonomous Crawler, RSS Fetch, Filter & Pembersihan
 // ============================================================
@@ -6,7 +23,7 @@ const REGEX_SPAM_NON_BPS = /\b(promo|diskon|cashback|dp\s*ringan|angsuran|kredit
 
 // Entitas resmi BPS (institusi, pejabat, rilis resmi, sensus/survei)
 const KANAL_BPS = 'BPS_INTERNAL';
-const KANAL_PEMPROV = 'PEMPROV_KEBIJAKAN';
+const KANAL_PEMPROV = 'PEMPROV';
 
 const REGEX_ENTITAS_BPS = /\b(bps|badan\s*pusat\s*statistik|berita\s*resmi\s*statistik|brs|sensus\s*ekonomi|se2026|sensus\s*penduduk|sensus\s*pertanian|susenas|sakernas|regsosek|descan|desa\s*cantik|pojok\s*statistik|sahabat\s*data|agen\s*statistik|ahmadriswan\s*nasution|ahmadriswan|hermawan\s*prasetyo)\b/i;
 
@@ -335,7 +352,7 @@ function prosesAntreanAnalisis() {
 
 // ---------- Susunan sel Analisis ----------
 function ambilKanalDariAnalisis_(selAnalisis) {
-  const m = String(selAnalisis || '').match(/\[KANAL:\s*(BPS_INTERNAL|PEMPROV_KEBIJAKAN)\]/i);
+  const m = String(selAnalisis || '').match(/\[KANAL:\s*(BPS_INTERNAL|PEMPROV)\]/i);
   return m ? m[1].toUpperCase() : KANAL_BPS;
 }
 
@@ -554,6 +571,10 @@ function isBeritaBpsLampung_(title, desc) {
 }
 
 function isBeritaPemprovKebijakan_(title, desc) {
+  const gabung = `${title || ''} ${desc || ''}`;
+  const domainCocok = deteksiDomainStatistikPemprov_(gabung);
+  if (!domainCocok) return false;
+  if (NOISE_PEMPROV_EXCL.test(gabung) && !/\b(inflasi|kemiskinan|ekonomi|pdrb|ntp|satu\s+data|bps)\b/i.test(gabung)) return false;
   const rawTitle = String(title || '').trim();
   if (!rawTitle || /^#tag\b/i.test(rawTitle)) return false;
   if (REGEX_SPAM_NON_BPS.test(rawTitle)) return false;
