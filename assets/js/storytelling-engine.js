@@ -798,7 +798,7 @@
       const el = document.getElementById(id);
       if (!el) return;
       normalizeMtmBadge(el);
-      const mo = new MutationObserver(() => normalizeMtmBadge(el));
+      let busy=false;const mo=new MutationObserver(()=>{if(busy)return;const sig=el.textContent.trim();if(el.dataset.mtmSig===sig)return;busy=true;try{normalizeMtmBadge(el);el.dataset.mtmSig=el.textContent.trim();}finally{busy=false;}});
       mo.observe(el, { childList: true, characterData: true, subtree: true });
     });
   }
@@ -972,7 +972,7 @@
       }, 80);
     });
 
-    observer.observe(document.body, { childList: true, subtree: true });
+    const navTarget=document.querySelector('aside, nav, #sidebar, .sidebar');if(navTarget)observer.observe(navTarget,{childList:true,subtree:true});
 
     if (window.innerWidth <= 768) {
       state.isOpen = false;
