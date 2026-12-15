@@ -1962,16 +1962,63 @@ function getKanalBadgeHtml(analisis, forceShow) {
 
 function syncKanalContextUi() {
   const mode = (window.activeKanalFilter || 'ALL').toUpperCase();
-  const subEl = document.getElementById('heroContextSubtitle');
-  if (subEl) {
-    if (mode === 'BPS_INTERNAL') {
-      subEl.textContent = 'Fokus Pemantauan: Pemberitaan Internal BPS Provinsi Lampung, Rilis BRS & Sensus Ekonomi 2026';
-    } else if (mode === 'PEMPROV') {
-      subEl.textContent = 'Fokus Pemantauan: Kebijakan Pemprov Lampung & Peluang Dukungan 4 Pilar Data Statistik BPS';
-    } else {
-      subEl.textContent = 'Pemantauan Terpadu: Kanal BPS Provinsi Lampung & Kanal Kebijakan Pemprov Lampung';
+
+  const copyMap = {
+    BPS_INTERNAL: {
+      heroSub: 'Fokus Pemantauan: Pemberitaan Internal BPS Provinsi Lampung, Rilis BRS & Sensus Ekonomi 2026',
+      kpi1: 'Akumulasi artikel daring yang memuat rilis data maupun kegiatan BPS Provinsi Lampung.',
+      kpi2: 'Proporsi pemberitaan bernada apresiatif dan mendukung kredibilitas statistik resmi.',
+      kpi3Title: 'INDEKS REPUTASI LEMBAGA',
+      kpi3: 'Skor kualitas citra kelembagaan terbobot dari rasio sentimen positif, netral, dan negatif.',
+      kpi4: 'Jumlah liputan netral maupun kritis yang perlu dicermati untuk kesiapan klarifikasi Humas.'
+    },
+    PEMPROV: {
+      heroSub: 'Fokus Pemantauan: Kebijakan Pemprov Lampung & Peluang Dukungan 4 Pilar Data Statistik BPS',
+      kpi1: 'Akumulasi pemberitaan kebijakan Pemprov Lampung yang selaras dengan 4 Pilar Statistik BPS.',
+      kpi2: 'Proporsi pemberitaan apresiatif terhadap program dan capaian kebijakan Pemprov Lampung.',
+      kpi3Title: 'INDEKS RESONANSI KEBIJAKAN',
+      kpi3: 'Skor resonansi pemberitaan kebijakan daerah sebagai rujukan kebutuhan data statistik BPS.',
+      kpi4: 'Jumlah isu kebijakan netral maupun kritis yang berpotensi membutuhkan dukungan data BPS.'
+    },
+    ALL: {
+      heroSub: 'Pemantauan Terpadu: Kanal BPS Provinsi Lampung & Kanal Kebijakan Pemprov Lampung',
+      kpi1: 'Akumulasi artikel daring pemberitaan BPS Provinsi Lampung dan kebijakan Pemprov Lampung.',
+      kpi2: 'Proporsi pemberitaan bernada apresiatif lintas kanal statistik BPS maupun kebijakan daerah.',
+      kpi3Title: 'INDEKS CITRA & RESONANSI',
+      kpi3: 'Skor gabungan kualitas citra statistik BPS dan resonansi pemberitaan kebijakan daerah.',
+      kpi4: 'Jumlah liputan netral maupun kritis yang perlu dicermati untuk mitigasi & dukungan data.'
     }
-  }
+  };
+
+  const cfg = copyMap[mode] || copyMap.ALL;
+  const subEl = document.getElementById('heroContextSubtitle');
+  if (subEl) subEl.textContent = cfg.heroSub;
+
+  // Perbarui teks deskripsi pada 4 kartu KPI utama berdasarkan teks awal atau data-kpi-desc
+  const descCandidates = document.querySelectorAll('p');
+  descCandidates.forEach(p => {
+    const t = p.textContent.trim();
+    if (!p.dataset.kpiRole) {
+      if (t.startsWith('Akumulasi artikel daring')) p.dataset.kpiRole = 'kpi1';
+      else if (t.startsWith('Proporsi pemberitaan')) p.dataset.kpiRole = 'kpi2';
+      else if (t.startsWith('Skor kualitas citra') || t.startsWith('Skor resonansi') || t.startsWith('Skor gabungan')) p.dataset.kpiRole = 'kpi3';
+      else if (t.startsWith('Jumlah liputan netral') || t.startsWith('Jumlah isu kebijakan')) p.dataset.kpiRole = 'kpi4';
+    }
+    if (p.dataset.kpiRole && cfg[p.dataset.kpiRole]) {
+      p.textContent = cfg[p.dataset.kpiRole];
+    }
+  });
+
+  // Perbarui judul kartu ke-3 (Indeks Reputasi Lembaga <-> Indeks Resonansi Kebijakan)
+  document.querySelectorAll('span, div, p, h3, h4').forEach(el => {
+    if (el.children.length === 0) {
+      const txt = el.textContent.trim().toUpperCase();
+      if (txt === 'INDEKS REPUTASI LEMBAGA' || txt === 'INDEKS RESONANSI KEBIJAKAN' || txt === 'INDEKS CITRA & RESONANSI') {
+        el.textContent = cfg.kpi3Title;
+      }
+    }
+  });
+
   if (typeof renderIssueClusters === 'function') {
     renderIssueClusters(window.issueClustersData || []);
   }
@@ -4598,5 +4645,6 @@ function getKanalScopedNews(list) {
         }
     </script>
   <script src="assets/js/storytelling-engine.js?v=31"></script>
+<script>window.addEventListener("DOMContentLoaded", () => setTimeout(syncKanalContextUi, 350));</script>
 </body>
 </html>
