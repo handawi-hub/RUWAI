@@ -1960,8 +1960,20 @@ function getKanalBadgeHtml(analisis, forceShow) {
     : '<span class="ruwai-badge-kanal ruwai-badge-bps">BPS</span>';
 }
 
-function syncKanalContextUi() {
-  const mode = (window.activeKanalFilter || 'ALL').toUpperCase();
+function getActiveKanalMode_() {
+  const activeBtn = document.querySelector('#kanalMonitoringSwitcher [data-kanal].active, #kanalMonitoringSwitcher button[aria-pressed="true"]');
+  if (activeBtn && activeBtn.dataset && activeBtn.dataset.kanal) {
+    return String(activeBtn.dataset.kanal).toUpperCase();
+  }
+  return String(window.activeKanalFilter || window.currentKanalFilter || 'ALL').toUpperCase();
+}
+
+function syncKanalContextUi(forcedMode) {
+  const rawMode = String(forcedMode || getActiveKanalMode_()).toUpperCase();
+  const mode = (rawMode === 'PEMPROV_KEBIJAKAN' || rawMode === 'PEMPROV')
+    ? 'PEMPROV'
+    : (rawMode === 'BPS_INTERNAL' || rawMode === 'BPS' ? 'BPS_INTERNAL' : 'ALL');
+  window.activeKanalFilter = mode;
 
   const copyMap = {
     BPS_INTERNAL: {
@@ -1994,9 +2006,7 @@ function syncKanalContextUi() {
   const subEl = document.getElementById('heroContextSubtitle');
   if (subEl) subEl.textContent = cfg.heroSub;
 
-  // Perbarui teks deskripsi pada 4 kartu KPI utama berdasarkan teks awal atau data-kpi-desc
-  const descCandidates = document.querySelectorAll('p');
-  descCandidates.forEach(p => {
+  document.querySelectorAll('p').forEach(p => {
     const t = p.textContent.trim();
     if (!p.dataset.kpiRole) {
       if (t.startsWith('Akumulasi artikel daring')) p.dataset.kpiRole = 'kpi1';
@@ -2009,7 +2019,6 @@ function syncKanalContextUi() {
     }
   });
 
-  // Perbarui judul kartu ke-3 (Indeks Reputasi Lembaga <-> Indeks Resonansi Kebijakan)
   document.querySelectorAll('span, div, p, h3, h4').forEach(el => {
     if (el.children.length === 0) {
       const txt = el.textContent.trim().toUpperCase();
@@ -2018,13 +2027,10 @@ function syncKanalContextUi() {
       }
     }
   });
-
-  if (typeof renderIssueClusters === 'function') {
-    renderIssueClusters(window.issueClustersData || []);
-  }
 }
 
 function getKanalScopedNews(list) {
+  if (typeof syncKanalContextUi === "function") syncKanalContextUi();
             const arr = Array.isArray(list) ? list : [];
             const bpsCount = arr.filter(x => (x.kanal || extractKanal(x.analisis)) === 'BPS_INTERNAL').length;
             const pemprovCount = arr.filter(x => (x.kanal || extractKanal(x.analisis)) === 'PEMPROV').length;
@@ -4645,6 +4651,21 @@ function getKanalScopedNews(list) {
         }
     </script>
   <script src="assets/js/storytelling-engine.js?v=31"></script>
-<script>window.addEventListener("DOMContentLoaded", () => setTimeout(syncKanalContextUi, 350));</script>
+
+<script>
+(function() {
+  if (window.__ruwaiKanalClickBound) return;
+  window.__ruwaiKanalClickBound = true;
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('#kanalMonitoringSwitcher button, [data-kanal]');
+    if (!btn) return;
+    const k = btn.dataset && btn.dataset.kanal ? btn.dataset.kanal : '';
+    setTimeout(function() { syncKanalContextUi(k); }, 20);
+  }, true);
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(syncKanalContextUi, 350);
+  });
+})();
+</script>
 </body>
 </html>
