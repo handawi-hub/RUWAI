@@ -937,8 +937,8 @@
                                             <button type="button" data-kanal="BPS_INTERNAL" onclick="onGlobalKanalChange('BPS_INTERNAL')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white">
                                                 BPS Lampung <span id="kanalCountBps" class="ml-1 opacity-75 tabular-nums">0</span>
                                             </button>
-                                            <button type="button" data-kanal="PEMPROV_KEBIJAKAN" onclick="onGlobalKanalChange('PEMPROV_KEBIJAKAN')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white">
-                                                Isu Pemprov <span id="kanalCountPemprov" class="ml-1 opacity-75 tabular-nums">0</span>
+                                            <button type="button" data-kanal="PEMPROV" onclick="onGlobalKanalChange('PEMPROV')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white">
+                                                Kanal Pemprov <span id="kanalCountPemprov" class="ml-1 opacity-75 tabular-nums">0</span>
                                             </button>
                                         </div>
                                         <label for="heroMonthFilter" class="text-[11px] font-semibold text-sky-200 hidden lg:inline">Periode:</label>
@@ -1941,14 +1941,46 @@
         let selectedKanalKey = 'ALL';
 
         function extractKanal(analisisText) {
-            const m = String(analisisText || '').match(/\[KANAL:\s*(BPS_INTERNAL|PEMPROV_KEBIJAKAN)\]/i);
+            const m = String(analisisText || '').match(/\[KANAL:\s*(BPS_INTERNAL|PEMPROV)\]/i);
             return m ? m[1].toUpperCase() : 'BPS_INTERNAL';
         }
 
-        function getKanalScopedNews(list) {
+        
+function isPemprovRecord(analisisOrKanal) {
+  const s = String(analisisOrKanal || '');
+  return s === 'PEMPROV' || s === 'PEMPROV_KEBIJAKAN' ||
+    s.indexOf('[KANAL: PEMPROV]') !== -1 || s.indexOf('[KANAL: PEMPROV_KEBIJAKAN]') !== -1;
+}
+
+function getKanalBadgeHtml(analisis, forceShow) {
+  const mode = (window.activeKanalFilter || 'ALL').toUpperCase();
+  if (!forceShow && mode !== 'ALL') return '';
+  return isPemprovRecord(analisis)
+    ? '<span class="ruwai-badge-kanal ruwai-badge-pemprov">Pemprov</span>'
+    : '<span class="ruwai-badge-kanal ruwai-badge-bps">BPS</span>';
+}
+
+function syncKanalContextUi() {
+  const mode = (window.activeKanalFilter || 'ALL').toUpperCase();
+  const subEl = document.getElementById('heroContextSubtitle');
+  if (subEl) {
+    if (mode === 'BPS_INTERNAL') {
+      subEl.textContent = 'Fokus Pemantauan: Pemberitaan Internal BPS Provinsi Lampung, Rilis BRS & Sensus Ekonomi 2026';
+    } else if (mode === 'PEMPROV') {
+      subEl.textContent = 'Fokus Pemantauan: Kebijakan Pemprov Lampung & Peluang Dukungan 4 Pilar Data Statistik BPS';
+    } else {
+      subEl.textContent = 'Pemantauan Terpadu: Kanal BPS Provinsi Lampung & Kanal Kebijakan Pemprov Lampung';
+    }
+  }
+  if (typeof renderIssueClusters === 'function') {
+    renderIssueClusters(window.issueClustersData || []);
+  }
+}
+
+function getKanalScopedNews(list) {
             const arr = Array.isArray(list) ? list : [];
             const bpsCount = arr.filter(x => (x.kanal || extractKanal(x.analisis)) === 'BPS_INTERNAL').length;
-            const pemprovCount = arr.filter(x => (x.kanal || extractKanal(x.analisis)) === 'PEMPROV_KEBIJAKAN').length;
+            const pemprovCount = arr.filter(x => (x.kanal || extractKanal(x.analisis)) === 'PEMPROV').length;
             const elAll = document.getElementById('kanalCountAll');
             const elBps = document.getElementById('kanalCountBps');
             const elPem = document.getElementById('kanalCountPemprov');
@@ -1971,7 +2003,7 @@
             const labelMap = {
                 ALL: 'Semua Kanal (BPS + Pemprov)',
                 BPS_INTERNAL: 'Mata 1: Berita BPS Provinsi Lampung',
-                PEMPROV_KEBIJAKAN: 'Mata 2: Kebijakan & Isu Pemprov Lampung'
+                PEMPROV: 'Mata 2: Kebijakan & Kanal Pemprov Lampung'
             };
             showToast('Menampilkan ' + (labelMap[selectedKanalKey] || selectedKanalKey));
             const scoped = getKanalScopedNews(allNewsData);
