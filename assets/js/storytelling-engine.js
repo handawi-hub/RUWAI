@@ -1000,3 +1000,83 @@
     setTimeout(startNavGuard, 100);
   }
 })(window, document);
+/* =========================================================
+   ANTI-FREEZE GUARD FOR CUMULATIVE PERIOD FILTER
+   ========================================================= */
+(function (window, document) {
+  'use strict';
+
+  if (!window.RuwaiStorytelling) return;
+  const engine = window.RuwaiStorytelling;
+
+  let isUpdating = false;
+  let queuedTimer = null;
+
+  function safeRefreshTopics() {
+    if (isUpdating) {
+      clearTimeout(queuedTimer);
+      queuedTimer = setTimeout(safeRefreshTopics, 350);
+      return;
+    }
+    isUpdating = true;
+
+    const runStep = () => {
+      try {
+        if (typeof engine.enhanceAllTopicCards === 'function') {
+          engine.enhanceAllTopicCards();
+        }
+      } catch (_) {}
+
+      setTimeout(() => {
+        try {
+          if (typeof engine.setupRevealObserver === 'function') {
+            engine.setupRevealObserver();
+          }
+        } catch (_) {}
+        isUpdating = false;
+      }, 60);
+    };
+
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(runStep);
+    } else {
+      setTimeout(runStep, 30);
+    }
+  }
+
+  // Bungkus ulang observeDynamicRenders agar tidak memicu loop berat saat data kumulatif masuk
+  engine.observeDynamicRenders = function () {
+    if (this._safeObserver) this._safeObserver.disconnect();
+    const secTopik = document.getElementById('section-topik');
+    if (!secTopik) return;
+
+    this._safeObserver = new MutationObserver((mutations) => {
+      if (isUpdating) return;
+      const meaningful = mutations.some((m) => {
+        if (m.target && (m.target.id === 'isuLiveHeadlineDrawer' || m.target.closest('#isuLiveHeadlineDrawer') || m.target.closest('.ruwai-lg-orange-card'))) {
+          return false;
+        }
+        return m.addedNodes.length > 0 || m.type === 'characterData';
+      });
+      if (!meaningful) return;
+
+      clearTimeout(this._topikDebounce);
+      this._topikDebounce = setTimeout(safeRefreshTopics, 400);
+    });
+
+    this._safeObserver.observe(secTopik, { childList: true, subtree: true });
+  };
+
+  engine.observeDynamicRenders();
+
+  // Beri jeda saat dropdown periode / tahun / kumulatif diubah
+  document.addEventListener('change', (e) => {
+    const sel = e.target && e.target.closest('select');
+    if (!sel) return;
+    const labelCtx = `${sel.id || ''} ${sel.name || ''} ${sel.value || ''} ${sel.options && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : ''}`.toLowerCase();
+    if (/periode|kumulatif|tahun|2026|bulan|filter/.test(labelCtx)) {
+      clearTimeout(this._periodChangeTimer);
+      this._periodChangeTimer = setTimeout(safeRefreshTopics, 450);
+    }
+  }, { passive: true });
+})(window, document);
