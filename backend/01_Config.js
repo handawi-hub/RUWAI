@@ -59,6 +59,16 @@ const QUERY_UMUM = [
 
 const QUERY_DOMAIN_TERMS = '("BPS Provinsi Lampung" OR "BPS Lampung" OR "Badan Pusat Statistik" OR "Berita Resmi Statistik" OR "Ahmadriswan Nasution" OR "Hermawan Prasetyo")';
 
+const QUERY_PEMPROV = [
+  '"Pemerintah Provinsi Lampung" (kebijakan OR ekonomi OR inflasi OR pangan OR investasi OR kemiskinan)',
+  '"Pemprov Lampung" (kebijakan OR ekonomi OR inflasi OR harga OR APBD OR program)',
+  '"Gubernur Lampung" (ekonomi OR inflasi OR pangan OR petani OR investasi OR kemiskinan)',
+  '"TPID Lampung" OR ("inflasi" "Lampung" "harga pangan")',
+  '("pertumbuhan ekonomi Lampung" OR "investasi Lampung" OR "nilai tukar petani Lampung")'
+];
+
+const QUERY_DOMAIN_TERMS_PEMPROV = '("Pemprov Lampung" OR "Pemerintah Provinsi Lampung" OR "Gubernur Lampung" OR "TPID Lampung" OR "kebijakan ekonomi Lampung")';
+
 const FEEDS_LANGSUNG = [
   { name: 'WartaLampung.id', url: 'https://www.wartalampung.id/feed', trusted: false },
   { name: 'Konkrit News', url: 'https://www.konkritnews.com/feeds/posts/default?alt=rss&max-results=50', trusted: false },
@@ -89,9 +99,10 @@ const CONFIG = {
   MODEL: 'gemini-3.5-flash-lite',
 
   QUERY_UMUM: QUERY_UMUM,
+  QUERY_PEMPROV: QUERY_PEMPROV,
   DOMAINS_LOKAL: DOMAINS_LOKAL,
-  DOMAIN_GROUP_SIZE: 3,
-  FETCH_BATCH_SIZE: 6,
+  DOMAIN_GROUP_SIZE: 5,
+  FETCH_BATCH_SIZE: 8,
 
   RSS_WINDOW: '7d',
   MAX_ITEMS: 100,

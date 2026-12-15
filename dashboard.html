@@ -929,7 +929,18 @@
                                         <span id="hotIssueCount" class="px-3 py-0.5 bg-gradient-to-r from-bps-green to-bps-greenDark border border-white/35 rounded-full text-[11px] font-bold text-white tabular-nums shadow-[0_4px_14px_rgba(104,185,46,0.45)]">0 dari 0 liputan (Topik Utama)</span>
                                     </div>
 
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <div id="kanalMonitoringSwitcher" role="group" aria-label="Pilih Mata Pemantauan Berita" class="inline-flex items-center p-1 rounded-xl bg-slate-950/35 border border-white/15 backdrop-blur-md">
+                                            <button type="button" data-kanal="ALL" onclick="onGlobalKanalChange('ALL')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all bg-white text-bps-navy shadow-sm">
+                                                Semua <span id="kanalCountAll" class="ml-1 opacity-75 tabular-nums">0</span>
+                                            </button>
+                                            <button type="button" data-kanal="BPS_INTERNAL" onclick="onGlobalKanalChange('BPS_INTERNAL')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white">
+                                                BPS Lampung <span id="kanalCountBps" class="ml-1 opacity-75 tabular-nums">0</span>
+                                            </button>
+                                            <button type="button" data-kanal="PEMPROV_KEBIJAKAN" onclick="onGlobalKanalChange('PEMPROV_KEBIJAKAN')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white">
+                                                Isu Pemprov <span id="kanalCountPemprov" class="ml-1 opacity-75 tabular-nums">0</span>
+                                            </button>
+                                        </div>
                                         <label for="heroMonthFilter" class="text-[11px] font-semibold text-sky-200 hidden lg:inline">Periode:</label>
                                         <div class="relative">
                                             <select id="heroMonthFilter" onchange="onGlobalMonthChange(this.value)" aria-label="Pilih Bulan Pemantauan Isu" class="hero-month-select text-xs font-bold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-300 cursor-pointer appearance-none shadow-sm">
@@ -1927,6 +1938,50 @@
         let topRankedTopicsList = [];
         let activeModalTopicName = '';
         let selectedMonthKey = 'CURRENT';
+        let selectedKanalKey = 'ALL';
+
+        function extractKanal(analisisText) {
+            const m = String(analisisText || '').match(/\[KANAL:\s*(BPS_INTERNAL|PEMPROV_KEBIJAKAN)\]/i);
+            return m ? m[1].toUpperCase() : 'BPS_INTERNAL';
+        }
+
+        function getKanalScopedNews(list) {
+            const arr = Array.isArray(list) ? list : [];
+            const bpsCount = arr.filter(x => (x.kanal || extractKanal(x.analisis)) === 'BPS_INTERNAL').length;
+            const pemprovCount = arr.filter(x => (x.kanal || extractKanal(x.analisis)) === 'PEMPROV_KEBIJAKAN').length;
+            const elAll = document.getElementById('kanalCountAll');
+            const elBps = document.getElementById('kanalCountBps');
+            const elPem = document.getElementById('kanalCountPemprov');
+            if (elAll) elAll.innerText = arr.length;
+            if (elBps) elBps.innerText = bpsCount;
+            if (elPem) elPem.innerText = pemprovCount;
+
+            if (selectedKanalKey === 'ALL') return arr;
+            return arr.filter(x => (x.kanal || extractKanal(x.analisis)) === selectedKanalKey);
+        }
+
+        function onGlobalKanalChange(kanalVal) {
+            selectedKanalKey = kanalVal || 'ALL';
+            document.querySelectorAll('#kanalMonitoringSwitcher .kanal-switch-btn').forEach(btn => {
+                const active = btn.getAttribute('data-kanal') === selectedKanalKey;
+                btn.className = active
+                    ? 'kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all bg-white text-bps-navy shadow-sm'
+                    : 'kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white';
+            });
+            const labelMap = {
+                ALL: 'Semua Kanal (BPS + Pemprov)',
+                BPS_INTERNAL: 'Mata 1: Berita BPS Provinsi Lampung',
+                PEMPROV_KEBIJAKAN: 'Mata 2: Kebijakan & Isu Pemprov Lampung'
+            };
+            showToast('Menampilkan ' + (labelMap[selectedKanalKey] || selectedKanalKey));
+            const scoped = getKanalScopedNews(allNewsData);
+            populateMonthDropdownOptions(scoped);
+            updateDashboardMetricsAndCharts(scoped);
+            renderNewsTable(scoped);
+            if (window.RuwaiStorytelling && typeof window.RuwaiStorytelling.enhanceAllTopicCards === 'function') {
+                setTimeout(() => window.RuwaiStorytelling.enhanceAllTopicCards(), 60);
+            }
+        }
 
         let pulseAnimFrameId = null;
         let pulseProgress = 0;
@@ -2052,9 +2107,10 @@
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed) && parsed.length > 0) {
                     allNewsData = parsed;
-                    populateMonthDropdownOptions(allNewsData);
-                    updateDashboardMetricsAndCharts(allNewsData);
-                    renderNewsTable(allNewsData);
+                    const scopedLive = getKanalScopedNews(allNewsData);
+                populateMonthDropdownOptions(scopedLive);
+                updateDashboardMetricsAndCharts(scopedLive);
+                renderNewsTable(scopedLive);
                     return true;
                 }
             } catch (_) {}
@@ -2335,7 +2391,9 @@
 
             requestAnimationFrame(() => {
                 setTimeout(() => {
-                    updateDashboardMetricsAndCharts(allNewsData);
+                    const scoped = getKanalScopedNews(allNewsData);
+                    updateDashboardMetricsAndCharts(scoped);
+                    renderNewsTable(scoped);
                 }, 20);
             });
         }
@@ -3292,7 +3350,7 @@
             const searchVal = document.getElementById('searchInput').value.toLowerCase();
             const sentimentVal = document.getElementById('sentimentFilter').value;
             const topicVal = document.getElementById('topicFilter').value;
-            renderNewsTable(allNewsData.filter(item =>
+            renderNewsTable(getKanalScopedNews(allNewsData).filter(item =>
                 (item.title.toLowerCase().includes(searchVal) || item.media.toLowerCase().includes(searchVal)) &&
                 (sentimentVal === 'ALL' || item.sentiment === sentimentVal) &&
                 (topicVal === 'ALL' || item.topic === topicVal)
@@ -3328,7 +3386,7 @@
             if (s) s.value = '';
             if (sf) sf.value = 'ALL';
             if (tf) tf.value = 'ALL';
-            renderNewsTable(allNewsData);
+            renderNewsTable(getKanalScopedNews(allNewsData));
             showToast('Penyaringan berita dikembalikan ke seluruh arsip tahun 2026.');
         }
 
@@ -4112,6 +4170,7 @@
                         media: row.media || 'Media Daring',
                         link: getSafeUrl(row.link),
                         analisis: row.analisis || 'Belum ada catatan telaah.',
+                        kanal: extractKanal(row.analisis),
                         sentiment: extractSentiment(row.analisis),
                         topic: detectTopic(row.judul, row.analisis)
                     };
@@ -4122,7 +4181,7 @@
 
                 populateMonthDropdownOptions(allNewsData);
                 updateDashboardMetricsAndCharts(allNewsData);
-                renderNewsTable(allNewsData);
+                renderNewsTable(getKanalScopedNews(allNewsData));
 
                 const now = new Date();
                 const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;

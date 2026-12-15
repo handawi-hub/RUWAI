@@ -5,7 +5,14 @@
 const REGEX_SPAM_NON_BPS = /\b(promo|diskon|cashback|dp\s*ringan|angsuran|kredit\s*motor|dealer|showroom|honda\s*beat|vario|scoopy|pcx|yamaha|nmax|aerox|suzuki|daihatsu|toyota|mitsubishi|wuling|otomotif|spesifikasi|harga\s*otr|touring|curanmor|begal|narkoba|sabu|ganja|tewas|tabrakan|kecelakaan|pembunuhan|pencurian|tawuran|judi\s*online|slot\s*gacor|prediksi\s*skor|liga\s*1|timnas|asesmen\s*bakat|penerimaan\s*peserta\s*didik|ppdb)\b/i;
 
 // Entitas resmi BPS (institusi, pejabat, rilis resmi, sensus/survei)
+const KANAL_BPS = 'BPS_INTERNAL';
+const KANAL_PEMPROV = 'PEMPROV_KEBIJAKAN';
+
 const REGEX_ENTITAS_BPS = /\b(bps|badan\s*pusat\s*statistik|berita\s*resmi\s*statistik|brs|sensus\s*ekonomi|se2026|sensus\s*penduduk|sensus\s*pertanian|susenas|sakernas|regsosek|descan|desa\s*cantik|pojok\s*statistik|sahabat\s*data|agen\s*statistik|ahmadriswan\s*nasution|ahmadriswan|hermawan\s*prasetyo)\b/i;
+
+const REGEX_ENTITAS_PEMPROV = /\b(pemprov\s*lampung|pemerintah\s*provinsi\s*lampung|gubernur\s*lampung|wakil\s*gubernur\s*lampung|wagub\s*lampung|sekdaprov\s*lampung|tpid\s*lampung|apbd\s*lampung|dprd\s*lampung|kebijakan\s*pemprov)\b/i;
+
+const REGEX_TOPIK_KEBIJAKAN_DAERAH = /\b(kebijakan|ekonomi|inflasi|deflasi|harga\s*pangan|sembako|beras|cabai|investasi|kemiskinan|pengangguran|pertanian|petani|ntp|gabah|kopi|singkong|jagung|ekspor|impor|umkm|pariwisata|infrastruktur|apbd|bansos|stunting|ketahanan\s*pangan)\b/i;
 
 // Indikator statistik makro resmi (valid jika bersanding dengan konteks Lampung)
 const REGEX_INDIKATOR_MAKRO = /\b(inflasi|deflasi|pertumbuhan\s*ekonomi|pdrb|kemiskinan|garis\s*kemiskinan|pengangguran|tpt|nilai\s*tukar\s*petani|ntp|neraca\s*perdagangan|ekspor|impor|indeks\s*pembangunan\s*manusia|ipm|rasio\s*gini|gini\s*ratio|ksa\s*padi|ksa\s*jagung)\b/i;
@@ -148,15 +155,7 @@ function jalankanCrawler_(ss, startMs, opt) {
 
           seenLinks.add(linkKey);
           seenKeys.add(titleKey);
-          kandidat.push({
-            dateObj: dateObj,
-            rawPub: it.rawPub,
-            title: it.title,
-            link: it.link,
-            media: it.media,
-            descPlain: it.descPlain,
-            relevansi: relevansi
-          });
+          kandidat.push({ dateObj: dateObj, rawPub: it.rawPub, title: it.title, link: it.link, media: it.media, descPlain: it.descPlain, relevansi: relevansi, kanal: sumber.kanal || KANAL_BPS });
           baru++;
         }
 
@@ -197,7 +196,7 @@ function jalankanCrawler_(ss, startMs, opt) {
             `Menganalisis (${percobaan}/${Math.min(CONFIG.MAX_ANALYSIS_PER_RUN, dipilih.length)}): ${c.title.substring(0, 50)}...`,
             ss.getUrl());
         }
-        const r = analisisGemini_(c.title, c.descPlain, c.media);
+        const r = analisisGemini_(c.title, c.descPlain, c.media, c.kanal);
         if (r.ok) {
           analisis = r.text;
           berhasil++;
@@ -212,7 +211,7 @@ function jalankanCrawler_(ss, startMs, opt) {
       newRows.push({
         dateObj: c.dateObj,
         rawPub: c.rawPub,
-        row: [formatPubDate(c.rawPub), c.title, c.media, c.link, susunSelAnalisis_(analisis, c.relevansi)]
+        row: [formatPubDate(c.rawPub), c.title, c.media, c.link, susunSelAnalisis_(analisis, c.relevansi, c.kanal)]
       });
     }
 
@@ -286,9 +285,9 @@ function prosesAntreanAnalisis() {
       const idx = antre[k];
       const judul = String(rows[idx][1] || '');
       const media = String(rows[idx][2] || '');
-      const prefix = ambilBarisRelevansi_(rows[idx][4]);
-
-      const r = analisisGemini_(stripMediaSuffix_(judul, media), judul, media);
+      const kanalAntre = ambilKanalDariAnalisis_(rows[idx][4]);
+      const prefix = ambilPrefixAnalisis_(rows[idx][4], kanalAntre);
+      const r = analisisGemini_(stripMediaSuffix_(judul, media), judul, media, kanalAntre);
       if (r.ok) {
         sheet.getRange(idx + 2, 5).setValue(prefix + r.text);
         selesai.add(idx);
@@ -310,8 +309,9 @@ function prosesAntreanAnalisis() {
         if (selesai.has(idx)) continue;
         const umurHari = (sekarang - parseDateCustom(rows[idx][0])) / 86400000;
         if (umurHari > CONFIG.FALLBACK_SETELAH_HARI) {
-          const prefix = ambilBarisRelevansi_(rows[idx][4]);
-          sheet.getRange(idx + 2, 5).setValue(prefix + fallbackAnalisis_(String(rows[idx][1] || '')));
+          const kanalAntre = ambilKanalDariAnalisis_(rows[idx][4]);
+          const prefix = ambilPrefixAnalisis_(rows[idx][4], kanalAntre);
+          sheet.getRange(idx + 2, 5).setValue(prefix + fallbackAnalisis_(String(rows[idx][1] || ''), kanalAntre));
           selesai.add(idx);
           template++;
         }
@@ -334,26 +334,36 @@ function prosesAntreanAnalisis() {
 }
 
 // ---------- Susunan sel Analisis ----------
-function susunSelAnalisis_(analisis, relevansi) {
-  const isi = analisis || ('⏳ ' + PENDING_TAG);
-  if (relevansi && relevansi !== 'Judul' && relevansi !== 'Judul+Isi') {
-    return 'RELEVANSI: ' + relevansi + ' (cek manual relevansi BPS Lampung)\n' + isi;
-  }
-  return isi;
+function ambilKanalDariAnalisis_(selAnalisis) {
+  const m = String(selAnalisis || '').match(/\[KANAL:\s*(BPS_INTERNAL|PEMPROV_KEBIJAKAN)\]/i);
+  return m ? m[1].toUpperCase() : KANAL_BPS;
 }
 
-function ambilBarisRelevansi_(selAnalisis) {
-  const m = String(selAnalisis || '').match(/^RELEVANSI:[^\n]*/);
-  return m ? m[0] + '\n' : '';
+function susunSelAnalisis_(analisis, relevansi, kanal) {
+  const k = (kanal === KANAL_PEMPROV) ? KANAL_PEMPROV : KANAL_BPS;
+  const tagKanal = '[KANAL: ' + k + ']';
+  const isi = analisis || ('\u23F3 ' + PENDING_TAG);
+  if (relevansi && relevansi !== 'Judul' && relevansi !== 'Judul+Isi') {
+    return tagKanal + '\nRELEVANSI: ' + relevansi + ' (cek manual relevansi)\n' + isi;
+  }
+  return tagKanal + '\n' + isi;
+}
+
+function ambilPrefixAnalisis_(selAnalisis, kanalDefault) {
+  const s = String(selAnalisis || '');
+  const k = ambilKanalDariAnalisis_(s) || kanalDefault || KANAL_BPS;
+  const mRel = s.match(/^RELEVANSI:[^\n]*/m);
+  return '[KANAL: ' + k + ']\n' + (mRel ? mRel[0] + '\n' : '');
 }
 
 // ---------- Daftar sumber ----------
-function buildDomainQueries_(domains, size) {
+function buildDomainQueries_(domains, size, terms) {
   const out = [];
-  const n = Math.max(1, Number(size) || 3);
+  const n = Math.max(1, Number(size) || 5);
+  const qTerms = terms || QUERY_DOMAIN_TERMS;
   for (let i = 0; i < domains.length; i += n) {
     const sites = domains.slice(i, i + n).map(d => 'site:' + d).join(' OR ');
-    out.push(`${QUERY_DOMAIN_TERMS} (${sites})`);
+    out.push(qTerms + ' (' + sites + ')');
   }
   return out;
 }
@@ -368,16 +378,26 @@ function labelQuery_(q) {
 function buildSumberList_(windowStr) {
   const list = [];
 
+  // MATA 1: BPS Provinsi Lampung (Internal & Citra Institusi)
   CONFIG.QUERY_UMUM.forEach(q => list.push({
-    type: 'gnews', label: 'GNews: ' + labelQuery_(q), url: buildRssUrl(q, windowStr), media: null, trusted: false
+    type: 'gnews', kanal: KANAL_BPS, label: '[BPS] GNews: ' + labelQuery_(q), url: buildRssUrl(q, windowStr), media: null, trusted: false
   }));
 
   FEEDS_LANGSUNG.forEach(f => list.push({
-    type: 'direct', label: 'Feed: ' + f.name, url: f.url, media: f.name, trusted: !!f.trusted
+    type: 'direct', kanal: KANAL_BPS, label: '[BPS] Feed: ' + f.name, url: f.url, media: f.name, trusted: !!f.trusted
   }));
 
-  buildDomainQueries_(CONFIG.DOMAINS_LOKAL, CONFIG.DOMAIN_GROUP_SIZE).forEach(q => list.push({
-    type: 'gnews', label: 'GNews: ' + labelQuery_(q), url: buildRssUrl(q, windowStr), media: null, trusted: false
+  buildDomainQueries_(CONFIG.DOMAINS_LOKAL, CONFIG.DOMAIN_GROUP_SIZE, QUERY_DOMAIN_TERMS).forEach(q => list.push({
+    type: 'gnews', kanal: KANAL_BPS, label: '[BPS] Media Lokal: ' + labelQuery_(q), url: buildRssUrl(q, windowStr), media: null, trusted: false
+  }));
+
+  // MATA 2: Kebijakan & Isu Daerah Pemprov Lampung (Eksternal & TPID)
+  (CONFIG.QUERY_PEMPROV || []).forEach(q => list.push({
+    type: 'gnews', kanal: KANAL_PEMPROV, label: '[PEMPROV] GNews: ' + labelQuery_(q), url: buildRssUrl(q, windowStr), media: null, trusted: false
+  }));
+
+  buildDomainQueries_(CONFIG.DOMAINS_LOKAL, CONFIG.DOMAIN_GROUP_SIZE, QUERY_DOMAIN_TERMS_PEMPROV).forEach(q => list.push({
+    type: 'gnews', kanal: KANAL_PEMPROV, label: '[PEMPROV] Media Lokal: ' + labelQuery_(q), url: buildRssUrl(q, windowStr), media: null, trusted: false
   }));
 
   return list;
@@ -533,7 +553,29 @@ function isBeritaBpsLampung_(title, desc) {
   );
 }
 
+function isBeritaPemprovKebijakan_(title, desc) {
+  const rawTitle = String(title || '').trim();
+  if (!rawTitle || /^#tag\b/i.test(rawTitle)) return false;
+  if (REGEX_SPAM_NON_BPS.test(rawTitle)) return false;
+  const plain = (rawTitle + ' ' + (desc || '')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+  const hasLampung = REGEX_WILAYAH_LAMPUNG.test(plain);
+  if (!hasLampung) return false;
+  const rawLower = rawTitle.toLowerCase();
+  if ((REGEX_WILAYAH_LAIN.test(rawLower) || REGEX_WILAYAH_LAIN_BEBAS.test(rawLower)) && !/lampung/i.test(rawLower)) return false;
+  const hasPemprov = REGEX_ENTITAS_PEMPROV.test(plain);
+  const hasTopik = REGEX_TOPIK_KEBIJAKAN_DAERAH.test(plain) || REGEX_INDIKATOR_MAKRO.test(plain);
+  return (hasPemprov && hasTopik) || (REGEX_ENTITAS_PEMPROV.test(rawLower)) || (hasLampung && REGEX_INDIKATOR_MAKRO.test(rawLower));
+}
+
 function tentukanRelevansi_(judulBersih, descPlain, sumber) {
+  if (sumber && sumber.kanal === KANAL_PEMPROV) {
+    const j = String(judulBersih || '').trim();
+    if (!j || REGEX_SPAM_NON_BPS.test(j)) return null;
+    if (isBeritaPemprovKebijakan_(j, '')) return 'Judul';
+    const lead = String(descPlain || '').substring(0, 450);
+    if (lead && !REGEX_SPAM_NON_BPS.test(lead) && isBeritaPemprovKebijakan_(j, lead)) return 'Judul+Isi';
+    return null;
+  }
   const judul = String(judulBersih || '').trim();
   if (!judul || /^#tag\b/i.test(judul)) return null;
 
@@ -569,6 +611,11 @@ function tentukanRelevansi_(judulBersih, descPlain, sumber) {
 
 // ---------- Pembersihan & Pemulihan Arsip (Autonomous & Anti-Sirkular) ----------
 function isBarisValidUntukMonitoring_(row) {
+  const kanalRow = ambilKanalDariAnalisis_(row[4]);
+  if (kanalRow === KANAL_PEMPROV) {
+    const jb = bersihkanJudulGnews_(row[1], row[2]);
+    return isBeritaPemprovKebijakan_(jb, String(row[4] || ''));
+  }
   const judulBersih = bersihkanJudulGnews_(row[1], row[2]);
   if (!judulBersih || /^#tag\b/i.test(judulBersih)) return false;
 

@@ -49,16 +49,20 @@ function eksekusiFetchGemini(promptText) {
   return r.ok ? r.text : 'Error AI: ' + r.error;
 }
 
-function analisisGemini_(judul, isi, media) {
-  const prompt = `Bertindaklah sebagai Public Relations Analyst profesional di BPS Provinsi Lampung. Analisis artikel berita berikut:
-Judul Berita: "${judul}"
-Media: "${media || '-'}"
-Isi/Kutipan: "${String(isi || judul).substring(0, 1500)}"
+function analisisGemini_(judul, isi, media, kanal) {
+  const isPemprov = (kanal === 'PEMPROV_KEBIJAKAN');
+  const konteksPeran = isPemprov
+    ? 'Bertindaklah sebagai Policy & Media Intelligence Analyst untuk pimpinan BPS Provinsi Lampung. Analisis berita kebijakan/isu Pemerintah Provinsi Lampung berikut dari sudut pandang relevansi data statistik, TPID, inflasi, dan dukungan data BPS bagi kebijakan daerah:'
+    : 'Bertindaklah sebagai Public Relations Analyst profesional di BPS Provinsi Lampung. Analisis artikel pemberitaan terkait BPS Provinsi Lampung berikut:';
 
-Berikan hasil analisis dalam format persis seperti ini tanpa teks tambahan:
-RINGKASAN: [3 poin ringkasan singkat]
-SENTIMEN: [Positif / Netral / Negatif]
-REKOMENDASI: [1 kalimat rekomendasi taktis humas]`;
+  const prompt = konteksPeran + '\n' +
+    'Judul Berita: "' + judul + '"\n' +
+    'Media: "' + (media || '-') + '"\n' +
+    'Isi/Kutipan: "' + String(isi || judul).substring(0, 1500) + '"\n\n' +
+    'Berikan hasil analisis dalam format persis seperti ini tanpa teks tambahan:\n' +
+    'RINGKASAN: [3 poin ringkasan singkat]\n' +
+    'SENTIMEN: [Positif / Netral / Negatif]\n' +
+    'REKOMENDASI: [' + (isPemprov ? '1 kalimat insight kebutuhan data BPS untuk merespons isu Pemprov ini' : '1 kalimat rekomendasi taktis humas BPS') + ']';
 
   const r = geminiGenerate_(prompt);
   if (!r.ok) return r;
@@ -70,13 +74,16 @@ REKOMENDASI: [1 kalimat rekomendasi taktis humas]`;
   return { ok: true, text: bersih, error: '' };
 }
 
-function fallbackAnalisis_(judul) {
-  return `RINGKASAN: [Template otomatis, AI tidak tersedia] Berita berjudul "${judul}" dari media terkait isu data dan pembangunan di Lampung.\nSENTIMEN: Netral\nREKOMENDASI: Pantau pemberitaan lanjutan dan pastikan rujukan data resmi BPS Provinsi Lampung tersampaikan dengan jelas.`;
+function fallbackAnalisis_(judul, kanal) {
+  if (kanal === 'PEMPROV_KEBIJAKAN') {
+    return 'RINGKASAN: [Template otomatis, AI tidak tersedia] Berita kebijakan/isu daerah Pemprov Lampung berjudul "' + judul + '".\nSENTIMEN: Netral\nREKOMENDASI: Petakan indikator statistik BPS Provinsi Lampung yang relevan untuk mendukung evaluasi kebijakan daerah tersebut.';
+  }
+  return 'RINGKASAN: [Template otomatis, AI tidak tersedia] Berita berjudul "' + judul + '" dari media terkait isu data dan pembangunan di Lampung.\nSENTIMEN: Netral\nREKOMENDASI: Pantau pemberitaan lanjutan dan pastikan rujukan data resmi BPS Provinsi Lampung tersampaikan dengan jelas.';
 }
 
 function panggilGemini(judul, isi) {
-  const r = analisisGemini_(judul, isi, '');
-  return r.ok ? r.text : fallbackAnalisis_(judul);
+  const r = analisisGemini_(judul, isi, '', 'BPS_INTERNAL');
+  return r.ok ? r.text : fallbackAnalisis_(judul, 'BPS_INTERNAL');
 }
 
 // ============================================================
