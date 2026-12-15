@@ -711,7 +711,7 @@
             canvas { max-height: 260px !important; }
         }
     </style>
-  <link rel="stylesheet" href="assets/css/ruwai-sidebar-glass.css?v=29">
+  <link rel="stylesheet" href="assets/css/ruwai-sidebar-glass.css?v=30">
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col selection:bg-bps-blue/20 selection:text-bps-blue">
 
@@ -2846,9 +2846,15 @@
             chronological.forEach(item => {
                 let bucketKey = item.date;
                 if (isAllYearMode) {
-                    const parts = String(item.date || '').split('/');
-                    if (parts.length === 3) {
-                        bucketKey = formatMonthLabel(`${parts[2]}-${parts[1]}`, false);
+                    const rawD = String(item.date || '').trim();
+                    const isoMatch = rawD.match(/^(\d{4})[-\/](\d{1,2})/);
+                    const dmyMatch = rawD.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+                    if (isoMatch) {
+                        bucketKey = formatMonthLabel(`${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}`, false);
+                    } else if (dmyMatch) {
+                        bucketKey = formatMonthLabel(`${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}`, false);
+                    } else if (item.monthKey) {
+                        bucketKey = formatMonthLabel(item.monthKey, false);
                     }
                 }
                 if (!dateGroups[bucketKey]) dateGroups[bucketKey] = { Positif: 0, Netral: 0, Negatif: 0, Total: 0 };
@@ -3032,7 +3038,7 @@
                 const dt = (now - lastTs) / 1000;
                 if (dt >= 0.028) {
                     lastTs = now;
-                    if (isTrendChartVisible && !isUserScrolling && !document.hidden) {
+                    if (isTrendChartVisible && !isUserScrolling && !document.hidden && selectedMonthKey !== 'ALL_YEAR') {
                         pulseProgress = (pulseProgress + dt * 0.22) % 1;
                         if (sentimentChart) sentimentChart.draw();
                     }
@@ -3123,7 +3129,7 @@
             const wrapper = document.getElementById('sentimentChartWrapper');
             const scrollContainer = document.getElementById('sentimentScrollContainer');
             if (wrapper && scrollContainer) {
-                wrapper.style.width = `${Math.max(scrollContainer.clientWidth, trendLabels.length * 64)}px`;
+                wrapper.style.width = `${Math.min(2400, Math.max(scrollContainer.clientWidth, trendLabels.length * 64))}px`;
             }
 
             const ctxLine = document.getElementById('sentimentTrendChart').getContext('2d');
@@ -4500,6 +4506,6 @@
             bootRuwaiDashboard();
         }
     </script>
-  <script src="assets/js/storytelling-engine.js?v=29"></script>
+  <script src="assets/js/storytelling-engine.js?v=30"></script>
 </body>
 </html>
