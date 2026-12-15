@@ -711,7 +711,7 @@
             canvas { max-height: 260px !important; }
         }
     </style>
-  <link rel="stylesheet" href="assets/css/ruwai-sidebar-glass.css?v=28">
+  <link rel="stylesheet" href="assets/css/ruwai-sidebar-glass.css?v=29">
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col selection:bg-bps-blue/20 selection:text-bps-blue">
 
@@ -2330,9 +2330,14 @@
             if (heroSelect && heroSelect.value !== selectedMonthKey) heroSelect.value = selectedMonthKey;
             if (sidebarSelect && sidebarSelect.value !== selectedMonthKey) sidebarSelect.value = selectedMonthKey;
 
-            updateDashboardMetricsAndCharts(allNewsData);
             const labelText = heroSelect ? heroSelect.options[heroSelect.selectedIndex]?.text : selectedMonthKey;
-            showToast(`Menampilkan pemantauan periode: ${labelText}`);
+            showToast(`Memuat pemantauan periode: ${labelText}`);
+
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    updateDashboardMetricsAndCharts(allNewsData);
+                }, 20);
+            });
         }
 
         function computeSliceStats(items) {
@@ -2837,10 +2842,18 @@
 
             const chronological = [...scopedData].sort((a, b) => a.sortKey - b.sortKey);
             const dateGroups = {};
+            const isAllYearMode = (selectedMonthKey === 'ALL_YEAR');
             chronological.forEach(item => {
-                if (!dateGroups[item.date]) dateGroups[item.date] = { Positif: 0, Netral: 0, Negatif: 0, Total: 0 };
-                dateGroups[item.date][item.sentiment]++;
-                dateGroups[item.date].Total++;
+                let bucketKey = item.date;
+                if (isAllYearMode) {
+                    const parts = String(item.date || '').split('/');
+                    if (parts.length === 3) {
+                        bucketKey = formatMonthLabel(`${parts[2]}-${parts[1]}`, false);
+                    }
+                }
+                if (!dateGroups[bucketKey]) dateGroups[bucketKey] = { Positif: 0, Netral: 0, Negatif: 0, Total: 0 };
+                dateGroups[bucketKey][item.sentiment]++;
+                dateGroups[bucketKey].Total++;
             });
 
             const recentKeys = Object.keys(dateGroups).slice(-7);
@@ -2869,15 +2882,17 @@
 
             updateMediaPartnerRanking(sortedMedia, total);
             const dateKeys = Object.keys(dateGroups);
-            renderCharts(
-                dateKeys,
-                dateKeys.map(d => dateGroups[d].Positif),
-                dateKeys.map(d => dateGroups[d].Netral),
-                dateKeys.map(d => dateGroups[d].Negatif),
-                mediaLabels,
-                mediaValues
-            );
-            safeCreateIcons();
+            setTimeout(() => {
+                renderCharts(
+                    dateKeys,
+                    dateKeys.map(d => dateGroups[d].Positif),
+                    dateKeys.map(d => dateGroups[d].Netral),
+                    dateKeys.map(d => dateGroups[d].Negatif),
+                    mediaLabels,
+                    mediaValues
+                );
+                safeCreateIcons();
+            }, 30);
         }
 
         /* =====================================================================
@@ -4485,6 +4500,6 @@
             bootRuwaiDashboard();
         }
     </script>
-  <script src="assets/js/storytelling-engine.js?v=28"></script>
+  <script src="assets/js/storytelling-engine.js?v=29"></script>
 </body>
 </html>
