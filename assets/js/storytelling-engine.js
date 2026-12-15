@@ -1080,6 +1080,7 @@
     }
   }, { passive: true });
 })(window, document);
+
 /* =========================================================
    CUMULATIVE DROPDOWN MAIN-THREAD YIELD & SAFE BATCHING
    ========================================================= */
@@ -1087,6 +1088,7 @@
   'use strict';
 
   let pendingSelectTimer = null;
+  window.__RUWAI_CUMULATIVE_ACTIVE = false;
 
   function isCumulativeOption(selectEl) {
     if (!selectEl) return false;
@@ -1106,14 +1108,15 @@
       return;
     }
 
+    const cum = isCumulativeOption(sel);
+    window.__RUWAI_CUMULATIVE_ACTIVE = cum;
+
     clearTimeout(pendingSelectTimer);
-    if (isCumulativeOption(sel)) {
-      // Beri jeda singkat agar browser melepaskan event klik & merender respons awal sebelum agregasi berat
-      pendingSelectTimer = setTimeout(() => {
-        if (window.RuwaiStorytelling && typeof window.RuwaiStorytelling.enhanceAllTopicCards === 'function') {
-          window.RuwaiStorytelling.enhanceAllTopicCards();
-        }
-      }, 250);
-    }
+    pendingSelectTimer = setTimeout(() => {
+      if (window.RuwaiStorytelling && typeof window.RuwaiStorytelling.enhanceAllTopicCards === 'function') {
+        window.RuwaiStorytelling.enhanceAllTopicCards();
+      }
+      window.__RUWAI_CUMULATIVE_ACTIVE = false;
+    }, cum ? 350 : 120);
   }, true);
 })(window, document);
