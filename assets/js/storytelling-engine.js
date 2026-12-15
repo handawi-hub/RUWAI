@@ -1080,3 +1080,40 @@
     }
   }, { passive: true });
 })(window, document);
+/* =========================================================
+   CUMULATIVE DROPDOWN MAIN-THREAD YIELD & SAFE BATCHING
+   ========================================================= */
+(function (window, document) {
+  'use strict';
+
+  let pendingSelectTimer = null;
+
+  function isCumulativeOption(selectEl) {
+    if (!selectEl) return false;
+    const val = String(selectEl.value || '').toLowerCase();
+    const optText = selectEl.options && selectEl.selectedIndex >= 0
+      ? String(selectEl.options[selectEl.selectedIndex].text || '').toLowerCase()
+      : '';
+    return /kumulatif|all|semua|2026|tahun/.test(val + ' ' + optText);
+  }
+
+  document.addEventListener('change', (e) => {
+    const sel = e.target && e.target.closest('select');
+    if (!sel) return;
+
+    const ctx = `${sel.id || ''} ${sel.name || ''} ${sel.getAttribute('aria-label') || ''}`.toLowerCase();
+    if (!/periode|period|filter|rentang|waktu/.test(ctx) && !isCumulativeOption(sel)) {
+      return;
+    }
+
+    clearTimeout(pendingSelectTimer);
+    if (isCumulativeOption(sel)) {
+      // Beri jeda singkat agar browser melepaskan event klik & merender respons awal sebelum agregasi berat
+      pendingSelectTimer = setTimeout(() => {
+        if (window.RuwaiStorytelling && typeof window.RuwaiStorytelling.enhanceAllTopicCards === 'function') {
+          window.RuwaiStorytelling.enhanceAllTopicCards();
+        }
+      }, 250);
+    }
+  }, true);
+})(window, document);
