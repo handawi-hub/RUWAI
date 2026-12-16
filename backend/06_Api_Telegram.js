@@ -241,7 +241,7 @@ function doGet(e) {
 
       return jsonOut_({
         status: 'ok',
-        version: 'v7.2.0',
+        version: 'v' + (CONFIG.VERSION || '7.3.0'),
         user,
         agents,
         recentNews,
@@ -254,7 +254,7 @@ function doGet(e) {
       const clusters = getIssueClustersFromSheet_(ss, 20);
       return jsonOut_({
         status: 'ok',
-        version: 'v7.2.0',
+        version: 'v' + (CONFIG.VERSION || '7.3.0'),
         updatedAt: clusters.length > 0 ? clusters[0].updated_at : '-',
         clusters: clusters
       });

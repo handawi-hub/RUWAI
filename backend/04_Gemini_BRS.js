@@ -16,7 +16,9 @@ function geminiGenerate_(promptText) {
   const apiKey = PropertiesService.getScriptProperties().getProperty(CONFIG.API_KEY_PROPERTY);
   if (!apiKey) return { ok: false, text: '', error: 'API Key belum diatur.' };
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.MODEL}:generateContent`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.GEMINI_MODEL || CONFIG.MODEL}:generateContent`;
+
+
   const payload = {
     contents: [{ parts: [{ text: promptText }] }],
     generationConfig: { temperature: 0.3, maxOutputTokens: 16384 }
@@ -162,11 +164,162 @@ function handleUploadBrs_(data, user) {
 // 10. GEMINI — MULTIMODAL BRS
 // ============================================================
 
+function geminiGenerateMultimodalWithFallback_(parts, options) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty(CONFIG.API_KEY_PROPERTY);
+  if (!apiKey) return { ok: false, text: '', model: '', error: 'GEMINI_API_KEY belum diatur.' };
+
+  const opts = (options && typeof options === 'object') ? options : {};
+  const models = (Array.isArray(CONFIG.GEMINI_FALLBACK_MODELS) && CONFIG.GEMINI_FALLBACK_MODELS.length)
+    ? CONFIG.GEMINI_FALLBACK_MODELS
+    : [CONFIG.GEMINI_MODEL || CONFIG.MODEL || 'gemini-4-hydrogen', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+
+  const generationConfig = {
+    temperature: (typeof opts.temperature === 'number') ? opts.temperature : 0.2,
+    maxOutputTokens: Math.min(16384, Number(opts.maxOutputTokens) || 16384)
+  };
+  if (opts.jsonMode === true) {
+    generationConfig.responseMimeType = 'application/json';
+  }
+
+  const payload = {
+    contents: [{ parts: parts }],
+    generationConfig: generationConfig
+  };
+
+  let lastErr = 'Unknown error';
+  for (let m = 0; m < models.length; m++) {
+    const model = models[m];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = UrlFetchApp.fetch(url, {
+          method: 'post',
+          contentType: 'application/json',
+          headers: { 'x-goog-api-key': apiKey },
+          payload: JSON.stringify(payload),
+          muteHttpExceptions: true
+        });
+        const code = res.getResponseCode();
+        const bodyText = res.getContentText();
+
+        if (code === 200) {
+          const json = JSON.parse(bodyText);
+          const resParts = json.candidates?.[0]?.content?.parts || [];
+          const text = resParts
+            .filter(p => p && p.text && !p.thought)
+            .map(p => p.text)
+            .join('')
+            .trim();
+          if (text) {
+            Logger.log(`✅ [Multimodal Fallback] Sukses via ${model} (attempt ${attempt})`);
+            return { ok: true, text: text, model: model, error: '' };
+          }
+          lastErr = `${model} -> Respons AI kosong`;
+          break;
+        }
+
+        const retryable = code === 503 || code === 429 ||
+          bodyText.includes('UNAVAILABLE') || bodyText.includes('high demand');
+        lastErr = `${model} -> HTTP ${code}`;
+
+        if (retryable && attempt === 1) {
+          Logger.log(`⏳ [Multimodal Fallback] ${lastErr}, retry 1x dalam 4 detik...`);
+          Utilities.sleep(4000);
+          continue;
+        }
+        Logger.log(`⏭️ [Multimodal Fallback] ${lastErr}, lanjut ke model cadangan.`);
+        break;
+      } catch (err) {
+        const msg = err.toString();
+        const retryable = msg.includes('503') || msg.includes('429') ||
+          msg.includes('UNAVAILABLE') || msg.includes('high demand');
+        lastErr = `${model} -> ${msg}`;
+        if (retryable && attempt === 1) {
+          Utilities.sleep(4000);
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  return { ok: false, text: '', model: '', error: lastErr };
+}
+
+function auditDanRefleksiAngkaBrs_(drafAwal, fileBase64, mimeType) {
+  if (!drafAwal) return '';
+  if (CONFIG.AGENTIC && CONFIG.AGENTIC.BRS_SELF_REFLECTION_ENABLED === false) {
+    return drafAwal;
+  }
+
+  const auditPrompt =
+    'Anda adalah Senior Statistical Editor & Fact-Checker BPS Provinsi Lampung.\n' +
+    'Lakukan audit silang (cross-examination) secara ketat antara DRAF NASKAH SIARAN PERS di bawah ini dengan BERKAS PAPARAN BRS ASLI terlampir.\n\n' +
+    'KRITERIA AUDIT WAJIB (4 ASPEK):\n' +
+    '1. Presisi Numerik: Periksa seluruh angka desimal, persentase, indeks (IHK, NTP, IPM), volume produksi/ekspor-impor, dan nilai rupiah terhadap paparan asli.\n' +
+    '2. Satuan & Periode Pembanding: Pastikan ketepatan istilah month-to-month (m-to-m), year-on-year (y-on-y), cumulative-to-cumulative (c-to-c), dan q-to-q.\n' +
+    '3. Arah & Makna Tren: Pastikan inflasi vs deflasi, surplus vs defisit, kenaikan vs penurunan, serta posisi peringkat/perbandingan regional Sumatera tidak tertukar.\n' +
+    '4. Kepatuhan Gaya & Tata Naskah BPS: Tanpa kop surat/header berulang, tanpa tanda bintang markdown (* atau **), narasi jurnalistik mengalir tanpa bullet points mentah, dan wajib memuat kutipan langsung Kepala BPS Provinsi Lampung, Bapak Ahmadriswan Nasution.\n\n' +
+    'ATURAN EFISIENSI OUTPUT:\n' +
+    '- Jika seluruh 4 kriteria sudah akurat dan patuh, set "lolos_audit": true, "temuan_koreksi": [], dan "naskah_revisi": "" (kosongkan agar hemat token).\n' +
+    '- Jika ada kesalahan angka, satuan, arah tren, atau pelanggaran tata naskah, set "lolos_audit": false, tulis daftar kesalahan singkat pada "temuan_koreksi", dan tulis naskah perbaikan utuh dari judul hingga penutup pada "naskah_revisi" (tanpa kop surat dan tanpa markdown * atau **).\n\n' +
+    'Kembalikan HANYA JSON valid dengan skema persis:\n' +
+    '{\n' +
+    '  "lolos_audit": true,\n' +
+    '  "skor_akurasi": 98,\n' +
+    '  "temuan_koreksi": [],\n' +
+    '  "naskah_revisi": ""\n' +
+    '}\n\n' +
+    '--- DRAF NASKAH SIARAN PERS ---\n' +
+    drafAwal;
+
+  const parts = [{ text: auditPrompt }];
+  if (fileBase64 && mimeType) {
+    parts.push({ inlineData: { mimeType: mimeType, data: fileBase64 } });
+  }
+
+  const res = geminiGenerateMultimodalWithFallback_(parts, {
+    jsonMode: true,
+    temperature: 0.1,
+    maxOutputTokens: 16384
+  });
+
+  if (!res.ok || !res.text) {
+    Logger.log('⚠️ [Self-Reflection BRS] Audit AI dilewati (fallback ke draf awal): ' + (res.error || 'empty'));
+    return drafAwal;
+  }
+
+  try {
+    const cleanedJson = res.text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+    const parsed = JSON.parse(cleanedJson);
+    const koreksi = Array.isArray(parsed.temuan_koreksi) ? parsed.temuan_koreksi : [];
+    const skor = Number(parsed.skor_akurasi) || 0;
+
+    if (parsed.lolos_audit === true || koreksi.length === 0) {
+      Logger.log(`✅ [Self-Reflection BRS] Lolos audit (skor: ${skor || 100}). Mempertahankan draf awal.`);
+      return drafAwal;
+    }
+
+    const revisi = String(parsed.naskah_revisi || '').trim();
+    if (revisi.length >= 200) {
+      Logger.log(`🛠️ [Self-Reflection BRS] Diterapkan revisi (skor awal: ${skor}). Temuan: ${JSON.stringify(koreksi)}`);
+      return revisi;
+    }
+
+    Logger.log('⚠️ [Self-Reflection BRS] naskah_revisi terlalu pendek/kosong, mempertahankan draf awal.');
+    return drafAwal;
+  } catch (err) {
+    Logger.log('⚠️ [Self-Reflection BRS] Gagal parse JSON audit (fallback ke draf awal): ' + err.message);
+    return drafAwal;
+  }
+}
+
 function callGeminiForPressRelease(fileBase64, mimeType, benchmarkText, isGabungan) {
   const apiKey = PropertiesService.getScriptProperties().getProperty(CONFIG.API_KEY_PROPERTY);
   if (!apiKey) throw new Error('GEMINI_API_KEY belum diatur.');
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.MODEL}:generateContent`;
+
   const scope = isGabungan
     ? 'cakupan rilis strategis makro (PDRB, IPM, Ketenagakerjaan, KSA Padi & Jagung, Kemiskinan, dll)'
     : 'cakupan rilis rutin bulanan (Inflasi IHK, Ekspor-Impor, NTP, Pariwisata, Transportasi)';
@@ -191,61 +344,34 @@ function callGeminiForPressRelease(fileBase64, mimeType, benchmarkText, isGabung
     (benchmarkText || 'Gunakan standar penulisan berita resmi BPS yang mengalir dan profesional.') +
     '\n-----------------------------------------------\n\n';
 
-  const payload = {
-    contents: [{
-      parts: [
-        { text: systemPrompt + 'Berikut berkas bahan paparan rilis mentah terbaru. Ekstrak seluruh angka, grafik, tabel, dan indikator secara utuh:' },
-        { inlineData: { mimeType, data: fileBase64 } }
-      ]
-    }],
-    generationConfig: { temperature: 0.2, maxOutputTokens: 16384 }
-  };
+  updateAgentStatus('drafter', 'WORKING',
+    'Tahap 1/2: Menyusun draf naskah BRS dari paparan...', '-');
 
-  const maxRetries = 4;
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      const res = UrlFetchApp.fetch(url, {
-        method: 'post',
-        contentType: 'application/json',
-        headers: {
-          'x-goog-api-key': apiKey
-        },
-        payload: JSON.stringify(payload),
-        muteHttpExceptions: true
-      });
-      const code = res.getResponseCode();
-      const text = res.getContentText();
+  const stage1Parts = [
+    { text: systemPrompt + 'Berikut berkas bahan paparan rilis mentah terbaru. Ekstrak seluruh angka, grafik, tabel, dan indikator secara utuh:' },
+    { inlineData: { mimeType, data: fileBase64 } }
+  ];
 
-      if (code === 200) {
-        const json = JSON.parse(text);
-        const out = json.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (out) return cleanBrsHeaderLines_(out);
-      }
+  const stage1 = geminiGenerateMultimodalWithFallback_(stage1Parts, {
+    temperature: 0.2,
+    maxOutputTokens: 16384
+  });
 
-      const retryable = code === 503 || code === 429 ||
-        text.includes('UNAVAILABLE') || text.includes('high demand');
-
-      if (retryable && attempt < maxRetries) {
-        updateAgentStatus('drafter', 'WORKING',
-          `Server AI padat. Retry ke-${attempt} dalam 6 detik...`, '-');
-        Utilities.sleep(6000);
-        continue;
-      }
-      if (!retryable) throw new Error(`HTTP ${code}: ${text}`);
-    } catch (err) {
-      const msg = err.toString();
-      const soft = msg.includes('503') || msg.includes('429') ||
-        msg.includes('UNAVAILABLE') || msg.includes('high demand');
-      if (soft && attempt < maxRetries) {
-        Utilities.sleep(6000);
-        continue;
-      }
-      throw attempt >= maxRetries
-        ? new Error('⚠️ Server AI Gemini padat. Coba lagi beberapa saat.')
-        : err;
-    }
+  if (!stage1.ok || !stage1.text) {
+    throw new Error('⚠️ Server AI Gemini padat atau gagal menyusun draf BRS: ' + (stage1.error || 'respons kosong'));
   }
-  throw new Error('⚠️ Gagal terhubung ke Gemini setelah beberapa percobaan.');
+
+  let finalDraft = cleanBrsHeaderLines_(stage1.text);
+  const reflectionEnabled = !CONFIG.AGENTIC || CONFIG.AGENTIC.BRS_SELF_REFLECTION_ENABLED !== false;
+  const maxPasses = (CONFIG.AGENTIC && Number(CONFIG.AGENTIC.BRS_MAX_REFLECTION_PASSES)) || 1;
+
+  if (reflectionEnabled && maxPasses >= 1) {
+    updateAgentStatus('drafter', 'WORKING',
+      'Tahap 2/2: Self-Reflection audit presisi angka & satuan statistik...', '-');
+    finalDraft = auditDanRefleksiAngkaBrs_(finalDraft, fileBase64, mimeType);
+  }
+
+  return cleanBrsHeaderLines_(finalDraft);
 }
 
 // ============================================================
@@ -628,7 +754,9 @@ function callGeminiContentPack_(promptText, fileData, mimeType) {
   const apiKey = PropertiesService.getScriptProperties().getProperty(CONFIG.API_KEY_PROPERTY);
   if (!apiKey) return { ok: false, text: '', error: 'GEMINI_API_KEY belum diatur.' };
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.MODEL}:generateContent`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.GEMINI_MODEL || CONFIG.MODEL}:generateContent`;
+
+
   const parts = [{ text: promptText }];
   if (fileData && mimeType) {
     parts.push({ inlineData: { mimeType: mimeType, data: fileData } });

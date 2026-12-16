@@ -6,7 +6,7 @@
  * ============================================================
  * MEDIA MONITORING OTOMATIS & AI AGENT VIRTUAL OFFICE (RUWAI)
  * Organisasi: BPS Provinsi Lampung
- * Versi: 7.2.0 (Issue Radar & Early Warning System)
+ * Versi: 7.3.0 (Agentic Self-Reflection & Cluster Memory RAG)
  * ============================================================
  */
 
@@ -93,10 +93,19 @@ const WILAYAH_LUAR_LAMPUNG = [
 // Blokir advertorial, otomotif, kriminal, olahraga, dan liputan seremonial non-BPS
 
 const CONFIG = {
+  VERSION: '7.3.0',
   API_KEY_PROPERTY: 'GEMINI_API_KEY',
   TELEGRAM_TOKEN_PROPERTY: 'TELEGRAM_BOT_TOKEN',
   TELEGRAM_CHAT_ID_PROPERTY: 'TELEGRAM_CHAT_ID',
-  MODEL: 'gemini-3.5-flash-lite',
+  MODEL: 'gemini-4-hydrogen',
+  GEMINI_MODEL: 'gemini-4-hydrogen',
+  GEMINI_FALLBACK_MODELS: ['gemini-4-hydrogen', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'],
+  AGENTIC: {
+    BRS_SELF_REFLECTION_ENABLED: true,
+    BRS_MAX_REFLECTION_PASSES: 1,
+    RADAR_RAG_HISTORY_LIMIT: 6,
+    RADAR_MAX_OUTPUT_TOKENS: 4096
+  },
 
   QUERY_UMUM: QUERY_UMUM,
   QUERY_PEMPROV: QUERY_PEMPROV,

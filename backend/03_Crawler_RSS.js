@@ -88,7 +88,7 @@ function tarikBeritaOtomatis(opsi) {
 
   if (jumlahBaru > 0) {
     try {
-      analisisKlasterIsu({ silentIfNormal: true, skipTelegram: opt.tanpaTelegram });
+      jalankanAnalisisKlasterIsu({ silentIfNormal: true, skipTelegram: opt.tanpaTelegram });
     } catch (radarErr) {
       Logger.log('⚠️ Issue Radar pasca-crawling dilewati: ' + radarErr.message);
     }
@@ -632,6 +632,10 @@ function tentukanRelevansi_(judulBersih, descPlain, sumber) {
 
 // ---------- Pembersihan & Pemulihan Arsip (Autonomous & Anti-Sirkular) ----------
 function isBarisValidUntukMonitoring_(row) {
+  const rawJoin = Array.from(arguments).map(x => String(x || '')).join(' ');
+  if (/\[KANAL:\s*PEMPROV\]/i.test(rawJoin)) {
+    return isBeritaPemprovKebijakan_(rawJoin, '');
+  }
   const kanalRow = ambilKanalDariAnalisis_(row[4]);
   if (kanalRow === KANAL_PEMPROV) {
     const jb = bersihkanJudulGnews_(row[1], row[2]);
@@ -916,3 +920,119 @@ function diagnosaFeed() {
 // 8. DO GET — API BRIDGE
 // ============================================================
 
+
+
+function klasifikasiUlangKanalMonitoring() {
+  const ss = getTargetSpreadsheet_();
+  const sheet = getTargetSheet(ss);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+
+  const range = sheet.getRange(2, 1, lastRow - 1, 5);
+  const rows = range.getValues();
+  let countBps = 0;
+  let countPemprov = 0;
+  let updated = 0;
+
+  const regexBps = /\b(bps|badan\s+pusat\s+statistik|sensus\s+ekonomi|se2026|berita\s+resmi\s+statistik|brs|ahmadriswan|statistisi|desa\s+cantik|epss)\b/i;
+
+  for (let i = 0; i < rows.length; i++) {
+    const judul = String(rows[i][1] || '').trim();
+    if (!judul) continue;
+    let analisis = String(rows[i][4] || '').trim();
+
+    // Bersihkan tag lama jika ada
+    const teksBersih = analisis
+      .replace(/^\[KANAL:\s*(?:BPS_INTERNAL|PEMPROV_KEBIJAKAN|PEMPROV)\]\s*/i, '')
+      .trim();
+
+    const gabung = `${judul} ${teksBersih}`;
+    const isBps = regexBps.test(gabung);
+    const kanalTag = isBps ? '[KANAL: BPS_INTERNAL]' : '[KANAL: PEMPROV]';
+
+    if (isBps) countBps++; else countPemprov++;
+
+    const nilaiBaru = teksBersih ? `${kanalTag} ${teksBersih}` : kanalTag;
+    if (nilaiBaru !== analisis) {
+      rows[i][4] = nilaiBaru;
+      updated++;
+    }
+  }
+
+  if (updated > 0) {
+    range.setValues(rows);
+    SpreadsheetApp.flush();
+  }
+  Logger.log(`✅ Klasifikasi ulang selesai: ${updated} baris diperbarui (BPS: ${countBps}, Pemprov: ${countPemprov}).`);
+}
+
+
+function pulihkanKanalPemprovDanBpsDariArsip() {
+  const ss = getTargetSpreadsheet_();
+  const sheetMon = getTargetSheet(ss);
+  const sheetArsip = ss.getSheetByName('Arsip_Tertolak');
+  if (!sheetArsip || sheetArsip.getLastRow() < 2) {
+    Logger.log('ℹ️ Tab Arsip_Tertolak kosong.');
+    return;
+  }
+
+  // Ambil daftar URL yang sudah ada di Monitoring agar tidak duplikat
+  const monLast = sheetMon.getLastRow();
+  const existingUrls = new Set();
+  if (monLast >= 2) {
+    sheetMon.getRange(2, 4, monLast - 1, 1).getValues().forEach(r => {
+      const u = String(r[0] || '').trim().toLowerCase();
+      if (u) existingUrls.add(u);
+    });
+  }
+
+  const arsipLast = sheetArsip.getLastRow();
+  const arsipRows = sheetArsip.getRange(2, 1, arsipLast - 1, 5).getValues();
+  const regexBps = /\b(bps|badan\s+pusat\s+statistik|sensus\s+ekonomi|se2026|berita\s+resmi\s+statistik|brs|ahmadriswan|statistisi|desa\s+cantik|epss)\b/i;
+
+  const dipulihkan = [];
+  const tetapDiArsip = [];
+
+  for (let i = 0; i < arsipRows.length; i++) {
+    const row = arsipRows[i];
+    const judul = String(row[1] || '').trim();
+    const media = String(row[2] || '').trim();
+    const link = String(row[3] || '').trim();
+    const analisisLama = String(row[4] || '').trim();
+    if (!judul) continue;
+
+    if (link && existingUrls.has(link.toLowerCase())) {
+      continue; // Sudah ada di Monitoring
+    }
+
+    const gabung = `${judul} ${analisisLama}`;
+    const isBps = regexBps.test(gabung);
+    const isPemprov = !isBps && isBeritaPemprovKebijakan_(judul, analisisLama);
+
+    if (isBps || isPemprov) {
+      const tag = isBps ? '[KANAL: BPS_INTERNAL]' : '[KANAL: PEMPROV]';
+      const bersih = analisisLama
+        .replace(/^\[KANAL:\s*(?:BPS_INTERNAL|PEMPROV|PEMPROV_KEBIJAKAN)\]\s*/i, '')
+        .replace(/^\[DITOLAK[^\]]*\]\s*/i, '')
+        .trim();
+      const analisisBaru = bersih ? `${tag} ${bersih}` : `${tag} ⏳ MENUNGGU ANALISIS`;
+      dipulihkan.push([row[0], judul, media, link, analisisBaru]);
+      if (link) existingUrls.add(link.toLowerCase());
+    } else {
+      tetapDiArsip.push(row);
+    }
+  }
+
+  if (dipulihkan.length > 0) {
+    sheetMon.getRange(sheetMon.getLastRow() + 1, 1, dipulihkan.length, 5).setValues(dipulihkan);
+    sheetArsip.getRange(2, 1, arsipLast - 1, 5).clearContent();
+    if (tetapDiArsip.length > 0) {
+      sheetArsip.getRange(2, 1, tetapDiArsip.length, 5).setValues(tetapDiArsip);
+    }
+    SpreadsheetApp.flush();
+  }
+
+  const jmlBps = dipulihkan.filter(r => String(r[4]).includes('[KANAL: BPS_INTERNAL]')).length;
+  const jmlPmv = dipulihkan.filter(r => String(r[4]).includes('[KANAL: PEMPROV]')).length;
+  Logger.log(`♻️ PEMULIHAN DUAL-KANAL: ${dipulihkan.length} berita dipulihkan (BPS: ${jmlBps}, Pemprov: ${jmlPmv}), ${tetapDiArsip.length} tetap di Arsip_Tertolak.`);
+}
