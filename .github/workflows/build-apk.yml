@@ -45,18 +45,32 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Generate App Icon from BPS.webp
+      - name: Replace Android Launcher Icons with BPS.webp
         run: |
           if [ ! -f "BPS.webp" ]; then
             echo "File BPS.webp tidak ditemukan di root repo!"
             exit 1
           fi
-          mkdir -p resources
           if ! command -v convert >/dev/null 2>&1; then
             sudo apt-get update && sudo apt-get install -y imagemagick libwebp-dev
           fi
-          convert "BPS.webp" -resize 780x780 -background "#0f172a" -gravity center -extent 1024x1024 "resources/icon.png"
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor "#0f172a"
+
+          # Buat warna latar belakang adaptive icon gelap (#0f172a) agar serasi dengan logo BPS
+          if [ -f "android/app/src/main/res/values/ic_launcher_background.xml" ]; then
+            sed -i 's/#FFFFFF/#0f172a/g' android/app/src/main/res/values/ic_launcher_background.xml
+          fi
+
+          # Timpa semua ukuran ikon launcher Android langsung dari BPS.webp
+          for entry in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
+            IFS=':' read -r density size fg_size <<< "$entry"
+            DIR="android/app/src/main/res/mipmap-$density"
+            mkdir -p "$DIR"
+            # Ikon biasa & bulat (dengan latar #0f172a)
+            convert "BPS.webp" -resize "$((size * 72 / 100))x$((size * 72 / 100))" -background "#0f172a" -gravity center -extent "${size}x${size}" "$DIR/ic_launcher.png"
+            convert "BPS.webp" -resize "$((size * 72 / 100))x$((size * 72 / 100))" -background "#0f172a" -gravity center -extent "${size}x${size}" "$DIR/ic_launcher_round.png"
+            # Foreground untuk adaptive icon (transparan dengan padding aman)
+            convert "BPS.webp" -resize "$((fg_size * 58 / 100))x$((fg_size * 58 / 100))" -background none -gravity center -extent "${fg_size}x${fg_size}" "$DIR/ic_launcher_foreground.png"
+          done
 
       - name: Build Debug APK
         working-directory: android
