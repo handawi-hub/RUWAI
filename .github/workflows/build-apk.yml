@@ -10,6 +10,8 @@ on:
       - "dashboard.html"
       - "virtual-office.html"
       - "assets/**"
+      - "*.png"
+      - "*.webp"
       - "package.json"
       - "capacitor.config.json"
       - ".github/workflows/build-apk.yml"
@@ -42,6 +44,19 @@ jobs:
           rm -rf android
           npx cap add android
           npx cap sync android
+
+      - name: Generate App Icon from BPS.webp
+        run: |
+          if [ ! -f "BPS.webp" ]; then
+            echo "File BPS.webp tidak ditemukan di root repo!"
+            exit 1
+          fi
+          mkdir -p resources
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y imagemagick libwebp-dev
+          fi
+          convert "BPS.webp" -resize 780x780 -background "#0f172a" -gravity center -extent 1024x1024 "resources/icon.png"
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor "#0f172a"
 
       - name: Build Debug APK
         working-directory: android
