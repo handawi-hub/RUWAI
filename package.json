@@ -1,12 +1,21 @@
 {
   "name": "dashboard-humas",
-  "version": "1.0.0",
-  "description": "Dashboard Humas BPS Provinsi Lampung",
+  "version": "7.3.0",
+  "description": "Dashboard Humas BPS Provinsi Lampung (RUWAI)",
+  "private": true,
   "scripts": {
     "push:gas": "cd backend && clasp push",
     "sync:live": "cd backend && clasp push",
     "push:git": "git push origin main",
-    "sync": "npm run push:gas && npm run push:git"
+    "sync": "npm run push:gas && npm run push:git",
+    "prepare-www": "rm -rf www && mkdir -p www && cp index.html dashboard.html virtual-office.html www/ && cp -r assets www/"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
   },
   "keywords": [],
   "author": "",
