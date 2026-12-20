@@ -9,8 +9,11 @@
     }
   },
   "server": {
+    "url": "https://handawi-hub.github.io/RUWAI/",
+    "cleartext": false,
     "androidScheme": "https",
     "allowNavigation": [
+      "handawi-hub.github.io",
       "script.google.com",
       "script.googleusercontent.com",
       "docs.google.com",
