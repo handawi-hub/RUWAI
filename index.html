@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#04141f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23061c2b'/%3E%3Cpath d='M9 8h4l-2 7h5l-2 9h-4l2-7H7z' fill='%232D95CA'/%3E%3Cpath d='M19 8h4l-2 7h5l-2 9h-4l2-7h-5z' fill='%23E28939'/%3E%3C/svg%3E">
 <style>
-/* --- PERTAHANKAN @font-face 'Hanken Grotesk' & 'Inter' DARI FILE ASLI ANDA DI SINI --- */
+/* --- OPSIONAL: Tempelkan kembali @font-face 'Hanken Grotesk' & 'Inter' dari file asli Anda di sini --- */
 
 /* RUWAI v7.3.0 · login gate · palet dasar logo BPS: biru #2D95CA · oranye #E28939 · hijau #75B547 */
 :root{--blue:#2D95CA;--orange:#E28939;--green:#75B547;--ink:#04141f;
@@ -240,7 +240,8 @@ body.modal-open{overflow:hidden}
 </style>
 </head>
 <body>
-<!-- PERTAHANKAN <img id="logo-src" ...> DARI FILE ASLI ANDA DI SINI -->
+<!-- Ganti src dengan data:image/png;base64,... logo BPS asli Anda jika sudah disiapkan -->
+<img id="logo-src" alt="" style="display:none" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 124'%3E%3Cpath d='M48 16h34l-14 44h36L90 108H56l14-44H34z' fill='%232D95CA'/%3E%3Cpath d='M86 16h34l-14 44h24l-14 48H82l14-44H72z' fill='%2375B547' opacity='.92'/%3E%3Cpath d='M24 64h40l-14 44H10z' fill='%23E28939'/%3E%3C/svg%3E">
 <div class="bg" aria-hidden="true"><div class="au a1"></div><div class="au a2"></div><div class="au a3"></div><div class="grid"></div><div class="noise"></div><div class="vig"></div></div>
 <div id="glow" aria-hidden="true"></div>
 <canvas id="sand" aria-hidden="true"></canvas>
@@ -358,7 +359,7 @@ window.RUWAI_AUTH=Object.assign({
   roleKey:'ruwai_role',
   satkerKey:'ruwai_satker',
   resendCooldownSec:60,
-  revealMs:2000
+  revealMs:1200
 },window.RUWAI_AUTH||{});
 </script>
 <script>
@@ -367,7 +368,7 @@ var AUTH=window.RUWAI_AUTH,reduce=matchMedia('(prefers-reduced-motion: reduce)')
 function isLite(){try{return matchMedia('(max-width:960px),(hover:none) and (pointer:coarse) and (max-height:520px)').matches}catch(e){return innerWidth<=960}}
 var LITE=isLite();
 var $=function(i){return document.getElementById(i)};
-var body=document.body,cv=$('sand'),ctx=cv.getContext('2d'),glow=$('glow'),plight=$('plight'),hint=$('hint'),slot=$('logo-slot'),login=$('login');
+var body=document.body,cv=$('sand'),ctx=cv?cv.getContext('2d'):null,glow=$('glow'),plight=$('plight'),hint=$('hint'),slot=$('logo-slot'),login=$('login');
 
 /* ============ 1. MESIN PASIR — logo BPS silver yang luruh jadi pasir ============ */
 var W=0,H=0,DPR=1,box={x:0,y:0,w:0,h:0},P=null,N=0,ASPECT=1.29,COV=.5;
@@ -385,10 +386,11 @@ for(ti0=0;ti0<TINTS.length;ti0++)for(ai0=0;ai0<ABUCK;ai0++)STYLES.push(rgba(TINT
 var bStart=new Int32Array(BUCKETS+1),bCount=new Int32Array(BUCKETS),bCursor=new Int32Array(BUCKETS),buf,packBuf,order;
 
 function build(img){
-  var mw=img.naturalWidth,mh=img.naturalHeight;ASPECT=mw/mh;
+  var mw=img.naturalWidth||160,mh=img.naturalHeight||124;ASPECT=mw/mh;
   var o=document.createElement('canvas');o.width=mw;o.height=mh;
-  var oc=o.getContext('2d');oc.drawImage(img,0,0);var d=oc.getImageData(0,0,mw,mh).data;
+  var oc=o.getContext('2d');oc.drawImage(img,0,0,mw,mh);var d=oc.getImageData(0,0,mw,mh).data;
   var idx=[],i;for(i=0;i<mw*mh;i++)if(d[i*4+3]>60)idx.push(i);
+  if(!idx.length)return;
   COV=idx.length/(mw*mh);
   var small=innerWidth<900,low=(navigator.hardwareConcurrency||8)<=4;
   var weak=low||(navigator.deviceMemory||8)<=3;
@@ -418,6 +420,7 @@ function build(img){
 }
 
 function layout(scatter){
+  if(!cv)return;
   var vw=innerWidth,vh=innerHeight;
   DPR=Math.min(devicePixelRatio||1,LITE?1.5:2);W=vw;H=vh;
   cv.width=Math.round(vw*DPR);cv.height=Math.round(vh*DPR);cv.style.width=vw+'px';cv.style.height=vh+'px';
@@ -425,10 +428,10 @@ function layout(scatter){
   if(vw<960&&slot){var r=slot.getBoundingClientRect();lh=Math.min(r.height*.98,vw*.86/ASPECT);lw=lh*ASPECT;cx=vw*.5;cy=r.top+r.height/2}
   else{lh=Math.min(vh*.78,vw*.56/ASPECT);lw=lh*ASPECT;cx=vw*.535;cy=vh*.5}
   box.x=cx-lw/2;box.y=cy-lh/2;box.w=lw;box.h=lh;
-  glow.style.cssText='left:'+(box.x-lw*.18)+'px;top:'+(box.y-lh*.18)+'px;width:'+(lw*1.36)+'px;height:'+(lh*1.36)+'px;opacity:1';
+  if(glow)glow.style.cssText='left:'+(box.x-lw*.18)+'px;top:'+(box.y-lh*.18)+'px;width:'+(lw*1.36)+'px;height:'+(lh*1.36)+'px;opacity:1';
   R=Math.max(88,Math.min(150,lw*.17));FADE=R*.74;
   placeNotes();
-  if(!P)return;
+  if(!P||!N)return;
   var spacing=Math.sqrt(lw*lh*COV/N);
   for(var i=0;i<N;i++){
     var tx=box.x+P.hx[i]*lw,ty=box.y+P.hy[i]*lh;
@@ -446,6 +449,7 @@ function placeNotes(){
 }
 
 function draw(time,ts){ts=ts||1;
+  if(!ctx||!P||!N)return;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   var lx=box.x,ly=box.y,lw=box.w,lh=box.h,mx=pointer.x,my=pointer.y;
   var near=pointer.active&&!pointer.overCard&&!reduce&&intro>=1,live=near&&!leaving;
@@ -510,7 +514,7 @@ function tick(now){
     if(dt<minDt-2)return;
     ts=lastFrame?Math.min(3,Math.max(1,dt/16.67)):1;lastFrame=now;
     if(intro>=1&&!leaving&&(box.y>H+R*2||box.y+box.h<-R*2)){
-      if(!offCleared){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);offCleared=true}
+      if(!offCleared&&ctx){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);offCleared=true}
       return;
     }
     offCleared=false;
@@ -535,11 +539,17 @@ function restart(){leaving=false;leave=0;if(!P)return;layout(!reduce);intro=redu
 
 var img=$('logo-src');
 function init(){
-  document.documentElement.style.setProperty('--logo','url("'+img.src+'")');
-  build(img);layout(!reduce);bornAt=performance.now();
-  if(reduce){intro=1;draw(0)}else raf=requestAnimationFrame(tick);
+  try{
+    if(!img||!ctx)return;
+    document.documentElement.style.setProperty('--logo','url("'+img.src+'")');
+    build(img);layout(!reduce);bornAt=performance.now();
+    if(reduce){intro=1;draw(0)}else raf=requestAnimationFrame(tick);
+  }catch(e){console.warn('Inisialisasi pasir dilewati:',e)}
 }
-if(img.complete&&img.naturalWidth)init();else img.onload=init;
+if(img){
+  if(img.complete&&img.naturalWidth)init();
+  else img.onload=init;
+}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(P&&intro>=1){layout(false);if(reduce)draw(0)}});
 
 /* urutan tampil: logo sendiri dulu, lalu UI dan kartu login */
@@ -555,8 +565,8 @@ function move(x,y,target){
   pointer.x=x;pointer.y=y;pointer.active=true;
   pointer.overCard=!!(target&&target.closest&&target.closest('.login'));
   parallax.tx=(x-W/2)*.016;parallax.ty=(y-H/2)*.012;
-  if(!LITE){plight.style.transform='translate3d('+x+'px,'+y+'px,0)';plight.style.opacity=pointer.overCard?0:1}
-  if(!LITE&&pointer.overCard){var r=login.getBoundingClientRect();login.style.setProperty('--mx',(x-r.left)+'px');login.style.setProperty('--my',(y-r.top)+'px')}
+  if(!LITE&&plight){plight.style.transform='translate3d('+x+'px,'+y+'px,0)';plight.style.opacity=pointer.overCard?0:1}
+  if(!LITE&&pointer.overCard&&login){var r=login.getBoundingClientRect();login.style.setProperty('--mx',(x-r.left)+'px');login.style.setProperty('--my',(y-r.top)+'px')}
   if(hint&&!hintGone&&!pointer.overCard&&x>box.x-R&&x<box.x+box.w+R&&y>box.y-R&&y<box.y+box.h+R){hintGone=true;setTimeout(function(){hint.classList.add('gone')},1400)}
 }
 addEventListener('pointermove',function(e){move(e.clientX,e.clientY,e.target)},{passive:true});
@@ -566,7 +576,7 @@ addEventListener('pointerdown',function(e){
   for(var i=0;i<N;i++){var dx=P.x[i]-e.clientX,dy=P.y[i]-e.clientY,d=Math.sqrt(dx*dx+dy*dy)+.001;
     if(d<R*2.1){var f=(1-d/(R*2.1))*26/d;P.vx[i]+=dx*f;P.vy[i]+=dy*f}}
 },{passive:true});
-function idle(){pointer.active=false;plight.style.opacity=0}
+function idle(){pointer.active=false;if(plight)plight.style.opacity=0}
 addEventListener('pointerleave',idle);addEventListener('blur',idle);
 document.addEventListener('visibilitychange',function(){
   if(document.hidden){cancelAnimationFrame(raf);raf=0}
@@ -580,20 +590,20 @@ addEventListener('scroll',function(){
     var r=slot.getBoundingClientRect(),dy=(r.top+r.height/2-box.h/2)-box.y;
     if(Math.abs(dy)<.5)return;box.y+=dy;
     for(var i=0;i<N;i++){P.y[i]+=dy;P.sy[i]+=dy}
-    glow.style.top=(box.y-box.h*.18)+'px';if(reduce)draw(0);
+    if(glow)glow.style.top=(box.y-box.h*.18)+'px';if(reduce)draw(0);
   });
 },{passive:true});
 var rt,rw=innerWidth,rh=innerHeight;
 addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){
   var w=innerWidth,h=innerHeight,nl=isLite();
-  if(nl!==LITE){LITE=nl;stride=1;minDt=16;lastFrame=0;if(img.naturalWidth)build(img)}
+  if(nl!==LITE){LITE=nl;stride=1;minDt=16;lastFrame=0;if(img&&img.naturalWidth)build(img)}
   else if(LITE&&w===rw&&Math.abs(h-rh)<=160)return;
   rw=w;rh=h;layout(false);if(reduce)draw(0)
 },LITE?260:160)});
 
 /* ============ 2. JAM WIB ============ */
 var clock=$('clock');
-function tickClock(){try{clock.textContent='Bandar Lampung · '+new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta',hour12:false}).format(new Date())+' WIB'}catch(e){}}
+function tickClock(){try{if(clock)clock.textContent='Bandar Lampung · '+new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta',hour12:false}).format(new Date())+' WIB'}catch(e){}}
 tickClock();setInterval(tickClock,15000);
 
 /* ============ 3. FORM LOGIN EMAIL OTP (@bps.go.id) & RBAC ============ */
