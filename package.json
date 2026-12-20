@@ -8,7 +8,7 @@
     "sync:live": "cd backend && clasp push",
     "push:git": "git push origin main",
     "sync": "npm run push:gas && npm run push:git",
-    "prepare-www": "rm -rf www && mkdir -p www && cp index.html dashboard.html virtual-office.html www/ && cp -r assets www/"
+    "prepare-www": "rm -rf www && mkdir -p www && cp index.html dashboard.html virtual-office.html www/ && cp -r assets www/ && cp *.png *.jpg *.jpeg *.svg *.webp *.ico www/ 2>/dev/null || true && for d in img images icons; do [ -d \"$d\" ] && cp -r \"$d\" www/ || true; done"
   },
   "dependencies": {
     "@capacitor/core": "^6.2.0",
