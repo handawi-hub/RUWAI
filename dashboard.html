@@ -2555,14 +2555,12 @@ function getKanalScopedNews(list) {
             }
         }
 
-        function onGlobalMonthChange(newVal) {
+      function onGlobalMonthChange(newVal) {
             selectedMonthKey = newVal || 'CURRENT';
             const heroSelect = document.getElementById('heroMonthFilter');
             const sidebarSelect = document.getElementById('sidebarMonthFilter');
-            const mediaPeriodEl = document.getElementById('mediaPeriodFilter');
             if (heroSelect && heroSelect.value !== selectedMonthKey) heroSelect.value = selectedMonthKey;
             if (sidebarSelect && sidebarSelect.value !== selectedMonthKey) sidebarSelect.value = selectedMonthKey;
-            if (mediaPeriodEl && mediaPeriodEl.value !== selectedMonthKey) mediaPeriodEl.value = selectedMonthKey;
 
             const labelText = heroSelect ? heroSelect.options[heroSelect.selectedIndex]?.text : selectedMonthKey;
             showToast(`Memuat pemantauan periode: ${labelText}`);
@@ -2574,6 +2572,33 @@ function getKanalScopedNews(list) {
                     renderNewsTable(scoped);
                 }, 20);
             });
+        }
+        let selectedMediaPeriodKey = 'CURRENT';
+
+        function onMediaPeriodChange(newVal) {
+            selectedMediaPeriodKey = newVal || 'CURRENT';
+
+            // Filter langsung dari allNewsData (tidak terikat header kanal)
+            const filtered = allNewsData.filter(d => {
+                if (!d.sortKey || d.sortKey <= 0) return false;
+                if (selectedMediaPeriodKey === 'ALL_YEAR') return true;
+                const mk = getMonthKeyFromSortKey(d.sortKey);
+                if (selectedMediaPeriodKey === 'CURRENT') {
+                    const now = new Date();
+                    const curKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                    return mk === curKey;
+                }
+                return mk === selectedMediaPeriodKey;
+            });
+
+            // Update angka tengah donat
+            const doughnutCenterEl = document.getElementById('doughnutCenterTotal');
+            if (doughnutCenterEl) doughnutCenterEl.textContent = filtered.length.toLocaleString('id-ID');
+
+            // Update grafik donat & peringkat media saja
+            if (typeof renderMediaDistributionChart === 'function') {
+                renderMediaDistributionChart(filtered);
+            }
         }
 
         function computeSliceStats(items) {
