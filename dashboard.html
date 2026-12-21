@@ -2694,21 +2694,41 @@ function getKanalScopedNews(list) {
                 : 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30 tabular-nums';
         }
 
-        function updateHotIssue(scopedData, ctx) {
+       function updateHotIssue(scopedData, ctx) {
             const liveBadge = document.getElementById('heroLiveStreamBadge');
             if (liveBadge) {
                 liveBadge.classList.toggle('hidden', !ctx.isCurrentMonth);
                 liveBadge.classList.toggle('inline-flex', ctx.isCurrentMonth);
             }
 
+            const spanBadge = document.getElementById('heroDateSpanBadge');
+            if (spanBadge) spanBadge.textContent = ctx.periodLabel || 'Bulan Berjalan';
+
+            // Sinkronkan angka pada tombol filter kanal dengan PERIODE AKTIF (bukan total tahunan)
+            const periodPool = (allNewsData || []).filter(d => {
+                if (!d.sortKey) return false;
+                if (selectedMonthKey === 'ALL_YEAR') return true;
+                const validLatest = allNewsData.find(x => x.sortKey > 0) || d;
+                const targetKey = (selectedMonthKey === 'CURRENT')
+                    ? getMonthKeyFromSortKey(validLatest.sortKey)
+                    : selectedMonthKey;
+                return getMonthKeyFromSortKey(d.sortKey) === targetKey;
+            });
+            const elAll = document.getElementById('kanalCountAll');
+            const elBps = document.getElementById('kanalCountBps');
+            const elPem = document.getElementById('kanalCountPemprov');
+            if (elAll) elAll.innerText = periodPool.length;
+            if (elBps) elBps.innerText = periodPool.filter(x => (x.kanal || extractKanal(x.analisis)) === 'BPS_INTERNAL').length;
+            if (elPem) elPem.innerText = periodPool.filter(x => (x.kanal || extractKanal(x.analisis)) === 'PEMPROV').length;
+
             if (!scopedData || scopedData.length === 0) {
                 currentHotTopicName = '';
                 document.getElementById('hotIssueTitle').textContent = `Belum Ada Liputan pada ${ctx.periodLabel}`;
-                document.getElementById('hotIssueCount').textContent = '0 dari 0 liputan (Topik Utama)';
-                document.getElementById('hotIssueMedia').textContent = '0 media massa';
-                document.getElementById('hotIssueSentiment').textContent = 'Tonalitas: -';
-                document.getElementById('hotIssueTrend').textContent = '0% pangsa topik';
-                document.getElementById('hotIssueDesc').textContent = `Belum tercatat pemberitaan baru pada periode ${ctx.periodLabel}. Gunakan pilihan bulan di kanan atas untuk meninjau arsip isu bulan-bulan sebelumnya.`;
+                document.getElementById('hotIssueDesc').textContent = `Belum tercatat pemberitaan baru pada periode ${ctx.periodLabel}. Gunakan pilihan bulan di kanan atas untuk meninjau arsip isu sebelumnya.`;
+                document.getElementById('hotIssueCount').innerHTML = `0 <span class="text-xs font-normal text-slate-400">/ 0 berita</span>`;
+                document.getElementById('hotIssueTrend').textContent = '0%';
+                document.getElementById('hotIssueMedia').innerHTML = `0 <span class="text-xs font-normal text-slate-400">media</span>`;
+                document.getElementById('hotIssueSentiment').textContent = '-';
                 return;
             }
 
@@ -2725,20 +2745,27 @@ function getKanalScopedNews(list) {
             const sentiments = topicSentiments[hotTopic];
             const dominantSentiment = Object.entries(sentiments).sort((a, b) => b[1] - a[1])[0][0];
             const uniqueMedia = new Set(scopedData.filter(d => d.topic === hotTopic).map(d => d.media.toLowerCase().trim())).size;
-            const sharePct = ((hotCount / scopedData.length) * 100).toFixed(1);
+            const sharePct = ((hotCount / scopedData.length) * 100).toFixed(1).replace('.', ',');
 
+            // Narasi ringkas: fokus ke INSIGHT pergeseran isu, bukan mengulang angka KPI
             const shiftNote = (ctx.hasPrev && ctx.prevTopTopic && ctx.prevTopTopic !== '-')
                 ? (ctx.prevTopTopic === hotTopic
-                    ? ` Topik ini tetap bertahan sebagai sorotan utama sejak ${ctx.prevLabel}.`
-                    : ` Bergeser dari "${ctx.prevTopTopic}" yang mendominasi pada ${ctx.prevLabel}.`)
-                : '';
+                    ? `Tetap bertahan sebagai sorotan utama sejak ${ctx.prevLabel}.`
+                    : `Menggeser "${ctx.prevTopTopic}" yang sebelumnya memimpin pada ${ctx.prevLabel}.`)
+                : `Menjadi fokus pemberitaan utama sepanjang periode ${ctx.dateSpanStr}.`;
 
             document.getElementById('hotIssueTitle').textContent = hotTopic;
-            document.getElementById('hotIssueCount').textContent = `${hotCount} dari ${scopedData.length} liputan (Topik Utama)`;
-            document.getElementById('hotIssueMedia').textContent = `${uniqueMedia} media massa`;
-            document.getElementById('hotIssueSentiment').textContent = `Tonalitas: ${dominantSentiment}`;
-            document.getElementById('hotIssueDesc').textContent = `Pada ${ctx.periodLabel} (${ctx.dateSpanStr}), topik "${hotTopic}" mendominasi pemberitaan dengan ${hotCount} artikel (${sharePct}% dari total ${scopedData.length} liputan bulan ini) di ${uniqueMedia} media, didominasi nada ${dominantSentiment} (${sentiments[dominantSentiment]} artikel).${shiftNote}`;
-            document.getElementById('hotIssueTrend').textContent = `${sharePct}% pangsa topik`;
+            document.getElementById('hotIssueDesc').textContent = `Mendominasi pemberitaan pada ${ctx.periodLabel}. ${shiftNote}`;
+
+            document.getElementById('hotIssueCount').innerHTML = `${hotCount} <span class="text-xs font-normal text-slate-400">/ ${scopedData.length} berita</span>`;
+            document.getElementById('hotIssueTrend').textContent = `${sharePct}%`;
+            document.getElementById('hotIssueMedia').innerHTML = `${uniqueMedia} <span class="text-xs font-normal text-slate-400">media</span>`;
+
+            const sentEl = document.getElementById('hotIssueSentiment');
+            sentEl.innerHTML = `${dominantSentiment} <span class="text-xs font-normal text-slate-400">(${sentiments[dominantSentiment]})</span>`;
+            sentEl.className = `text-lg sm:text-xl font-bold leading-snug ${
+                dominantSentiment === 'Positif' ? 'text-emerald-400' : (dominantSentiment === 'Negatif' ? 'text-amber-400' : 'text-sky-300')
+            }`;
         }
 
         function updateInsights(scopedData, ctx) {
