@@ -1227,7 +1227,10 @@ html.dark .ruwai-badge-pemprov {
                                     <h2 class="font-bold text-slate-900 text-lg">Sebaran Media Massa</h2>
                                     <p class="text-xs text-slate-500">Porsi publikasi berdasarkan media massa utama yang memberitakan BPS Provinsi Lampung</p>
                                 </div>
-                                <span id="mediaPartnerPeriodBadge" class="text-xs font-mono font-bold bps-green-pill px-3.5 py-1.5 rounded-full tabular-nums">Periode: -</span>
+                                <select id="mediaPeriodFilter" onchange="onGlobalPeriodChange(this.value)"
+    class="text-xs font-mono font-bold bps-green-pill px-3.5 py-1.5 rounded-full tabular-nums cursor-pointer focus:outline-none focus:ring-2 focus:ring-bps-blue">
+    <option value="ALL_YEAR">Semua Periode</option>
+</select>
                             </div>
 
                             <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-center">
@@ -2141,11 +2144,17 @@ function getKanalScopedNews(list) {
             updateDashboardMetricsAndCharts(scoped);
             renderNewsTable(scoped);
 
+            const mediaPeriodEl = document.getElementById('mediaPeriodFilter');
+            const mainMonthEl = document.getElementById('monthFilter'); // pastikan ID-nya sama dengan dropdown bulan utamamu
+            if (mediaPeriodEl && mainMonthEl) {
+                mediaPeriodEl.innerHTML = mainMonthEl.innerHTML;
+                mediaPeriodEl.value = mainMonthEl.value;
+            }
+
             if (window.RuwaiStorytelling && typeof window.RuwaiStorytelling.enhanceAllTopicCards === 'function') {
                 setTimeout(() => window.RuwaiStorytelling.enhanceAllTopicCards(), 60);
             }
         }
-
         let pulseAnimFrameId = null;
         let pulseProgress = 0;
         let isTrendChartVisible = true;
