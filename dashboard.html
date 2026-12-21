@@ -587,34 +587,53 @@
         .sparkline-svg { width: 100%; height: 28px; overflow: visible; }
         .sparkline-path { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-        /* HERO & INSIGHTS PANELS */
-        .hero-card-gradient {
-            background: linear-gradient(135deg, #06182E 0%, #00669B 55%, #008FD5 100%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 14px 32px -12px rgba(6, 24, 46, 0.32), inset 0 1px 0 0 rgba(255, 255, 255, 0.26);
-            position: relative;
-            overflow: hidden;
-            contain: layout style paint;
-        }
-        .hero-card-gradient::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 84% 18%, rgba(104, 185, 46, 0.32) 0%, transparent 48%),
-                radial-gradient(circle at 18% 85%, rgba(235, 137, 27, 0.20) 0%, transparent 50%);
-            pointer-events: none;
-        }
+     /* =====================================================================
+   HERO CARD V2 — CLEAN EXECUTIVE DASHBOARD (NON-AI SLOP)
+   ===================================================================== */
+.hero-card-gradient {
+    background: linear-gradient(150deg, #06182E 0%, #092138 60%, #0b2a44 100%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 12px 28px -12px rgba(4, 16, 31, 0.45);
+    position: relative;
+    overflow: hidden;
+    contain: layout style paint;
+}
 
-        .hero-month-select {
-            background-color: rgba(6, 24, 46, 0.55) !important;
-            border: 1px solid rgba(125, 211, 252, 0.40) !important;
-            color: #FFFFFF !important;
-        }
-        .hero-month-select option {
-            background-color: #06182E !important;
-            color: #F8FAFC !important;
-        }
+/* Hapus gradasi neon ramai, sisakan ambient halus di pojok */
+.hero-card-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 92% 10%, rgba(0, 143, 213, 0.14) 0%, transparent 45%);
+    pointer-events: none;
+}
+
+.hero-month-select {
+    background-color: rgba(15, 23, 42, 0.55) !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    color: #F1F5F9 !important;
+    transition: border-color 0.15s ease;
+}
+.hero-month-select:hover {
+    border-color: rgba(56, 189, 248, 0.45) !important;
+}
+.hero-month-select option {
+    background-color: #06182E !important;
+    color: #F8FAFC !important;
+}
+
+/* Baris Metrik KPI di bawah Hero */
+.hero-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+@media (max-width: 768px) {
+    .hero-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem 0.75rem;
+    }
+}
 
         .insights-panel {
             position: relative;
@@ -906,80 +925,89 @@
 
                     <!-- TAB 1: RINGKASAN EKSEKUTIF -->
                     <div id="section-dashboard" class="space-y-4 lg:space-y-5 section-fade-in">
-                        <!-- Hero Card (Clean Single-Row Top Bar) -->
-                        <div id="heroHotIssue" class="hero-card-gradient rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden">
-                            <div class="relative z-10">
-                                <!-- Top Bar: Badges + Period Selector -->
-                                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
-                                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                        <span class="px-2.5 py-0.5 bg-white/15 border border-white/20 rounded-full text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
-                                            <span class="ruwai-svg-icon !w-4 !h-4" aria-hidden="true">
-                                                <svg viewBox="0 0 24 24" fill="none">
-                                                    <path d="M12.5 2.5C12.5 2.5 17.8 6.8 17.8 12.8C17.8 16.9 14.9 20.5 11.5 21.2C7.8 21.9 4.8 18.8 5.2 14.8C5.4 12.7 6.8 10.8 7.6 9.8C7.6 11.5 8.7 12.5 9.6 12.5C9.1 9.5 10.6 5.5 12.5 2.5Z" stroke="#FDBA74" stroke-width="1.7" fill="rgba(235,137,27,0.35)" stroke-linejoin="round"/>
-                                                    <path d="M11.6 12.5C11.6 12.5 14.3 14.5 14.3 17.2C14.3 18.9 13 20.2 11.4 20.2C9.8 20.2 8.7 18.9 8.9 17.1C9.1 15.6 10.4 14 11.6 12.5Z" stroke="#FEF08A" stroke-width="1.4" fill="rgba(251,191,36,0.45)" stroke-linejoin="round"/>
-                                                </svg>
-                                            </span>
-                                            Sorotan Isu Utama
-                                        </span>
-                                        <span id="heroLiveStreamBadge" class="px-2.5 py-0.5 bg-bps-green/25 border border-bps-green/60 rounded-full text-[11px] font-bold text-lime-200 inline-flex items-center gap-1.5 shadow-[0_0_12px_rgba(104,185,46,0.35)]">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-[#68B92E] animate-ping"></span>
-                                            <span>Pemantauan Aktif</span>
-                                        </span>
-                                        <!-- Pill Hijau BPS -->
-                                        <span id="hotIssueCount" class="px-3 py-0.5 bg-gradient-to-r from-bps-green to-bps-greenDark border border-white/35 rounded-full text-[11px] font-bold text-white tabular-nums shadow-[0_4px_14px_rgba(104,185,46,0.45)]">0 dari 0 liputan (Topik Utama)</span>
-                                    </div>
+                      <!-- Hero Card (Clean Executive Layout) -->
+<div id="heroHotIssue" class="hero-card-gradient rounded-2xl p-5 sm:p-6 text-white relative">
+    <div class="relative z-10 flex flex-col gap-5">
 
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <div id="kanalMonitoringSwitcher" role="group" aria-label="Pilih Mata Pemantauan Berita" class="inline-flex items-center p-1 rounded-xl bg-slate-950/35 border border-white/15 backdrop-blur-md">
-                                            <button type="button" data-kanal="ALL" onclick="onGlobalKanalChange('ALL')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all bg-white text-bps-navy shadow-sm">
-                                                Semua <span id="kanalCountAll" class="ml-1 opacity-75 tabular-nums">0</span>
-                                            </button>
-                                            <button type="button" data-kanal="BPS_INTERNAL" onclick="onGlobalKanalChange('BPS_INTERNAL')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white">
-                                                BPS Lampung <span id="kanalCountBps" class="ml-1 opacity-75 tabular-nums">0</span>
-                                            </button>
-                                            <button type="button" data-kanal="PEMPROV" onclick="onGlobalKanalChange('PEMPROV')" class="kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white">
-                                                Kanal Pemprov <span id="kanalCountPemprov" class="ml-1 opacity-75 tabular-nums">0</span>
-                                            </button>
-                                        </div>
-                                        <label for="heroMonthFilter" class="text-[11px] font-semibold text-sky-200 hidden lg:inline">Periode:</label>
-                                        <div class="relative">
-                                            <select id="heroMonthFilter" onchange="onGlobalMonthChange(this.value)" aria-label="Pilih Bulan Pemantauan Isu" class="hero-month-select text-xs font-bold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-300 cursor-pointer appearance-none shadow-sm">
-                                                <option value="CURRENT">Bulan Berjalan (Aktif)</option>
-                                            </select>
-                                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-sky-200 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
-                                        </div>
-                                    </div>
-                                </div>
+        <!-- ZONA 1: TOOLBAR FILTER (Terpisah rapi di paling atas) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+            <div id="kanalMonitoringSwitcher" role="group" aria-label="Pilih Mata Pemantauan Berita" class="inline-flex items-center p-1 rounded-xl bg-slate-950/40 border border-white/10">
+                <button type="button" data-kanal="ALL" onclick="onGlobalKanalChange('ALL')" class="kanal-switch-btn px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-white text-bps-navy shadow-sm">
+                    Semua <span id="kanalCountAll" class="ml-1 opacity-70 tabular-nums font-mono">0</span>
+                </button>
+                <button type="button" data-kanal="BPS_INTERNAL" onclick="onGlobalKanalChange('BPS_INTERNAL')" class="kanal-switch-btn px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-300 hover:text-white">
+                    BPS Lampung <span id="kanalCountBps" class="ml-1 opacity-70 tabular-nums font-mono">0</span>
+                </button>
+                <button type="button" data-kanal="PEMPROV" onclick="onGlobalKanalChange('PEMPROV')" class="kanal-switch-btn px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-300 hover:text-white">
+                    Kanal Pemprov <span id="kanalCountPemprov" class="ml-1 opacity-70 tabular-nums font-mono">0</span>
+                </button>
+            </div>
 
-                                <!-- Issue Title & Concise Summary -->
-                                <h2 id="hotIssueTitle" class="text-xl sm:text-2xl lg:text-[26px] font-extrabold leading-snug tracking-tight mb-1.5">Memuat sorotan isu utama...</h2>
-                                <p id="hotIssueDesc" class="text-xs sm:text-[13.5px] text-white/85 mb-4 max-w-4xl leading-relaxed">Sistem sedang merangkum topik pemberitaan terbanyak pada bulan berjalan dari arsip kliping media.</p>
+            <div class="flex items-center gap-2">
+                <label for="heroMonthFilter" class="text-[11px] font-medium text-slate-400 hidden sm:inline">Periode:</label>
+                <div class="relative">
+                    <select id="heroMonthFilter" onchange="onGlobalMonthChange(this.value)" aria-label="Pilih Bulan Pemantauan Isu" class="hero-month-select text-xs font-semibold rounded-xl pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-400/50 cursor-pointer appearance-none">
+                        <option value="CURRENT">Bulan Berjalan (Aktif)</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+                </div>
+            </div>
+        </div>
 
-                                <!-- Bottom Bar: Single-Row Horizontal Inline Pill Bar + CTA -->
-                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-white/15">
-                                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 overflow-x-auto">
-                                        <div class="flex items-center gap-1.5 px-3 py-1.5 bg-bps-green/20 border border-bps-green/45 rounded-full whitespace-nowrap">
-                                            <i data-lucide="trending-up" class="w-3.5 h-3.5 text-[#68B92E] shrink-0"></i>
-                                            <span class="text-xs font-semibold tabular-nums text-lime-100" id="hotIssueTrend">0% pangsa topik</span>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/15 rounded-full whitespace-nowrap">
-                                            <i data-lucide="newspaper" class="w-3.5 h-3.5 text-sky-300 shrink-0"></i>
-                                            <span class="text-xs font-semibold tabular-nums" id="hotIssueMedia">0 media massa</span>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 px-3 py-1.5 bg-bps-green/20 border border-bps-green/45 rounded-full whitespace-nowrap">
-                                            <i data-lucide="smile" class="w-3.5 h-3.5 text-[#68B92E] shrink-0"></i>
-                                            <span class="text-xs font-semibold text-lime-100" id="hotIssueSentiment">Tonalitas: -</span>
-                                        </div>
-                                    </div>
+        <!-- ZONA 2: FOKUS UTAMA (Eyebrow -> Judul -> Insight 1 Baris + CTA) -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div class="min-w-0 max-w-2xl">
+                <div class="flex items-center gap-2 text-[11px] font-semibold tracking-wider uppercase text-slate-400 mb-1.5">
+                    <span id="heroLiveStreamBadge" class="inline-flex items-center gap-1.5 text-emerald-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span>Aktif</span>
+                    </span>
+                    <span class="opacity-40">•</span>
+                    <span>Sorotan Isu Utama</span>
+                    <span class="opacity-40">•</span>
+                    <span id="heroDateSpanBadge" class="font-mono normal-case tracking-normal text-slate-300">-</span>
+                </div>
 
-                                    <button type="button" onclick="openHotIssueMediaModal()" class="px-4 py-2 bg-gradient-to-r from-bps-orange to-bps-orangeDark hover:brightness-105 text-white active:scale-[0.98] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition shadow-md shadow-bps-orange/30 border border-white/25 cursor-pointer shrink-0 whitespace-nowrap">
-                                        <span>Lihat Daftar Media</span>
-                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-white"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                <h2 id="hotIssueTitle" class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-white mb-2">
+                    Memuat sorotan isu utama...
+                </h2>
 
+                <p id="hotIssueDesc" class="text-xs sm:text-[14px] text-slate-300 leading-relaxed">
+                    Sistem sedang merangkum topik pemberitaan terbanyak pada bulan berjalan dari arsip kliping media.
+                </p>
+            </div>
+
+            <button type="button" onclick="openHotIssueMediaModal()" class="px-4 py-2.5 bg-bps-blue hover:bg-bps-blueDark text-white active:scale-[0.98] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer shrink-0 whitespace-nowrap self-start lg:self-auto">
+                <span>Lihat Daftar Media</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+
+        <!-- ZONA 3: STRIP METRIK KPI (Clean, Tanpa Pill Overload) -->
+        <div class="hero-kpi-grid pt-4 border-t border-white/10">
+            <div class="flex flex-col gap-0.5">
+                <span class="text-[11px] font-medium text-slate-400">Volume Liputan</span>
+                <span id="hotIssueCount" class="text-lg sm:text-xl font-bold text-white tabular-nums leading-snug">0 <span class="text-xs font-normal text-slate-400">/ 0 berita</span></span>
+            </div>
+
+            <div class="flex flex-col gap-0.5">
+                <span class="text-[11px] font-medium text-slate-400">Pangsa Topik</span>
+                <span id="hotIssueTrend" class="text-lg sm:text-xl font-bold text-sky-300 tabular-nums leading-snug">0%</span>
+            </div>
+
+            <div class="flex flex-col gap-0.5">
+                <span class="text-[11px] font-medium text-slate-400">Jangkauan Media</span>
+                <span id="hotIssueMedia" class="text-lg sm:text-xl font-bold text-white tabular-nums leading-snug">0 <span class="text-xs font-normal text-slate-400">media</span></span>
+            </div>
+
+            <div class="flex flex-col gap-0.5">
+                <span class="text-[11px] font-medium text-slate-400">Sentimen Dominan</span>
+                <span id="hotIssueSentiment" class="text-lg sm:text-xl font-bold text-emerald-400 leading-snug">-</span>
+            </div>
+        </div>
+
+    </div>
+</div>
                         <!-- KPI GRID 4 CARDS -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 lg:gap-4 items-stretch">
                             <div id="card-total" onclick="filterByCard('total')" class="glass-card glass-card-interactive p-4 rounded-2xl hover:border-bps-blue/60 cursor-pointer group kpi-card relative flex flex-col justify-between h-full">
