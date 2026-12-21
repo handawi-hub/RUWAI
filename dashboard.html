@@ -2540,6 +2540,43 @@ function getKanalScopedNews(list) {
 
             const heroSelect = document.getElementById('heroMonthFilter');
             const sidebarSelect = document.getElementById('sidebarMonthFilter');
+            const mediaPeriodEl = document.getElementById('mediaPeriodFilter');
+            if (heroSelect) {
+                heroSelect.innerHTML = buildOptionsHtml(false);
+                heroSelect.value = selectedMonthKey;
+            }
+            if (sidebarSelect) {
+                sidebarSelect.innerHTML = buildOptionsHtml(true);
+                sidebarSelect.value = selectedMonthKey;
+            }
+            if (mediaPeriodEl) {
+                mediaPeriodEl.innerHTML = buildOptionsHtml(true);
+                mediaPeriodEl.value = selectedMonthKey;
+            }
+        }
+
+            const now = new Date();
+            const calendarCurrentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            if (!(calendarCurrentKey in monthCounts) && now.getFullYear() >= 2026) {
+                monthCounts[calendarCurrentKey] = 0;
+            }
+
+            const sortedKeysDesc = Object.keys(monthCounts).sort().reverse();
+            const buildOptionsHtml = (isCompact) => {
+                let html = '';
+                sortedKeysDesc.forEach((mk, idx) => {
+                    const cnt = monthCounts[mk];
+                    const fullLbl = formatMonthLabel(mk, !isCompact);
+                    html += idx === 0
+                        ? `<option value="CURRENT">${fullLbl} — Bulan Berjalan (${cnt} berita)</option>`
+                        : `<option value="${mk}">${fullLbl} (${cnt} berita)</option>`;
+                });
+                html += `<option value="ALL_YEAR">Kumulatif Tahun 2026 (${validItems.length} berita)</option>`;
+                return html;
+            };
+
+            const heroSelect = document.getElementById('heroMonthFilter');
+            const sidebarSelect = document.getElementById('sidebarMonthFilter');
             if (heroSelect) {
                 heroSelect.innerHTML = buildOptionsHtml(false);
                 heroSelect.value = selectedMonthKey;
@@ -2550,12 +2587,14 @@ function getKanalScopedNews(list) {
             }
         }
 
-        function onGlobalMonthChange(newVal) {
+      function onGlobalMonthChange(newVal) {
             selectedMonthKey = newVal || 'CURRENT';
             const heroSelect = document.getElementById('heroMonthFilter');
             const sidebarSelect = document.getElementById('sidebarMonthFilter');
+            const mediaPeriodEl = document.getElementById('mediaPeriodFilter');
             if (heroSelect && heroSelect.value !== selectedMonthKey) heroSelect.value = selectedMonthKey;
             if (sidebarSelect && sidebarSelect.value !== selectedMonthKey) sidebarSelect.value = selectedMonthKey;
+            if (mediaPeriodEl && mediaPeriodEl.value !== selectedMonthKey) mediaPeriodEl.value = selectedMonthKey;
 
             const labelText = heroSelect ? heroSelect.options[heroSelect.selectedIndex]?.text : selectedMonthKey;
             showToast(`Memuat pemantauan periode: ${labelText}`);
