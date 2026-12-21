@@ -729,6 +729,41 @@
             header > div > div > div:last-child a.ruang-kerja-glass-glow { flex: 1 !important; justify-content: center !important; }
             canvas { max-height: 260px !important; }
         }
+        /* PEMISAH VISUAL KANAL PEMBERITAAN (BPS vs PEMPROV) */
+.ruwai-badge-kanal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.ruwai-badge-bps {
+    background: rgba(0, 143, 213, 0.14);
+    color: #0073AD;
+    border: 1px solid rgba(0, 143, 213, 0.32);
+}
+html.dark .ruwai-badge-bps {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+}
+.ruwai-badge-pemprov {
+    background: rgba(235, 137, 27, 0.14);
+    color: #B86308;
+    border: 1px solid rgba(235, 137, 27, 0.34);
+}
+html.dark .ruwai-badge-pemprov {
+    background: rgba(235, 137, 27, 0.22);
+    color: #FDBA74;
+    border: 1px solid rgba(251, 191, 36, 0.38);
+}
+     
     </style>
   <link rel="stylesheet" href="assets/css/ruwai-sidebar-glass.css?v=31">
 </head>
@@ -1483,7 +1518,7 @@
                         </section>
                     </div>
 
-                    <!-- TAB 7: KLIPING & PANTAUAN BERITA -->
+                   <!-- TAB 7: KLIPING & PANTAUAN BERITA -->
                     <div id="section-news" class="space-y-5 hidden section-fade-in">
                         <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-5">
                             <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
@@ -1500,6 +1535,11 @@
                                         <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-bps-blue"></i>
                                         <input type="text" id="searchInput" onkeyup="filterNewsTable()" placeholder="Cari judul berita atau media..." class="w-full pl-9 pr-3 py-2 text-xs glass-pill-surface rounded-xl focus:outline-none focus:ring-2 focus:ring-bps-blue">
                                     </div>
+                                    <select id="kanalTableFilter" onchange="onGlobalKanalChange(this.value)" class="glass-pill-surface text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
+                                        <option value="ALL">Semua Kanal (BPS + Pemprov)</option>
+                                        <option value="BPS_INTERNAL">Kanal BPS Lampung</option>
+                                        <option value="PEMPROV">Kanal Pemprov Lampung</option>
+                                    </select>
                                     <select id="sentimentFilter" onchange="filterNewsTable()" class="glass-pill-surface text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bps-blue font-medium">
                                         <option value="ALL">Semua Sentimen</option>
                                         <option value="Positif">Positif</option>
@@ -2075,22 +2115,32 @@ function getKanalScopedNews(list) {
 
         function onGlobalKanalChange(kanalVal) {
             selectedKanalKey = kanalVal || 'ALL';
+            window.activeKanalFilter = selectedKanalKey;
+
             document.querySelectorAll('#kanalMonitoringSwitcher .kanal-switch-btn').forEach(btn => {
                 const active = btn.getAttribute('data-kanal') === selectedKanalKey;
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
                 btn.className = active
-                    ? 'kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all bg-white text-bps-navy shadow-sm'
-                    : 'kanal-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-sky-100 hover:text-white';
+                    ? 'kanal-switch-btn active px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-white text-bps-navy shadow-sm'
+                    : 'kanal-switch-btn px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-300 hover:text-white';
             });
+
+            if (typeof syncKanalContextUi === 'function') {
+                syncKanalContextUi(selectedKanalKey);
+            }
+
             const labelMap = {
                 ALL: 'Semua Kanal (BPS + Pemprov)',
-                BPS_INTERNAL: 'Mata 1: Berita BPS Provinsi Lampung',
-                PEMPROV: 'Mata 2: Kebijakan & Kanal Pemprov Lampung'
+                BPS_INTERNAL: 'Kanal 1: Pemberitaan BPS Provinsi Lampung',
+                PEMPROV: 'Kanal 2: Kebijakan & Pemberitaan Pemprov Lampung'
             };
             showToast('Menampilkan ' + (labelMap[selectedKanalKey] || selectedKanalKey));
+
             const scoped = getKanalScopedNews(allNewsData);
             populateMonthDropdownOptions(scoped);
             updateDashboardMetricsAndCharts(scoped);
             renderNewsTable(scoped);
+
             if (window.RuwaiStorytelling && typeof window.RuwaiStorytelling.enhanceAllTopicCards === 'function') {
                 setTimeout(() => window.RuwaiStorytelling.enhanceAllTopicCards(), 60);
             }
@@ -2101,7 +2151,6 @@ function getKanalScopedNews(list) {
         let isTrendChartVisible = true;
         let isUserScrolling = false;
         let scrollResumeTimer = null;
-
         /* =====================================================================
            2. UTILITAS & TEMA
            ===================================================================== */
@@ -3423,15 +3472,25 @@ function getKanalScopedNews(list) {
                 tdDate.className = 'px-4 py-3.5 whitespace-nowrap text-slate-500 dark:text-sky-300/80 font-mono text-[11px] tabular-nums';
                 tdDate.textContent = item.date;
 
-                const tdTitle = document.createElement('td');
-                tdTitle.className = 'px-4 py-3.5 font-semibold text-slate-900 dark:text-slate-100 max-w-md leading-snug';
-                const titleLink = document.createElement('a');
-                titleLink.href = safeHref;
-                titleLink.target = '_blank';
-                titleLink.rel = 'noopener noreferrer';
-                titleLink.className = 'hover:text-bps-blue dark:hover:text-sky-300 hover:underline transition';
-                titleLink.textContent = item.title;
-                tdTitle.appendChild(titleLink);
+              const tdTitle = document.createElement('td');
+tdTitle.className = 'px-4 py-3.5 font-semibold text-slate-900 dark:text-slate-100 max-w-md leading-snug';
+const titleWrap = document.createElement('div');
+titleWrap.className = 'flex flex-wrap items-center gap-2';
+
+const kanalBadge = document.createElement('span');
+const isPemprov = isPemprovRecord(item.kanal || item.analisis);
+kanalBadge.className = `ruwai-badge-kanal ${isPemprov ? 'ruwai-badge-pemprov' : 'ruwai-badge-bps'}`;
+kanalBadge.textContent = isPemprov ? 'Pemprov' : 'BPS';
+
+const titleLink = document.createElement('a');
+titleLink.href = safeHref;
+titleLink.target = '_blank';
+titleLink.rel = 'noopener noreferrer';
+titleLink.className = 'hover:text-bps-blue dark:hover:text-sky-300 hover:underline transition';
+titleLink.textContent = item.title;
+
+titleWrap.append(kanalBadge, titleLink);
+tdTitle.appendChild(titleWrap);
 
                 const tdMedia = document.createElement('td');
                 tdMedia.className = 'px-4 py-3.5 whitespace-nowrap';
@@ -3624,9 +3683,10 @@ function getKanalScopedNews(list) {
                     ? 'bps-green-pill'
                     : (item.sentiment === 'Negatif' ? 'bg-[#EB891B]/15 text-bps-orangeDark border border-[#EB891B]/30' : 'bg-slate-200/70 text-slate-700 border border-slate-300/70');
                 return `
-                    <div class="glass-pill-surface p-3 rounded-xl flex items-start justify-between gap-3 hover:border-bps-blue/50 transition">
+            <div class="glass-pill-surface p-3 rounded-xl flex items-start justify-between gap-3 hover:border-bps-blue/50 transition">
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2 text-[11px] mb-1">
+                            <div class="flex flex-wrap items-center gap-2 text-[11px] mb-1">
+                                ${getKanalBadgeHtml(item.kanal || item.analisis, true)}
                                 <span class="font-bold text-bps-blue">${item.media}</span>
                                 <span class="text-slate-400">•</span>
                                 <span class="text-slate-500 font-mono tabular-nums">${item.date}</span>
@@ -3666,12 +3726,13 @@ function getKanalScopedNews(list) {
             showToast(`Menampilkan direktori kliping topik: ${topic}`);
         }
 
-        function openAnalysisModal(id) {
+       function openAnalysisModal(id) {
             const item = allNewsData.find(d => d.id === id);
             if (!item) return;
             document.getElementById('modalDate').textContent = item.date;
             document.getElementById('modalMedia').textContent = item.media;
-            document.getElementById('modalTitle').textContent = item.title;
+            const kanalTag = isPemprovRecord(item.kanal || item.analisis) ? '[Pemprov]' : '[BPS]';
+            document.getElementById('modalTitle').textContent = `${kanalTag} ${item.title}`;
             document.getElementById('modalBody').textContent = item.analisis;
             document.getElementById('modalExternalLink').href = getSafeUrl(item.link);
 
