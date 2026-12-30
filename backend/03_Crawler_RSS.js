@@ -111,6 +111,104 @@ function backfillBeritaArsip2026() {
   return tarikBeritaOtomatis({ window: '180d', maxNew: 300, tanpaTelegram: true });
 }
 
+/**
+ * Backfill per minggu (after:/before:) untuk menembus batas 100 hasil/kueri Google News RSS.
+ * Adaptasi strategi jendela mingguan dari kumpul.py (skill monitoring-media-bps-lampung).
+ * Contoh: backfillPerMinggu('2026-01-01', '2026-12-31')
+ */
+function backfillPerMinggu(awalIso, akhirIso) {
+  const startMs = Date.now();
+  const awal = new Date((awalIso || '2026-01-01') + 'T00:00:00+07:00');
+  const akhir = new Date((akhirIso || Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd')) + 'T00:00:00+07:00');
+  if (isNaN(awal.getTime()) || isNaN(akhir.getTime()) || akhir < awal) {
+    throw new Error('Rentang tanggal tidak valid: ' + awalIso + ' s.d. ' + akhirIso);
+  }
+
+  const fmtIso = d => Utilities.formatDate(d, CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    Logger.log('⏭️ Backfill mingguan dilewati: proses lain berjalan.');
+    return 0;
+  }
+
+  try {
+    const ss = getTargetSpreadsheet_();
+    const sheet = getTargetSheet(ss);
+    pastikanHeaderAda(sheet);
+
+    const lastRow = sheet.getLastRow();
+    const existingData = lastRow >= 2 ? sheet.getRange(2, 1, lastRow - 1, 5).getValues() : [];
+    const seenLinks = new Set(existingData.map(r => normalizeLink(r[3])).filter(Boolean));
+    const seenKeys = new Set(existingData.map(r => kunciJudul_(r[1], r[2])));
+    const kandidat = [];
+    const queryList = (CONFIG.QUERY_UMUM || []).slice(0, 6); // 6 kueri inti agar hemat kuota & cepat
+
+    let cursor = new Date(awal.getTime());
+    let totalQueries = 0;
+    while (cursor <= akhir) {
+      if (Date.now() - startMs > CONFIG.MAX_RUNTIME_MS) {
+        Logger.log('⏱️ Berhenti lebih awal di ' + fmtIso(cursor) + ' (batas waktu Apps Script). Jalankan ulang mulai tanggal tersebut.');
+        break;
+      }
+      const endWin = addDays(cursor, 6) < akhir ? addDays(cursor, 6) : akhir;
+      const winSuffix = ' after:' + fmtIso(addDays(cursor, -1)) + ' before:' + fmtIso(addDays(endWin, 1));
+      const batch = queryList.map(q => ({
+        type: 'gnews',
+        kanal: KANAL_BPS,
+        label: '[BACKFILL ' + fmtIso(cursor) + '] ' + labelQuery_(q),
+        url: 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + winSuffix) + '&hl=id&gl=ID&ceid=ID:id',
+        media: null,
+        trusted: false
+      }));
+      totalQueries += batch.length;
+      const results = fetchFeedBatch_(batch);
+      for (let j = 0; j < batch.length; j++) {
+        const res = results[j];
+        if (!res.ok) continue;
+        for (let i = 0; i < res.items.length; i++) {
+          const it = parseItem_(res.items[i], null);
+          if (!it.link) continue;
+          const dateObj = it.rawPub ? new Date(it.rawPub) : new Date(0);
+          if (isNaN(dateObj.getTime()) || dateObj < awal) continue;
+          const linkKey = normalizeLink(it.link);
+          const titleKey = kunciJudul_(it.title, it.media);
+          const judulBersih = bersihkanJudulGnews_(it.title, it.media);
+          if (seenLinks.has(linkKey) || seenKeys.has(titleKey) || isJudulMiripDenganKandidat_(judulBersih, it.media, kandidat)) continue;
+          const relevansi = tentukanRelevansi_(judulBersih, it.descPlain, batch[j]);
+          if (!relevansi) continue;
+          seenLinks.add(linkKey);
+          seenKeys.add(titleKey);
+          kandidat.push({ dateObj: dateObj, rawPub: it.rawPub, title: it.title, link: it.link, media: it.media, relevansi: relevansi });
+        }
+      }
+      cursor = addDays(endWin, 1);
+      Utilities.sleep(350);
+    }
+
+    if (kandidat.length > 0) {
+      kandidat.sort((a, b) => b.dateObj - a.dateObj);
+      const newRows = kandidat.map(c => [
+        formatPubDate(c.rawPub),
+        c.title,
+        c.media,
+        c.link,
+        susunSelAnalisis_(null, c.relevansi, KANAL_BPS, c.media, c.link)
+      ]);
+      const allRows = newRows.concat(existingData);
+      allRows.sort((a, b) => parseDateCustom(b[0]) - parseDateCustom(a[0]));
+      sheet.getRange(2, 1, allRows.length, 5).setValues(allRows);
+    }
+    simpanCrawlerLog_(ss, [buatBarisLog_('(backfill-mingguan)', 'OK', totalQueries, kandidat.length, 0, 0, 0,
+      'Rentang ' + fmtIso(awal) + ' s.d. ' + fmtIso(akhir))]);
+    Logger.log('✅ Backfill mingguan selesai | kueri: ' + totalQueries + ' | baru: ' + kandidat.length);
+    return kandidat.length;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function jalankanCrawler_(ss, startMs, opt) {
   const sheet = getTargetSheet(ss);
   pastikanHeaderAda(sheet);
@@ -159,7 +257,7 @@ function jalankanCrawler_(ss, startMs, opt) {
         let baru = 0, dup = 0, tolak = 0, lama = 0;
 
         for (let i = 0; i < jumlah; i++) {
-          const it = sumber.type === 'wp_json' ? res.items[i] : parseItem_(res.items[i], sumber.media);
+          const it = (sumber.type === 'wp_json' || sumber.type === 'rri_tag') ? res.items[i] : parseItem_(res.items[i], sumber.media);
           if (!it.link) { lama++; continue; }
 
           const dateObj = it.rawPub ? new Date(it.rawPub) : new Date(0);
@@ -420,8 +518,22 @@ function buildSumberList_(windowStr) {
         type: 'wp_json',
         kanal: KANAL_BPS,
         label: '[BPS] WP API: ' + host,
-        url: 'https://' + host + '/wp-json/wp/v2/posts?search=BPS+Lampung&per_page=25&_fields=link,date,title,content',
+        url: 'https://' + host + '/wp-json/wp/v2/posts?search=BPS+Lampung&per_page=' + (CONFIG.WP_SEARCH_PER_PAGE || 50) + '&_fields=link,date,title,content',
         media: namaMedia,
+        trusted: false
+      });
+    });
+  }
+
+  // MATA 1C: Halaman tag RRI langsung (adaptasi halaman_topik di skill monitoring-media-bps-lampung)
+  if (Array.isArray(CONFIG.RRI_TAG_URLS)) {
+    CONFIG.RRI_TAG_URLS.forEach(tagUrl => {
+      list.push({
+        type: 'rri_tag',
+        kanal: KANAL_BPS,
+        label: '[BPS] RRI Tag: ' + tagUrl.replace(/^https?:\/\/[^/]+/, ''),
+        url: tagUrl,
+        media: 'RRI',
         trusted: false
       });
     });
@@ -487,6 +599,36 @@ function parseWpJsonResponse_(resp, label, mediaName) {
   }
 }
 
+function parseRriTagResponse_(resp, label, mediaName) {
+  const code = resp.getResponseCode();
+  const body = (resp.getContentText() || '').trim();
+  if (code !== 200 || !body) {
+    return { ok: false, code: code, items: [], error: 'RRI Tag HTTP ' + code + ' [' + label + ']' };
+  }
+  const seen = new Set();
+  const items = [];
+  const reAnchor = /<a[^>]+href=["']((?:https?:\/\/rri\.co\.id)?\/[^"'?#]*\/\d{5,}\/[a-z0-9-]{12,})["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = reAnchor.exec(body)) !== null) {
+    let href = m[1];
+    if (href.startsWith('/')) href = 'https://rri.co.id' + href;
+    href = href.split('?')[0].split('#')[0];
+    if (seen.has(href)) continue;
+    const title = stripHtml_(m[2]);
+    if (!title || title.length < 15) continue;
+    seen.add(href);
+    items.push({
+      title: title,
+      link: href,
+      descPlain: title,
+      rawPub: new Date().toISOString(),
+      media: mediaName || 'RRI'
+    });
+    if (items.length >= 40) break;
+  }
+  return { ok: true, code: code, items: items, error: '' };
+}
+
 function fetchFeedBatch_(sumberBatch) {
   const requests = sumberBatch.map(s => ({
     url: s.url,
@@ -500,9 +642,11 @@ function fetchFeedBatch_(sumberBatch) {
     }
   }));
 
-  const parseByType = (resp, s) => s.type === 'wp_json'
-    ? parseWpJsonResponse_(resp, s.label, s.media)
-    : parseFeedResponse_(resp, s.label);
+  const parseByType = (resp, s) => {
+    if (s.type === 'wp_json') return parseWpJsonResponse_(resp, s.label, s.media);
+    if (s.type === 'rri_tag') return parseRriTagResponse_(resp, s.label, s.media);
+    return parseFeedResponse_(resp, s.label);
+  };
 
   try {
     const responses = UrlFetchApp.fetchAll(requests);

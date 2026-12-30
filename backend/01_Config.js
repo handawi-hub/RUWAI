@@ -198,13 +198,50 @@ const PESAN_UTAMA_BPS = [
 
 const WP_SEARCH_SITES = [
   'wartalampung.id',
-  'lampung77.com',
-  'teraslampung.com',
+  'deklarasinews.com',
+  'pelitaekspres.com',
+  'monologis.id',
   'sumaterapost.co',
+  'saylampung.id',
+  'bongkarpost.co.id',
+  'gerbangpatriot.com',
+  'be1lampung.com',
+  'clickinfo.co.id',
+  'sinarlampung.co',
+  'kakinews.id',
+  'krakatoa.id',
+  'tribunchannel.com',
+  'lampungway.com',
+  'gentamerah.com',
+  'nuansalampung.com',
+  'onetime.id',
+  'potensinews.id',
+  'lampungpro.co',
+  'inilampung.com',
+  'lampungbarometer.id',
+  'lampungvisual.com',
+  'lintaslampung.com',
+  'intailampung.com',
+  'hanuang.com',
+  'betiklampung.com',
+  'analisis.co.id',
+  'wawainews.id',
+  'kliklampung.com',
+  'newslampungterkini.com',
+  'sundalanews.com',
+  'veritasnews.id',
+  'teraslampung.com',
   'harianpilar.com',
   'fajarsumatera.co.id',
   'haluanlampung.com',
-  'voxlampung.com'
+  'voxlampung.com',
+  'lampung77.com'
+];
+
+const RRI_TAG_URLS = [
+  'https://rri.co.id/tag/bps-lampung',
+  'https://rri.co.id/tag/bps-provinsi-lampung',
+  'https://rri.co.id/tag/ntp-lampung'
 ];
 
 const QUERY_UMUM = [
@@ -212,12 +249,14 @@ const QUERY_UMUM = [
   '"BPS Lampung"',
   '"Badan Pusat Statistik Provinsi Lampung"',
   '"Badan Pusat Statistik (BPS) Provinsi Lampung"',
+  '"Sensus Ekonomi 2026" Lampung',
+  '"SE2026" Lampung',
   'BPS Lampung (inflasi OR ekspor OR impor OR NTP OR kemiskinan OR pengangguran OR "pertumbuhan ekonomi" OR sensus OR survei OR pariwisata OR padi OR "neraca perdagangan")',
   '("Ahmadriswan Nasution" OR "Hermawan Prasetyo" OR "Kepala BPS Lampung" OR "petugas BPS Lampung") BPS',
   '"Berita Resmi Statistik" Lampung'
 ];
 
-const QUERY_DOMAIN_TERMS = '("BPS Provinsi Lampung" OR "BPS Lampung" OR "Badan Pusat Statistik" OR "Berita Resmi Statistik" OR "Ahmadriswan Nasution" OR "Hermawan Prasetyo")';
+const QUERY_DOMAIN_TERMS = '("BPS Provinsi Lampung" OR "BPS Lampung" OR "Badan Pusat Statistik" OR "Berita Resmi Statistik" OR "Sensus Ekonomi 2026" OR "SE2026" OR "Ahmadriswan Nasution" OR "Hermawan Prasetyo")';
 
 const QUERY_PEMPROV = [
   '"Pemerintah Provinsi Lampung" (kebijakan OR ekonomi OR inflasi OR pangan OR investasi OR kemiskinan)',
@@ -254,7 +293,7 @@ const WILAYAH_LUAR_LAMPUNG = [
 // Blokir advertorial, otomotif, kriminal, olahraga, dan liputan seremonial non-BPS
 
 const CONFIG = {
-  VERSION: '7.3.0',
+  VERSION: '7.5.0',
   API_KEY_PROPERTY: 'GEMINI_API_KEY',
   TELEGRAM_TOKEN_PROPERTY: 'TELEGRAM_BOT_TOKEN',
   TELEGRAM_CHAT_ID_PROPERTY: 'TELEGRAM_CHAT_ID',
@@ -275,11 +314,13 @@ const CONFIG = {
   FETCH_BATCH_SIZE: 8,
   WP_SEARCH_ENABLED: true,
   WP_SEARCH_SITES: WP_SEARCH_SITES,
+  WP_SEARCH_PER_PAGE: 50,
+  RRI_TAG_URLS: RRI_TAG_URLS,
   NEAR_DUP_THRESHOLD: 0.72,
 
   RSS_WINDOW: '7d',
   MAX_ITEMS: 100,
-  MAX_NEW_PER_RUN: 75,
+  MAX_NEW_PER_RUN: 150,
   MAX_PEMPROV_PER_RUN: 25,
   MAX_ANALYSIS_PER_RUN: 10,
   MAX_ANALYSIS_PER_QUEUE_RUN: 12,
@@ -291,7 +332,7 @@ const CONFIG = {
 
   SLEEP_BETWEEN_CALLS_MS: 4200,
   SLEEP_BETWEEN_BATCH_MS: 600,
-  CRAWL_BUDGET_MS: 140000,
+  CRAWL_BUDGET_MS: 200000,
   MAX_RUNTIME_MS: 285000,
 
   SHEET_NAME: 'Monitoring',
