@@ -25,6 +25,9 @@ const REGEX_SPAM_NON_BPS = /\b(promo|diskon|cashback|dp\s*ringan|angsuran|kredit
 const KANAL_BPS = 'BPS_INTERNAL';
 const KANAL_PEMPROV = 'PEMPROV';
 
+// Pola wajib BPS Provinsi Lampung dari skill monitoring-media-bps-lampung (menghindari salah cocok BPS kabupaten)
+const POLA_WAJIB_BPS_PROVINSI = /(?:\bBPS\b|Badan Pusat Statistik)(?:\s*\(\s*BPS\s*\))?\s*,?\s*(?:Provinsi\s+|Prov\.?\s+)?Lampung\b(?!\s+(?:Selatan|Tengah|Utara|Timur|Barat)\b)/i;
+
 const REGEX_ENTITAS_BPS = /\b(bps|badan\s*pusat\s*statistik|berita\s*resmi\s*statistik|brs|sensus\s*ekonomi|se2026|sensus\s*penduduk|sensus\s*pertanian|susenas|sakernas|regsosek|descan|desa\s*cantik|pojok\s*statistik|sahabat\s*data|agen\s*statistik|ahmadriswan\s*nasution|ahmadriswan|hermawan\s*prasetyo)\b/i;
 
 const REGEX_ENTITAS_PEMPROV = /\b(pemprov\s*lampung|pemerintah\s*provinsi\s*lampung|gubernur\s*lampung|wakil\s*gubernur\s*lampung|wagub\s*lampung|sekdaprov\s*lampung|tpid\s*lampung|apbd\s*lampung|dprd\s*lampung|kebijakan\s*pemprov)\b/i;
@@ -156,7 +159,7 @@ function jalankanCrawler_(ss, startMs, opt) {
         let baru = 0, dup = 0, tolak = 0, lama = 0;
 
         for (let i = 0; i < jumlah; i++) {
-          const it = parseItem_(res.items[i], sumber.media);
+          const it = sumber.type === 'wp_json' ? res.items[i] : parseItem_(res.items[i], sumber.media);
           if (!it.link) { lama++; continue; }
 
           const dateObj = it.rawPub ? new Date(it.rawPub) : new Date(0);
@@ -164,9 +167,9 @@ function jalankanCrawler_(ss, startMs, opt) {
 
           const linkKey = normalizeLink(it.link);
           const titleKey = kunciJudul_(it.title, it.media);
-          if (seenLinks.has(linkKey) || seenKeys.has(titleKey)) { dup++; continue; }
-
           const judulBersih = sumber.type === 'gnews' ? bersihkanJudulGnews_(it.title, it.media) : it.title;
+          if (seenLinks.has(linkKey) || seenKeys.has(titleKey) || isJudulMiripDenganKandidat_(judulBersih, it.media, kandidat)) { dup++; continue; }
+
           const relevansi = tentukanRelevansi_(judulBersih, it.descPlain, sumber);
           if (!relevansi) { tolak++; continue; }
 
@@ -228,7 +231,7 @@ function jalankanCrawler_(ss, startMs, opt) {
       newRows.push({
         dateObj: c.dateObj,
         rawPub: c.rawPub,
-        row: [formatPubDate(c.rawPub), c.title, c.media, c.link, susunSelAnalisis_(analisis, c.relevansi, c.kanal)]
+        row: [formatPubDate(c.rawPub), c.title, c.media, c.link, susunSelAnalisis_(analisis, c.relevansi, c.kanal, c.media, c.link)]
       });
     }
 
@@ -356,9 +359,10 @@ function ambilKanalDariAnalisis_(selAnalisis) {
   return m ? m[1].toUpperCase() : KANAL_BPS;
 }
 
-function susunSelAnalisis_(analisis, relevansi, kanal) {
+function susunSelAnalisis_(analisis, relevansi, kanal, media, link) {
   const k = (kanal === KANAL_PEMPROV) ? KANAL_PEMPROV : KANAL_BPS;
-  const tagKanal = '[KANAL: ' + k + ']';
+  const tier = (typeof resolveMediaTier_ === 'function') ? resolveMediaTier_(link || media) : '';
+  const tagKanal = '[KANAL: ' + k + ']' + (tier ? ' [TIER: ' + tier + ']' : '');
   const isi = analisis || ('\u23F3 ' + PENDING_TAG);
   if (relevansi && relevansi !== 'Judul' && relevansi !== 'Judul+Isi') {
     return tagKanal + '\nRELEVANSI: ' + relevansi + ' (cek manual relevansi)\n' + isi;
@@ -408,6 +412,21 @@ function buildSumberList_(windowStr) {
     type: 'gnews', kanal: KANAL_BPS, label: '[BPS] Media Lokal: ' + labelQuery_(q), url: buildRssUrl(q, windowStr), media: null, trusted: false
   }));
 
+  // MATA 1B: Pencarian langsung WordPress REST API (adaptasi skill monitoring-media-bps-lampung)
+  if (CONFIG.WP_SEARCH_ENABLED && Array.isArray(CONFIG.WP_SEARCH_SITES)) {
+    CONFIG.WP_SEARCH_SITES.forEach(host => {
+      const namaMedia = (typeof MEDIA_TIERS !== 'undefined' && MEDIA_TIERS[host]) ? MEDIA_TIERS[host].nama : host;
+      list.push({
+        type: 'wp_json',
+        kanal: KANAL_BPS,
+        label: '[BPS] WP API: ' + host,
+        url: 'https://' + host + '/wp-json/wp/v2/posts?search=BPS+Lampung&per_page=25&_fields=link,date,title,content',
+        media: namaMedia,
+        trusted: false
+      });
+    });
+  }
+
   // MATA 2: Kebijakan & Isu Daerah Pemprov Lampung (Eksternal & TPID)
   (CONFIG.QUERY_PEMPROV || []).forEach(q => list.push({
     type: 'gnews', kanal: KANAL_PEMPROV, label: '[PEMPROV] GNews: ' + labelQuery_(q), url: buildRssUrl(q, windowStr), media: null, trusted: false
@@ -444,20 +463,50 @@ function parseFeedResponse_(resp, label) {
   return { ok: false, code: code, items: [], error: `Respons non-XML (HTTP ${code}) [${label}]` };
 }
 
+function parseWpJsonResponse_(resp, label, mediaName) {
+  const code = resp.getResponseCode();
+  const body = (resp.getContentText() || '').trim();
+  if (code !== 200) {
+    return { ok: false, code: code, items: [], error: 'WP API HTTP ' + code + ' [' + label + ']' };
+  }
+  try {
+    const arr = JSON.parse(body);
+    if (!Array.isArray(arr)) {
+      return { ok: false, code: code, items: [], error: 'WP API bukan array JSON [' + label + ']' };
+    }
+    const items = arr.map(x => ({
+      title: stripHtml_((x.title && x.title.rendered) || ''),
+      link: String(x.link || '').trim(),
+      descPlain: stripHtml_((x.content && x.content.rendered) || '').substring(0, 1500),
+      rawPub: x.date || '',
+      media: mediaName || label
+    })).filter(it => it.link && it.title);
+    return { ok: true, code: code, items: items, error: '' };
+  } catch (err) {
+    return { ok: false, code: code, items: [], error: 'WP JSON Parse Error: ' + err.message + ' [' + label + ']' };
+  }
+}
+
 function fetchFeedBatch_(sumberBatch) {
   const requests = sumberBatch.map(s => ({
     url: s.url,
     muteHttpExceptions: true,
     followRedirects: true,
     headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; RUWAI-BPS-Lampung/7.1.1)',
-      'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
+      'User-Agent': 'Mozilla/5.0 (compatible; RUWAI-BPS-Lampung/7.3.0)',
+      'Accept': s.type === 'wp_json'
+        ? 'application/json, text/plain;q=0.8, */*;q=0.5'
+        : 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
     }
   }));
 
+  const parseByType = (resp, s) => s.type === 'wp_json'
+    ? parseWpJsonResponse_(resp, s.label, s.media)
+    : parseFeedResponse_(resp, s.label);
+
   try {
     const responses = UrlFetchApp.fetchAll(requests);
-    return responses.map((resp, idx) => parseFeedResponse_(resp, sumberBatch[idx].label));
+    return responses.map((resp, idx) => parseByType(resp, sumberBatch[idx]));
   } catch (batchErr) {
     return sumberBatch.map(s => {
       try {
@@ -465,13 +514,15 @@ function fetchFeedBatch_(sumberBatch) {
           muteHttpExceptions: true,
           followRedirects: true,
           headers: {
-            'User-Agent': 'Mozilla/5.0 (compatible; RUWAI-BPS-Lampung/7.1.1)',
-            'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
+            'User-Agent': 'Mozilla/5.0 (compatible; RUWAI-BPS-Lampung/7.3.0)',
+            'Accept': s.type === 'wp_json'
+              ? 'application/json, text/plain;q=0.8, */*;q=0.5'
+              : 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
           }
         });
-        return parseFeedResponse_(resp, s.label);
+        return parseByType(resp, s);
       } catch (err) {
-        return { ok: false, code: 0, items: [], error: `${err.message} [${s.label}]` };
+        return { ok: false, code: 0, items: [], error: err.message + ' [' + s.label + ']' };
       }
     });
   }
@@ -549,6 +600,7 @@ function isBeritaBpsLampung_(title, desc) {
   if (!hasBpsWord || !hasLampungWord) return false;
 
   const eksplisitLampung =
+    POLA_WAJIB_BPS_PROVINSI.test(plain) ||
     plain.includes('badan pusat statistik provinsi lampung') ||
     plain.includes('badan pusat statistik (bps) provinsi lampung') ||
     plain.includes('bps provinsi lampung') ||
@@ -807,6 +859,33 @@ function stripMediaSuffix_(title, media) {
 function kunciJudul_(title, media) {
   const bersih = stripMediaSuffix_(title, media).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   return bersih + '|' + normalizeMedia_(media);
+}
+
+// Deteksi kemiripan judul (adaptasi dari mirip() di skill monitoring-media-bps-lampung)
+function hitungKemiripanJudul_(a, b) {
+  const toSet = str => {
+    const tokens = String(str || '').toLowerCase().match(/[a-z0-9]{3,}/g) || [];
+    return new Set(tokens);
+  };
+  const sa = toSet(a);
+  const sb = toSet(b);
+  const minSize = Math.min(sa.size, sb.size);
+  if (minSize < 4) return 0;
+  let irisan = 0;
+  sa.forEach(w => { if (sb.has(w)) irisan++; });
+  return irisan / Math.max(sa.size, sb.size);
+}
+
+function isJudulMiripDenganKandidat_(judulBersih, media, kandidatList) {
+  const normMedia = normalizeMedia_(media);
+  const ambang = (CONFIG && Number(CONFIG.NEAR_DUP_THRESHOLD)) || 0.72;
+  for (let i = 0; i < kandidatList.length; i++) {
+    const k = kandidatList[i];
+    if (normalizeMedia_(k.media) !== normMedia) continue;
+    const judulK = stripMediaSuffix_(k.title, k.media);
+    if (hitungKemiripanJudul_(judulBersih, judulK) >= ambang) return true;
+  }
+  return false;
 }
 
 function parseDateCustom(dateStr) {

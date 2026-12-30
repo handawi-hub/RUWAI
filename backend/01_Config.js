@@ -15,36 +15,196 @@
 // ============================================================
 
 const DOMAINS_LOKAL = [
+  // Tier 1 (Nasional termasuk kanal Lampung)
+  'antaranews.com',
+  'lampung.antaranews.com',
+  'biz.kompas.com',
+  'detik.com',
+  'news.detik.com',
+  'ekonomi.republika.co.id',
+  'liputan6.com',
+  'lampung.idntimes.com',
+  'lampung.suara.com',
+  'lampung.tribunnews.com',
+  'rri.co.id',
+  // Tier 2 (Lampung berjaringan nasional / koran / TV daerah)
   'lampost.co',
   'kupastuntas.co',
+  'radarlampung.disway.id',
+  'radartv.disway.id',
+  'radartvnews.com',
+  'medialampung.disway.id',
   'radarlampung.co.id',
   'koran.radarlampung.co.id',
-  'rri.co.id/bandar-lampung',
-  'lampung.antaranews.com',
-  'lampung.tribunnews.com',
+  'fajarsumatera.co.id',
+  'haluanlampung.com',
+  'harianmomentum.com',
+  'harianpilar.com',
+  'lampung.nu.or.id',
   'lampung.rilis.id',
   'rmollampung.id',
-  'konkritnews.com',
-  'wartalampung.id',
-  'lampung77.com',
-  'pikiranlampung.com',
-  'krakatoa.id',
-  'pelitaekspres.com',
+  'translampung.id',
+  // Tier 3 (Media daring lokal Lampung & sekitar)
+  'analisis.co.id',
+  'be1lampung.com',
+  'betiklampung.com',
+  'bongkarpost.co.id',
+  'clickinfo.co.id',
   'deklarasinews.com',
+  'dinamik.id',
+  'gentamerah.com',
+  'gerbangpatriot.com',
+  'hanuang.com',
+  'idnnewspublish.com',
+  'infopengawaskorupsi.my.id',
+  'inilampung.com',
+  'inspiratif.co.id',
+  'intailampung.com',
+  'jakartaterkini.id',
+  'kakinews.id',
+  'kliklampung.com',
+  'konkritnews.com',
+  'krakatau.id',
+  'krakatoa.id',
+  'lampung1.com',
+  'lampung77.com',
+  'lampungbarometer.id',
+  'lampungcorner.com',
+  'lampungmediaonline.com',
+  'lampungpro.co',
+  'lampungraya.id',
+  'lampungtoday.com',
+  'lampungvisual.com',
+  'lampungway.com',
   'lampung.radar24.co.id',
-  'warta-palapa.com',
-  'web.lintaslampung.com',
+  'lensapost.co',
   'lintaslampung.com',
+  'liputanglobal-news.com',
+  'medianasional.id',
+  'medinaslampungnews.co.id',
+  'menaramercusuar.my.id',
+  'monologis.id',
+  'newslampungterkini.com',
+  'nuansalampung.com',
+  'nwonline.or.id',
+  'onetime.id',
+  'pelitaekspres.com',
+  'pikiranlampung.com',
+  'potensinews.id',
+  'publikasilampung.id',
+  'radarcom.id',
+  'saylampung.id',
+  'senator.id',
+  'sinarlampung.co',
+  'suaramedianews.com',
+  'suarapemerintah.id',
+  'sumaterapost.co',
+  'sundalanews.com',
+  'swanara.com',
+  'teraslampung.com',
+  'tribunchannel.com',
+  'veritasnews.id',
+  'voxlampung.com',
+  'wartalampung.id',
+  'wartapembaruan.co.id',
+  'wawainews.id',
+  'warta-palapa.com',
   'jejaring09.com',
   'koraneditor.co',
   'd-actual.id',
-  'idnnewspublish.com',
-  'lampung.nu.or.id',
   'newsanalis.com',
   'mediarmd.com',
   'gariskomando.com',
+  'transsewu.com',
+  // Kanal pemerintah
   'lampungprov.go.id',
-  'transsewu.com'
+  'biroadpim.lampungprov.go.id',
+  'diskominfotik.lampungprov.go.id',
+  'info.metrokota.go.id',
+  'lampungselatankab.go.id',
+  'lampungtimurkab.go.id',
+  'pesisirbaratkab.go.id',
+  'tribratanews.lampung.polri.go.id'
+];
+
+// Klasifikasi Tier Media dari skill monitoring-media-bps-lampung (pengaturan.json)
+const MEDIA_TIERS = {
+  'antaranews.com': { nama: 'ANTARA News', tier: 'Tier 1' },
+  'lampung.antaranews.com': { nama: 'ANTARA News Lampung', tier: 'Tier 1' },
+  'biz.kompas.com': { nama: 'Kompas.com', tier: 'Tier 1' },
+  'detik.com': { nama: 'detikcom', tier: 'Tier 1' },
+  'news.detik.com': { nama: 'detikcom', tier: 'Tier 1' },
+  'ekonomi.republika.co.id': { nama: 'Republika', tier: 'Tier 1' },
+  'liputan6.com': { nama: 'Liputan6.com', tier: 'Tier 1' },
+  'lampung.idntimes.com': { nama: 'IDN Times Lampung', tier: 'Tier 1' },
+  'lampung.suara.com': { nama: 'Suara Lampung', tier: 'Tier 1' },
+  'lampung.tribunnews.com': { nama: 'Tribun Lampung', tier: 'Tier 1' },
+  'rri.co.id': { nama: 'RRI', tier: 'Tier 1' },
+  'lampost.co': { nama: 'Lampung Post (Lampost)', tier: 'Tier 2' },
+  'kupastuntas.co': { nama: 'Kupas Tuntas', tier: 'Tier 2' },
+  'radarlampung.disway.id': { nama: 'Radar Lampung', tier: 'Tier 2' },
+  'radartv.disway.id': { nama: 'Radar TV Lampung', tier: 'Tier 2' },
+  'radartvnews.com': { nama: 'Radar TV News', tier: 'Tier 2' },
+  'medialampung.disway.id': { nama: 'Media Lampung', tier: 'Tier 2' },
+  'radarlampung.co.id': { nama: 'Radar Lampung', tier: 'Tier 2' },
+  'koran.radarlampung.co.id': { nama: 'Radar Lampung', tier: 'Tier 2' },
+  'fajarsumatera.co.id': { nama: 'Fajar Sumatera', tier: 'Tier 2' },
+  'haluanlampung.com': { nama: 'Haluan Lampung', tier: 'Tier 2' },
+  'harianmomentum.com': { nama: 'Harian Momentum', tier: 'Tier 2' },
+  'harianpilar.com': { nama: 'Harian Pilar', tier: 'Tier 2' },
+  'lampung.nu.or.id': { nama: 'NU Online Lampung', tier: 'Tier 2' },
+  'lampung.rilis.id': { nama: 'Rilis.id Lampung', tier: 'Tier 2' },
+  'rmollampung.id': { nama: 'RMOL Lampung', tier: 'Tier 2' },
+  'translampung.id': { nama: 'Trans Lampung', tier: 'Tier 2' },
+  'lampungprov.go.id': { nama: 'Pemerintah Provinsi Lampung', tier: 'Kanal pemerintah' },
+  'biroadpim.lampungprov.go.id': { nama: 'Pemprov Lampung (Biro Adpim)', tier: 'Kanal pemerintah' },
+  'diskominfotik.lampungprov.go.id': { nama: 'Pemprov Lampung (Diskominfotik)', tier: 'Kanal pemerintah' },
+  'info.metrokota.go.id': { nama: 'Pemkot Metro', tier: 'Kanal pemerintah' },
+  'lampungselatankab.go.id': { nama: 'Pemkab Lampung Selatan', tier: 'Kanal pemerintah' },
+  'lampungtimurkab.go.id': { nama: 'Pemkab Lampung Timur', tier: 'Kanal pemerintah' },
+  'pesisirbaratkab.go.id': { nama: 'Pemkab Pesisir Barat', tier: 'Kanal pemerintah' },
+  'tribratanews.lampung.polri.go.id': { nama: 'Polda Lampung (Tribratanews)', tier: 'Kanal pemerintah' }
+};
+
+function resolveMediaTier_(mediaOrUrl) {
+  const s = String(mediaOrUrl || '').toLowerCase().trim();
+  if (!s) return 'Tier 3';
+  const hostMatch = s.match(/^https?:\/\/(?:www\.|m\.|web\.)?([^\/?#]+)/);
+  const host = hostMatch ? hostMatch[1] : '';
+  if (host && MEDIA_TIERS[host]) return MEDIA_TIERS[host].tier;
+  for (const domain in MEDIA_TIERS) {
+    if (host && (host === domain || host.endsWith('.' + domain))) return MEDIA_TIERS[domain].tier;
+    const namaLower = MEDIA_TIERS[domain].nama.toLowerCase();
+    if (s.includes(domain) || s.includes(namaLower)) return MEDIA_TIERS[domain].tier;
+  }
+  return 'Tier 3';
+}
+
+const KOMDIGI_TEMA = [
+  'Rilis statistik',
+  'Pembinaan statistik sektoral',
+  'Sensus & survei',
+  'Kerja sama & kelembagaan',
+  'Kegiatan & SDM',
+  'Layanan data',
+  'Isu kritis'
+];
+
+const PESAN_UTAMA_BPS = [
+  'Data BPS berkualitas dan dapat dipercaya',
+  'Data dipakai sebagai dasar kebijakan',
+  'Data responden dirahasiakan'
+];
+
+const WP_SEARCH_SITES = [
+  'wartalampung.id',
+  'lampung77.com',
+  'teraslampung.com',
+  'sumaterapost.co',
+  'harianpilar.com',
+  'fajarsumatera.co.id',
+  'haluanlampung.com',
+  'voxlampung.com'
 ];
 
 const QUERY_UMUM = [
@@ -52,8 +212,8 @@ const QUERY_UMUM = [
   '"BPS Lampung"',
   '"Badan Pusat Statistik Provinsi Lampung"',
   '"Badan Pusat Statistik (BPS) Provinsi Lampung"',
-  'BPS Lampung (inflasi OR ekspor OR NTP OR kemiskinan OR ekonomi OR sensus OR "neraca perdagangan")',
-  '("Ahmadriswan Nasution" OR "Hermawan Prasetyo") BPS',
+  'BPS Lampung (inflasi OR ekspor OR impor OR NTP OR kemiskinan OR pengangguran OR "pertumbuhan ekonomi" OR sensus OR survei OR pariwisata OR padi OR "neraca perdagangan")',
+  '("Ahmadriswan Nasution" OR "Hermawan Prasetyo" OR "Kepala BPS Lampung" OR "petugas BPS Lampung") BPS',
   '"Berita Resmi Statistik" Lampung'
 ];
 
@@ -72,6 +232,7 @@ const QUERY_DOMAIN_TERMS_PEMPROV = '("Pemprov Lampung" OR "Pemerintah Provinsi L
 const FEEDS_LANGSUNG = [
   { name: 'WartaLampung.id', url: 'https://www.wartalampung.id/feed', trusted: false },
   { name: 'Konkrit News', url: 'https://www.konkritnews.com/feeds/posts/default?alt=rss&max-results=50', trusted: false },
+  { name: 'Pikiran Lampung', url: 'https://www.pikiranlampung.com/feeds/posts/default?alt=rss&max-results=50', trusted: false },
   { name: 'Lampost.co', url: 'https://www.lampost.co/feed', trusted: false },
   { name: 'Kupas Tuntas', url: 'https://www.kupastuntas.co/feed', trusted: false },
   { name: 'Jejaring 09', url: 'https://jejaring09.com/feed', trusted: false },
@@ -110,8 +271,11 @@ const CONFIG = {
   QUERY_UMUM: QUERY_UMUM,
   QUERY_PEMPROV: QUERY_PEMPROV,
   DOMAINS_LOKAL: DOMAINS_LOKAL,
-  DOMAIN_GROUP_SIZE: 5,
+  DOMAIN_GROUP_SIZE: 8,
   FETCH_BATCH_SIZE: 8,
+  WP_SEARCH_ENABLED: true,
+  WP_SEARCH_SITES: WP_SEARCH_SITES,
+  NEAR_DUP_THRESHOLD: 0.72,
 
   RSS_WINDOW: '7d',
   MAX_ITEMS: 100,

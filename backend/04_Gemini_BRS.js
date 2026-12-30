@@ -61,10 +61,19 @@ function analisisGemini_(judul, isi, media, kanal) {
     'Judul Berita: "' + judul + '"\n' +
     'Media: "' + (media || '-') + '"\n' +
     'Isi/Kutipan: "' + String(isi || judul).substring(0, 1500) + '"\n\n' +
+    'Aturan penilaian (Pedoman Monitoring Media Komdigi 2025):\n' +
+    '- SENTIMEN menilai nada pemberitaan terhadap BPS, BUKAN baik-buruknya angka ekonomi ("inflasi naik" dan "NTP rekor" sama-sama Netral; kritik kepada pemda yang memakai angka BPS bukan Negatif).\n' +
+    '- PERAN_BPS: Subjek (pokok berita adalah BPS/pejabat/programnya), Rilis data (pokok berita adalah angka rilis BPS), atau Sepintas (BPS hanya disebut sekilas/satu baris pendukung).\n' +
+    '- NARASUMBER: hanya pihak yang benar-benar dikutip dengan nama/jabatan (kode pisah koma: BPS, PEM, POL, APH, ORG, AKD, USA, WRG, atau - jika tidak ada).\n\n' +
     'Berikan hasil analisis dalam format persis seperti ini tanpa teks tambahan:\n' +
     'RINGKASAN: [3 poin ringkasan singkat]\n' +
     'SENTIMEN: [Positif / Netral / Negatif]\n' +
-    'REKOMENDASI: [' + (isPemprov ? '1 kalimat insight kebutuhan data BPS untuk merespons isu Pemprov ini' : '1 kalimat rekomendasi taktis humas BPS') + ']';
+    'REKOMENDASI: [' + (isPemprov ? '1 kalimat insight kebutuhan data BPS untuk merespons isu Pemprov ini' : '1 kalimat rekomendasi taktis humas BPS') + ']\n' +
+    'PERAN_BPS: [Subjek / Rilis data / Sepintas]\n' +
+    'FRAMING: [Solusi/program / Masalah / Konflik / Human interest / Informatif]\n' +
+    'SELARAS: [Selaras / Parsial / Tidak selaras / Tidak memuat]\n' +
+    'TEMA: [Rilis statistik / Pembinaan statistik sektoral / Sensus & survei / Kerja sama & kelembagaan / Kegiatan & SDM / Layanan data / Isu kritis]\n' +
+    'NARASUMBER: [kode narasumber atau -]';
 
   const r = geminiGenerate_(prompt);
   if (!r.ok) return r;
@@ -185,6 +194,9 @@ function geminiGenerateMultimodalWithFallback_(parts, options) {
     contents: [{ parts: parts }],
     generationConfig: generationConfig
   };
+  if (opts.systemInstruction) {
+    payload.systemInstruction = { parts: [{ text: String(opts.systemInstruction) }] };
+  }
 
   let lastErr = 'Unknown error';
   for (let m = 0; m < models.length; m++) {
@@ -255,15 +267,14 @@ function auditDanRefleksiAngkaBrs_(drafAwal, fileBase64, mimeType) {
 
   const auditPrompt =
     'Anda adalah Senior Statistical Editor & Fact-Checker BPS Provinsi Lampung.\n' +
-    'Lakukan audit silang (cross-examination) secara ketat antara DRAF NASKAH SIARAN PERS di bawah ini dengan BERKAS PAPARAN BRS ASLI terlampir.\n\n' +
-    'KRITERIA AUDIT WAJIB (4 ASPEK):\n' +
-    '1. Presisi Numerik: Periksa seluruh angka desimal, persentase, indeks (IHK, NTP, IPM), volume produksi/ekspor-impor, dan nilai rupiah terhadap paparan asli.\n' +
-    '2. Satuan & Periode Pembanding: Pastikan ketepatan istilah month-to-month (m-to-m), year-on-year (y-on-y), cumulative-to-cumulative (c-to-c), dan q-to-q.\n' +
-    '3. Arah & Makna Tren: Pastikan inflasi vs deflasi, surplus vs defisit, kenaikan vs penurunan, serta posisi peringkat/perbandingan regional Sumatera tidak tertukar.\n' +
-    '4. Kepatuhan Gaya & Tata Naskah BPS: Tanpa kop surat/header berulang, tanpa tanda bintang markdown (* atau **), narasi jurnalistik mengalir tanpa bullet points mentah, dan wajib memuat kutipan langsung Kepala BPS Provinsi Lampung, Bapak Ahmadriswan Nasution.\n\n' +
+    'Lakukan audit silang (cross-examination) secara ketat antara DRAF NASKAH SIARAN PERS di bawah ini dengan BERKAS PAPARAN PPT BRS ASLI terlampir.\n\n' +
+    'KRITERIA AUDIT WAJIB:\n' +
+    '1. Presisi Seluruh Angka PPT vs Draf: Verifikasi seluruh angka desimal, persentase, indeks (IHK, NTP, IPM), nilai perdagangan/PDRB, jumlah penumpang, dan rincian subsektor/komoditas/kabupaten-kota terhadap paparan asli. Pastikan satuan (persen, persen poin, ribu ton, juta orang, US$... juta, Rp... triliun) dan periode (m-to-m, y-on-y, c-to-c, q-to-q) tepat.\n' +
+    '2. Format Angka Gaya Indonesia: Wajibkan pemisah ribuan menggunakan TANDA TITIK (contoh: 76.659, 76.103 penumpang, Rp12.327.000,-), BUKAN koma Inggris (76,659), sedangkan desimal memakai TANDA KOMA (contoh: 5,29 persen).\n' +
+    '3. Kepatuhan Pola Asli Multi-Segmen [SUBJUDUL]: Pastikan setiap indikator di paparan memiliki baris [SUBJUDUL] mandiri (tidak digabung menjadi satu judul payung), tanpa kalimat transisi antar-indikator ("Beralih ke...", "Sementara itu..."), tanpa dateline ("Bandar Lampung, ... —"), tanpa kutipan langsung Kepala BPS yang dikarang AI (kecuali tertulis eksplisit di PPT), tanpa markdown (* atau **), dan tanpa blok footer kontak ("Seluruh bahan tayang...", "Untuk informasi lebih lanjut...").\n\n' +
     'ATURAN EFISIENSI OUTPUT:\n' +
-    '- Jika seluruh 4 kriteria sudah akurat dan patuh, set "lolos_audit": true, "temuan_koreksi": [], dan "naskah_revisi": "" (kosongkan agar hemat token).\n' +
-    '- Jika ada kesalahan angka, satuan, arah tren, atau pelanggaran tata naskah, set "lolos_audit": false, tulis daftar kesalahan singkat pada "temuan_koreksi", dan tulis naskah perbaikan utuh dari judul hingga penutup pada "naskah_revisi" (tanpa kop surat dan tanpa markdown * atau **).\n\n' +
+    '- Jika seluruh kriteria sudah akurat dan patuh, set "lolos_audit": true, "temuan_koreksi": [], dan "naskah_revisi": "" (kosongkan agar hemat token).\n' +
+    '- Jika ada kesalahan angka, pemisah ribuan koma Inggris, [SUBJUDUL] terlewat/digabung, kalimat transisi, kutipan fiktif, atau pelanggaran tata naskah, set "lolos_audit": false, tulis daftar kesalahan singkat pada "temuan_koreksi", dan tulis naskah perbaikan utuh dari [SUBJUDUL] pertama hingga segmen terakhir pada "naskah_revisi".\n\n' +
     'Kembalikan HANYA JSON valid dengan skema persis:\n' +
     '{\n' +
     '  "lolos_audit": true,\n' +
@@ -324,35 +335,62 @@ function callGeminiForPressRelease(fileBase64, mimeType, benchmarkText, isGabung
     ? 'cakupan rilis strategis makro (PDRB, IPM, Ketenagakerjaan, KSA Padi & Jagung, Kemiskinan, dll)'
     : 'cakupan rilis rutin bulanan (Inflasi IHK, Ekspor-Impor, NTP, Pariwisata, Transportasi)';
 
+  const polaResmi = isGabungan
+    ? 'KERANGKA POLA ASLI RILIS GABUNGAN BPS PROVINSI LAMPUNG (5 SUB-JUDUL MANDIRI):\n' +
+      '1. [SUBJUDUL] Pertumbuhan Ekonomi Provinsi Lampung [Triwulan Tahun] Tumbuh ... Persen\n' +
+      '   - Rincian wajib: pertumbuhan y-on-y, q-to-q, dan c-to-c; nilai PDRB ADHB & ADHK (triliun rupiah); Top 3 lapangan usaha (peranan & pertumbuhan); komponen pengeluaran (PK-RT, PMTB, Pemerintah, Ekspor); serta peringkat pertumbuhan di Pulau Sumatera.\n' +
+      '2. [SUBJUDUL] Indeks Pembangunan Manusia (IPM) Provinsi Lampung [Tahun] Capai ...\n' +
+      '   - Rincian wajib: skor IPM & kenaikan poin; rincian 4 indikator penyusun (UHH, HLS, RLS, Pengeluaran Riil per Kapita); serta status spasial 15 kabupaten/kota (Sangat Tinggi vs Tinggi, tertinggi/terendah, pertumbuhan tertinggi/terendah).\n' +
+      '3. [SUBJUDUL] Luas Panen dan Produksi Padi Provinsi Lampung [Tahun] ...\n' +
+      '   - Rincian wajib: luas panen, produksi GKG, konversi beras, serta rincian dinamika Subround I, Subround II, dan Subround III.\n' +
+      '4. [SUBJUDUL] Produksi Jagung Provinsi Lampung [Tahun] ...\n' +
+      '   - Rincian wajib: luas panen, produksi JPK-KA 14%, serta rincian dinamika Subround I, Subround II, dan Subround III.\n' +
+      '5. [SUBJUDUL] Kondisi Ketenagakerjaan Provinsi Lampung [Bulan Tahun]: ...\n' +
+      '   - Rincian wajib: penduduk usia kerja, Angkatan Kerja, Bekerja, TPT, TPAK (perempuan vs laki-laki), sektor formal vs informal, pekerja penuh vs tidak penuh, serta komposisi tingkat pendidikan.\n'
+    : 'KERANGKA POLA ASLI RILIS RUTIN BPS PROVINSI LAMPUNG (5 SUB-JUDUL MANDIRI):\n' +
+      '1. [SUBJUDUL] Neraca Perdagangan Luar Negeri Lampung [Bulan Tahun] Catat Surplus/Defisit US$... Juta\n' +
+      '   - Rincian wajib: nilai ekspor/impor bulanan & kumulatif (y-on-y & c-to-c), surplus/defisit, % pelabuhan muat dalam vs luar Lampung, Top 3 negara tujuan/asal utama (nilai + pangsa % + komoditas utama), serta Top 3 komoditas ekspor/impor terbesar.\n' +
+      '2. [SUBJUDUL] Provinsi Lampung Alami Inflasi/Deflasi Bulanan ... Persen pada [Bulan Tahun]\n' +
+      '   - Rincian wajib: inflasi m-to-m, kumulatif (y-to-d/c-to-c), dan y-on-y; kelompok pengeluaran tertinggi & deflasi; Top 5 komoditas penyumbang & Top 5 komoditas penahan inflasi (m-to-m dan y-on-y beserta andilnya); serta perbandingan spasial kabupaten/kota (tertinggi & terendah).\n' +
+      '3. [SUBJUDUL] Nilai Tukar Petani Lampung [Bulan Tahun] Menguat/Menurun ke Angka ...\n' +
+      '   - Rincian wajib: angka indeks NTP, perubahan m-to-m, indeks It dan Ib, serta rincian seluruh 5 subsektor (NTPP, NTPH, NTPR, NTPT, NTNP).\n' +
+      '4. [SUBJUDUL] Perkembangan Pariwisata Lampung [Bulan Tahun]: TPK Hotel Bintang Tercatat ... Persen\n' +
+      '   - Rincian wajib: TPK hotel bintang & non-bintang beserta perubahan m-to-m dan y-on-y dalam satuan persen poin (serta RLMT/wisatawan jika ada di paparan).\n' +
+      '5. [SUBJUDUL] Trend Transportasi Lampung [Bulan Tahun]: ...\n' +
+      '   - WAJIB diikuti tepat 3 poin bernomor berawalan:\n' +
+      '     1. Angkutan Udara (Bandara Radin Inten II): ...\n' +
+      '     2. Angkutan Laut (Pelabuhan Bakauheni): ...\n' +
+      '     3. Angkutan Kereta Api (Stasiun Tanjung Karang): ...\n' +
+      '     lengkap dengan jumlah penumpang, m-to-m, dan y-on-y.\n';
+
   const systemPrompt =
-    'Anda adalah Public Relations Strategist dan Penulis Kehumasan profesional di BPS Provinsi Lampung.\n' +
-    'Tugas Anda membaca data materi paparan Berita Resmi Statistik (BRS) dengan ' + scope +
-    ', lalu mengubahnya menjadi Naskah Siaran Pers (Press Release) lengkap, komprehensif, dan utuh dari awal hingga paragraf penutup tanpa terpotong.\n\n' +
-    'ATURAN MUTLAK PENULISAN (SANGAT KETAT):\n' +
-    '1. DILARANG KERAS MENULIS ULANG KOP SURAT ATAU HEADER DOKUMEN! ' +
-    'Template resmi dokumen BRS Google Docs SUDAH MEMILIKI KOP SURAT RESMI LENGKAP (Logo BPS, Nama Instansi, tulisan SIARAN PERS, dan Nomor Surat otomatis). ' +
-    'Oleh karena itu, DILARANG KERAS menuliskan kembali kata/frasa seperti "SIARAN PERS", "BPS PROVINSI LAMPUNG", "BADAN PUSAT STATISTIK PROVINSI LAMPUNG", maupun "Nomor : ..." di awal teks maupun di badan teks.\n' +
-    '2. OUTPUT TEKS HARUS DIMULAI LANGSUNG DARI JUDUL BERITA pada baris paling pertama! ' +
-    'Jangan menyertakan awalan seperti "Judul:", "Headline:", tanda pagar (#), atau format tanda bintang (**). Langsung tuliskan judul berita yang memikat, formal, dan mencerminkan tema data utama.\n' +
-    '3. Baris kedua langsung merupakan Paragraf Pembuka (Lead Berita): Tempat, Tanggal rilis, dan temuan statistik paling krusial menggunakan prinsip Piramida Terbalik.\n' +
-    '4. Bentuk Narasi Jurnalistik Mengalir. DILARANG menggunakan bullet points mentah di badan berita.\n' +
-    '5. Presisi Angka & Konteks: masukkan seluruh indikator statistik dari materi paparan secara akurat dan natural.\n' +
-    '6. Wajib menyertakan kutipan langsung (direct quote) dari Kepala BPS Provinsi Lampung, Bapak Ahmadriswan Nasution.\n' +
-    '7. JANGAN GUNAKAN TANDA BINTANG MARKDOWN (* atau **).\n' +
-    '8. Pastikan naskah LENGKAP SAMPAI SELESAI, jangan memotong kalimat di tengah.\n\n' +
-    '--- DOKUMEN CONTOH BENCHMARK GAYA PENULISAN ---\n' +
-    (benchmarkText || 'Gunakan standar penulisan berita resmi BPS yang mengalir dan profesional.') +
-    '\n-----------------------------------------------\n\n';
+    'Anda adalah Public Relations Strategist dan Penulis Siaran Pers resmi BPS Provinsi Lampung untuk media massa.\n' +
+    'INSTRUKSI UTAMA (WAJIB DIPATUHI):\n' +
+    'Ubah dan sesuaikan kerangka Siaran Pers resmi BPS Provinsi Lampung dengan data terbaru dari bahan tayang PPT terlampir (' + scope + '). ' +
+    'Pertahankan 100% pola penulisan, struktur multi-segmen per indikator, gaya kalimat berita lugas-objektif, dan urutan rincian datanya seperti contoh rilis media resmi BPS Provinsi Lampung.\n\n' +
+    'LARANGAN PENYIMPANGAN POLA (SANGAT KETAT):\n' +
+    '1. DILARANG menggabungkan indikator-indikator ke dalam satu judul payung. Setiap indikator yang ada di PPT wajib berdiri sebagai segmen mandiri diawali prefiks [SUBJUDUL] (termasuk segmen pertama tepat di bawah nomor surat).\n' +
+    '2. DILARANG membuat kalimat transisi antar-indikator ("Beralih ke sektor...", "Sementara itu dari sisi..."). Setiap segmen langsung dibuka dengan subjek indikator atau "Badan Pusat Statistik (BPS) Provinsi Lampung melaporkan/mencatat...".\n' +
+    '3. DILARANG memakai dateline kota/tanggal ("Bandar Lampung, ... —").\n' +
+    '4. DILARANG mengarang kutipan langsung Kepala BPS Provinsi Lampung kecuali kutipan tersebut tertulis eksplisit di dalam file PPT.\n' +
+    '5. DILARANG menulis ulang kop surat ("SIARAN PERS", "BPS PROVINSI LAMPUNG", "Nomor : ...") dan DILARANG menulis blok footer kontak ("Seluruh bahan tayang...", "Untuk informasi lebih lanjut...").\n' +
+    '6. Gunakan format angka Indonesia: pemisah ribuan TANDA TITIK (contoh: 76.659, bukan 76,659) dan desimal TANDA KOMA (contoh: 5,29 persen). JANGAN gunakan tanda bintang markdown (* atau **) atau tanda pagar (#).\n' +
+    '7. Pastikan naskah LENGKAP sampai segmen terakhir tanpa meringkas atau memotong rincian data.\n\n' +
+    polaResmi + '\n' +
+    (benchmarkText
+      ? '--- REFERENSI TAMBAHAN GAYA BAHASA RILIS BPS LAMPUNG ---\n' + benchmarkText.slice(0, 4000) + '\n-------------------------------------------------------\n\n'
+      : '');
 
   updateAgentStatus('drafter', 'WORKING',
     'Tahap 1/2: Menyusun draf naskah BRS dari paparan...', '-');
 
   const stage1Parts = [
-    { text: systemPrompt + 'Berikut berkas bahan paparan rilis mentah terbaru. Ekstrak seluruh angka, grafik, tabel, dan indikator secara utuh:' },
+    { text: 'Susun Naskah Siaran Pers resmi BPS Provinsi Lampung berdasarkan berkas paparan BRS terlampir. Keluarkan HANYA naskah siaran pers yang dimulai langsung dari baris [SUBJUDUL] pertama, tanpa mengulang teks instruksi atau kerangka.' },
     { inlineData: { mimeType, data: fileBase64 } }
   ];
 
   const stage1 = geminiGenerateMultimodalWithFallback_(stage1Parts, {
+    systemInstruction: systemPrompt,
     temperature: 0.2,
     maxOutputTokens: 16384
   });
@@ -380,7 +418,13 @@ function callGeminiForPressRelease(fileBase64, mimeType, benchmarkText, isGabung
 
 function cleanBrsHeaderLines_(rawText) {
   if (!rawText) return '';
-  const lines = rawText.split('\n');
+  const rawStr = String(rawText);
+  const footerMatch = rawStr.match(/(?:^|\r?\n)\s*(?:seluruh\s+bahan\s+tayang|untuk\s+informasi\s+lebih\s+lanjut)\b/i);
+  const tanpaFooter = (footerMatch && footerMatch.index >= 250) ? rawStr.slice(0, footerMatch.index) : rawStr;
+  if (footerMatch && footerMatch.index >= 250) {
+    Logger.log('🧹 [cleanBrsHeaderLines] Memotong blok kontak penutup duplikat.');
+  }
+  const lines = tanpaFooter.split(/\r?\n/);
   const cleanedLines = [];
   let pastHeader = false;
 
@@ -392,6 +436,7 @@ function cleanBrsHeaderLines_(rawText) {
     if (/^(?:bps|badan\s+pusat\s+statistik)(?:\s+provinsi\s+lampung)?\s*(?:[-–:]\s*siaran\s+pers)?$/i.test(s)) return true;
     if (/^(?:nomor|no|no\.)\s*[:.]\s*.+$/i.test(s)) return true;
     if (/^(?:tanggal|rilis|embargo|untuk\s+diterbitkan(?:\s+segera)?)\s*[:.].*$/i.test(s)) return true;
+    if (/^(?:kerangka\s+pola\s+asli|instruksi\s+utama|larangan\s+penyimpangan|referensi\s+tambahan|dokumen\s+contoh\s+benchmark)\b/i.test(s)) return true;
 
     return false;
   };
@@ -417,7 +462,12 @@ function cleanBrsHeaderLines_(rawText) {
     }
   }
 
-  return cleanedLines.join('\n').trim();
+  const result = cleanedLines.join('\n').trim();
+  if (rawStr.trim().length >= 250 && result.length < 250) {
+    Logger.log('⚠️ [cleanBrsHeaderLines] Hasil pembersihan < 250 karakter, membatalkan pemotongan regex.');
+    return rawStr.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1').trim();
+  }
+  return result;
 }
 
 function createFormattedBrsDoc(folder, content, releaseName) {
@@ -440,47 +490,58 @@ function createFormattedBrsDoc(folder, content, releaseName) {
     }
   }
 
+  const lines = content.split(/\r?\n/);
+  let isFirstLine = true;
+  let insertIdx = targetParagraph ? body.getChildIndex(targetParagraph) : -1;
   if (targetParagraph) {
-    let insertIdx = body.getChildIndex(targetParagraph);
     targetParagraph.removeFromParent();
-
-    const lines = content.split('\n');
-    let isFirstLine = true;
-
-    for (let k = 0; k < lines.length; k++) {
-      const line = lines[k].trim();
-      const cleanLine = line
-        .replace(/\(\*([^*]+)\*\)/g, '($1)')
-        .replace(/\*\*([^*]+)\*\*/g, '$1')
-        .replace(/\*([^*]+)\*/g, '$1')
-        .replace(/[*_]/g, '')
-        .trim();
-
-      if (cleanLine.length === 0) continue;
-
-      let newElement;
-      if (isFirstLine) {
-        newElement = body.insertParagraph(insertIdx, cleanLine.replace(/#/g, '').trim());
-        const titleStyle = newElement.asParagraph().editAsText();
-        titleStyle.setFontFamily('Arial').setFontSize(14).setBold(true);
-        newElement.asParagraph().setSpacingBefore(6).setSpacingAfter(10);
-        isFirstLine = false;
-      } else if (line.startsWith('#')) {
-        newElement = body.insertParagraph(insertIdx, cleanLine.replace(/#/g, '').trim());
-        const textStyle = newElement.asParagraph().editAsText();
-        textStyle.setFontFamily('Arial').setFontSize(14).setBold(true);
-        newElement.asParagraph().setSpacingBefore(12).setSpacingAfter(4);
-      } else {
-        newElement = body.insertParagraph(insertIdx, cleanLine);
-        const bodyStyle = newElement.asParagraph().editAsText();
-        bodyStyle.setFontFamily('Arial').setFontSize(11).setBold(false);
-        newElement.asParagraph().setLineSpacing(1.15).setSpacingAfter(6);
-      }
-      insertIdx++;
-    }
   } else {
-    body.replaceText('{{KONTEN_UTAMA}}', content);
-    body.appendParagraph('\n' + content);
+    body.replaceText('\\{\\{KONTEN_UTAMA\\}\\}', '');
+  }
+
+  for (let k = 0; k < lines.length; k++) {
+    const rawLine = lines[k];
+    if (!rawLine.trim()) continue;
+
+    const line = rawLine.trim();
+    const isSubjudul = /^\[SUBJUDUL\]/i.test(line);
+    const cleanLine = line
+      .replace(/^\[SUBJUDUL\]\s*/i, '')
+      .replace(/\(\*([^*]+)\*\)/g, '($1)')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/[*_]/g, '')
+      .trim();
+
+    if (!cleanLine) continue;
+
+    const p = insertIdx >= 0
+      ? body.insertParagraph(insertIdx++, cleanLine)
+      : body.appendParagraph(cleanLine);
+
+    if (isSubjudul || isFirstLine) {
+      const titleText = cleanLine.replace(/#/g, '').trim();
+      if (titleText !== cleanLine) p.setText(titleText);
+      p.editAsText().setFontFamily('Arial').setFontSize(isFirstLine ? 14 : 12).setBold(true);
+      p.setSpacingBefore(isFirstLine ? 6 : 12).setSpacingAfter(6);
+      isFirstLine = false;
+    } else if (line.startsWith('#')) {
+      const headText = cleanLine.replace(/#/g, '').trim();
+      if (headText !== cleanLine) p.setText(headText);
+      p.editAsText().setFontFamily('Arial').setFontSize(12).setBold(true);
+      p.setSpacingBefore(12).setSpacingAfter(4);
+    } else {
+      const textEl = p.editAsText();
+      textEl.setFontFamily('Arial').setFontSize(11).setBold(false);
+      const transportMatch = cleanLine.match(/^([123]\.\s+Angkutan\s+(?:Udara|Laut|Kereta\s+Api)[^:]*:)/i);
+      if (transportMatch) {
+        const colonIdx = transportMatch[1].length - 1;
+        if (colonIdx >= 0) {
+          textEl.setBold(0, colonIdx, true);
+        }
+      }
+      p.setLineSpacing(1.15).setSpacingAfter(6);
+    }
   }
 
   doc.saveAndClose();
@@ -490,7 +551,7 @@ function createFormattedBrsDoc(folder, content, releaseName) {
 function parseNarrativeForWallPreview(rawNarrative, fallbackFileName) {
   const cleaned = cleanBrsHeaderLines_(rawNarrative);
   const lines = cleaned.split('\n')
-    .map(l => l.replace(/\(\*([^*]+)\*\)/g, '($1)').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1').replace(/^[#]+\s*/, '').replace(/[*_]/g, '').trim())
+    .map(l => l.replace(/^\[SUBJUDUL\]\s*/i, '').replace(/\(\*([^*]+)\*\)/g, '($1)').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1').replace(/^[#]+\s*/, '').replace(/[*_]/g, '').trim())
     .filter(l => l.length > 0);
 
   if (lines.length === 0) {

@@ -1,0 +1,460 @@
+{
+ "_petunjuk": "Berkas ini boleh diubah. Setelah mengubah, jalankan ulang skill untuk periode yang diinginkan.",
+ "instansi": "BPS Provinsi Lampung",
+ "unit": "Tim Humas BPS Provinsi Lampung",
+ "kata_kunci": [
+  "BPS Provinsi Lampung",
+  "BPS Lampung",
+  "Badan Pusat Statistik Provinsi Lampung"
+ ],
+ "pola_wajib": "(?:\\bBPS\\b|Badan Pusat Statistik)(?:\\s*\\(\\s*BPS\\s*\\))?\\s*,?\\s*(?:Provinsi\\s+|Prov\\.?\\s+)?Lampung\\b(?!\\s+(?:Selatan|Tengah|Utara|Timur|Barat)\\b)",
+ "_pola_wajib": "Isi atau judul berita harus memuat pola ini. BPS kabupaten (mis. BPS Lampung Selatan) sengaja tidak cocok.",
+ "kueri_tambahan": [
+  "BPS inflasi Lampung",
+  "BPS kemiskinan Lampung",
+  "BPS pertumbuhan ekonomi Lampung",
+  "BPS ekspor impor Lampung",
+  "BPS nilai tukar petani Lampung",
+  "BPS pengangguran Lampung",
+  "BPS pariwisata Lampung",
+  "BPS padi produksi Lampung",
+  "BPS sensus survei Lampung",
+  "Kepala BPS Lampung",
+  "petugas BPS Lampung"
+ ],
+ "lokus": "lampung|tubaba|tulang ?bawang|way ?kanan|pesawaran|pringsewu|tanggamus|mesuji|pesisir barat|\\bmetro\\b",
+ "wilayah": [
+  "Tingkat Provinsi",
+  "Bandar Lampung",
+  "Metro",
+  "Lampung Barat",
+  "Lampung Selatan",
+  "Lampung Tengah",
+  "Lampung Timur",
+  "Lampung Utara",
+  "Mesuji",
+  "Pesawaran",
+  "Pesisir Barat",
+  "Pringsewu",
+  "Tanggamus",
+  "Tulang Bawang",
+  "Tulang Bawang Barat",
+  "Way Kanan"
+ ],
+ "nama_pejabat_benar": {
+  "Kepala BPS Provinsi Lampung": "Ahmadriswan Nasution"
+ },
+ "tier_bawaan": "Tier 3",
+ "media": {
+  "analisis.co.id": {
+   "nama": "Analisis",
+   "tier": "Tier 3"
+  },
+  "antaranews.com": {
+   "nama": "ANTARA News",
+   "tier": "Tier 1"
+  },
+  "be1lampung.com": {
+   "nama": "BE1 Lampung",
+   "tier": "Tier 3"
+  },
+  "betiklampung.com": {
+   "nama": "Betik Lampung",
+   "tier": "Tier 3"
+  },
+  "biroadpim.lampungprov.go.id": {
+   "nama": "Pemprov Lampung (Biro Adpim)",
+   "tier": "Kanal pemerintah"
+  },
+  "biz.kompas.com": {
+   "nama": "Kompas.com",
+   "tier": "Tier 1"
+  },
+  "bongkarpost.co.id": {
+   "nama": "Bongkar Post",
+   "tier": "Tier 3"
+  },
+  "clickinfo.co.id": {
+   "nama": "Clickinfo",
+   "tier": "Tier 3"
+  },
+  "deklarasinews.com": {
+   "nama": "Deklarasi News",
+   "tier": "Tier 3"
+  },
+  "detik.com": {
+   "nama": "detikcom",
+   "tier": "Tier 1"
+  },
+  "dinamik.id": {
+   "nama": "Dinamik",
+   "tier": "Tier 3"
+  },
+  "diskominfotik.lampungprov.go.id": {
+   "nama": "Pemprov Lampung (Diskominfotik)",
+   "tier": "Kanal pemerintah"
+  },
+  "ekonomi.republika.co.id": {
+   "nama": "Republika",
+   "tier": "Tier 1"
+  },
+  "fajarsumatera.co.id": {
+   "nama": "Fajar Sumatera",
+   "tier": "Tier 2"
+  },
+  "gentamerah.com": {
+   "nama": "Genta Merah",
+   "tier": "Tier 3"
+  },
+  "gerbangpatriot.com": {
+   "nama": "Gerbang Patriot",
+   "tier": "Tier 3"
+  },
+  "haluanlampung.com": {
+   "nama": "Haluan Lampung",
+   "tier": "Tier 2"
+  },
+  "hanuang.com": {
+   "nama": "Hanuang",
+   "tier": "Tier 3"
+  },
+  "harianmomentum.com": {
+   "nama": "Harian Momentum",
+   "tier": "Tier 2"
+  },
+  "harianpilar.com": {
+   "nama": "Harian Pilar",
+   "tier": "Tier 2"
+  },
+  "idnnewspublish.com": {
+   "nama": "IDN News Publish",
+   "tier": "Tier 3"
+  },
+  "info.metrokota.go.id": {
+   "nama": "Pemkot Metro",
+   "tier": "Kanal pemerintah"
+  },
+  "infopengawaskorupsi.my.id": {
+   "nama": "Info Pengawas Korupsi",
+   "tier": "Tier 3"
+  },
+  "inilampung.com": {
+   "nama": "Ini Lampung",
+   "tier": "Tier 3"
+  },
+  "inspiratif.co.id": {
+   "nama": "Inspiratif",
+   "tier": "Tier 3"
+  },
+  "intailampung.com": {
+   "nama": "Intai Lampung",
+   "tier": "Tier 3"
+  },
+  "jakartaterkini.id": {
+   "nama": "Jakarta Terkini",
+   "tier": "Tier 3"
+  },
+  "kakinews.id": {
+   "nama": "Kaki News",
+   "tier": "Tier 3"
+  },
+  "kliklampung.com": {
+   "nama": "Klik Lampung",
+   "tier": "Tier 3"
+  },
+  "krakatau.id": {
+   "nama": "Krakatau.id",
+   "tier": "Tier 3"
+  },
+  "krakatoa.id": {
+   "nama": "Krakatoa.id",
+   "tier": "Tier 3"
+  },
+  "kupastuntas.co": {
+   "nama": "Kupas Tuntas",
+   "tier": "Tier 2"
+  },
+  "lampost.co": {
+   "nama": "Lampung Post (Lampost)",
+   "tier": "Tier 2"
+  },
+  "lampung.antaranews.com": {
+   "nama": "ANTARA News Lampung",
+   "tier": "Tier 1"
+  },
+  "lampung.idntimes.com": {
+   "nama": "IDN Times Lampung",
+   "tier": "Tier 1"
+  },
+  "lampung.nu.or.id": {
+   "nama": "NU Online Lampung",
+   "tier": "Tier 2"
+  },
+  "lampung.rilis.id": {
+   "nama": "Rilis.id Lampung",
+   "tier": "Tier 2"
+  },
+  "lampung.suara.com": {
+   "nama": "Suara Lampung",
+   "tier": "Tier 1"
+  },
+  "lampung.tribunnews.com": {
+   "nama": "Tribun Lampung",
+   "tier": "Tier 1"
+  },
+  "lampung1.com": {
+   "nama": "Lampung1",
+   "tier": "Tier 3"
+  },
+  "lampungbarometer.id": {
+   "nama": "Lampung Barometer",
+   "tier": "Tier 3"
+  },
+  "lampungcorner.com": {
+   "nama": "Lampung Corner",
+   "tier": "Tier 3"
+  },
+  "lampungmediaonline.com": {
+   "nama": "Lampung Media Online",
+   "tier": "Tier 3"
+  },
+  "lampungpro.co": {
+   "nama": "Lampungpro",
+   "tier": "Tier 3"
+  },
+  "lampungraya.id": {
+   "nama": "Lampung Raya",
+   "tier": "Tier 3"
+  },
+  "lampungselatankab.go.id": {
+   "nama": "Pemkab Lampung Selatan",
+   "tier": "Kanal pemerintah"
+  },
+  "lampungtimurkab.go.id": {
+   "nama": "Pemkab Lampung Timur",
+   "tier": "Kanal pemerintah"
+  },
+  "lampungtoday.com": {
+   "nama": "Lampung Today",
+   "tier": "Tier 3"
+  },
+  "lampungvisual.com": {
+   "nama": "Lampung Visual",
+   "tier": "Tier 3"
+  },
+  "lampungway.com": {
+   "nama": "Lampung Way",
+   "tier": "Tier 3"
+  },
+  "lensapost.co": {
+   "nama": "Lensa Post",
+   "tier": "Tier 3"
+  },
+  "lintaslampung.com": {
+   "nama": "Lintas Lampung",
+   "tier": "Tier 3"
+  },
+  "liputanglobal-news.com": {
+   "nama": "Liputan Global News",
+   "tier": "Tier 3"
+  },
+  "medialampung.disway.id": {
+   "nama": "Media Lampung",
+   "tier": "Tier 2"
+  },
+  "medianasional.id": {
+   "nama": "Media Nasional",
+   "tier": "Tier 3"
+  },
+  "medinaslampungnews.co.id": {
+   "nama": "Medinas Lampung News",
+   "tier": "Tier 3"
+  },
+  "menaramercusuar.my.id": {
+   "nama": "Menara Mercusuar",
+   "tier": "Tier 3"
+  },
+  "monologis.id": {
+   "nama": "Monologis",
+   "tier": "Tier 3"
+  },
+  "news.detik.com": {
+   "nama": "detikcom",
+   "tier": "Tier 1"
+  },
+  "newslampungterkini.com": {
+   "nama": "News Lampung Terkini",
+   "tier": "Tier 3"
+  },
+  "nuansalampung.com": {
+   "nama": "Nuansa Lampung",
+   "tier": "Tier 3"
+  },
+  "onetime.id": {
+   "nama": "Onetime",
+   "tier": "Tier 3"
+  },
+  "pelitaekspres.com": {
+   "nama": "Pelita Ekspres",
+   "tier": "Tier 3"
+  },
+  "pesisirbaratkab.go.id": {
+   "nama": "Pemkab Pesisir Barat",
+   "tier": "Kanal pemerintah"
+  },
+  "pikiranlampung.com": {
+   "nama": "Pikiran Lampung",
+   "tier": "Tier 3"
+  },
+  "potensinews.id": {
+   "nama": "Potensi News",
+   "tier": "Tier 3"
+  },
+  "radarlampung.disway.id": {
+   "nama": "Radar Lampung",
+   "tier": "Tier 2"
+  },
+  "radartv.disway.id": {
+   "nama": "Radar TV Lampung",
+   "tier": "Tier 2"
+  },
+  "rmollampung.id": {
+   "nama": "RMOL Lampung",
+   "tier": "Tier 2"
+  },
+  "rri.co.id": {
+   "nama": "RRI",
+   "tier": "Tier 1"
+  },
+  "saylampung.id": {
+   "nama": "Say Lampung",
+   "tier": "Tier 3"
+  },
+  "senator.id": {
+   "nama": "Senator",
+   "tier": "Tier 3"
+  },
+  "sinarlampung.co": {
+   "nama": "Sinar Lampung",
+   "tier": "Tier 3"
+  },
+  "suaramedianews.com": {
+   "nama": "Suara Media News",
+   "tier": "Tier 3"
+  },
+  "suarapemerintah.id": {
+   "nama": "Suara Pemerintah",
+   "tier": "Tier 3"
+  },
+  "sumaterapost.co": {
+   "nama": "Sumatera Post",
+   "tier": "Tier 3"
+  },
+  "sundalanews.com": {
+   "nama": "Sundala News",
+   "tier": "Tier 3"
+  },
+  "swanara.com": {
+   "nama": "Swanara",
+   "tier": "Tier 3"
+  },
+  "teraslampung.com": {
+   "nama": "Teras Lampung",
+   "tier": "Tier 3"
+  },
+  "translampung.id": {
+   "nama": "Trans Lampung",
+   "tier": "Tier 2"
+  },
+  "tribratanews.lampung.polri.go.id": {
+   "nama": "Polda Lampung (Tribratanews)",
+   "tier": "Kanal pemerintah"
+  },
+  "tribunchannel.com": {
+   "nama": "Tribun Channel",
+   "tier": "Tier 3"
+  },
+  "veritasnews.id": {
+   "nama": "Veritas News",
+   "tier": "Tier 3"
+  },
+  "voxlampung.com": {
+   "nama": "Vox Lampung",
+   "tier": "Tier 3"
+  },
+  "wartalampung.id": {
+   "nama": "Warta Lampung",
+   "tier": "Tier 3"
+  },
+  "wartapembaruan.co.id": {
+   "nama": "Warta Pembaruan",
+   "tier": "Tier 3"
+  },
+  "wawainews.id": {
+   "nama": "Wawai News",
+   "tier": "Tier 3"
+  },
+  "liputan6.com": {
+   "nama": "Liputan6.com",
+   "tier": "Tier 1"
+  },
+  "lampung77.com": {
+   "nama": "Lampung77",
+   "tier": "Tier 3"
+  },
+  "publikasilampung.id": {
+   "nama": "Publikasi Lampung",
+   "tier": "Tier 3"
+  },
+  "nwonline.or.id": {
+   "nama": "News Online (nwonline.or.id)",
+   "tier": "Tier 3"
+  },
+  "radarcom.id": {
+   "nama": "Radarcom.id",
+   "tier": "Tier 3"
+  },
+  "radartvnews.com": {
+   "nama": "Radar TV News",
+   "tier": "Tier 2"
+  },
+  "lampungprov.go.id": {
+   "nama": "Pemerintah Provinsi Lampung",
+   "tier": "Kanal pemerintah"
+  }
+ },
+ "pencarian_situs": {
+  "lampung.antaranews.com": "https://lampung.antaranews.com/search?q={q}",
+  "antaranews.com": "https://www.antaranews.com/search?q={q}",
+  "detik.com": "https://www.detik.com/search/searchall?query={q}"
+ },
+ "pesan_utama": [
+  "Data BPS berkualitas dan dapat dipercaya",
+  "Data dipakai sebagai dasar kebijakan",
+  "Data responden dirahasiakan"
+ ],
+ "tema": [
+  "Rilis statistik",
+  "Pembinaan statistik sektoral",
+  "Sensus & survei",
+  "Kerja sama & kelembagaan",
+  "Kegiatan & SDM",
+  "Layanan data",
+  "Isu kritis"
+ ],
+ "pola_tautan": {
+  "rmollampung.id": "https://rmollampung.id/{slug}",
+  "lampungprov.go.id": "https://lampungprov.go.id/detail-post/{slug}",
+  "biroadpim.lampungprov.go.id": "https://lampungprov.go.id/detail-post/{slug}",
+  "diskominfotik.lampungprov.go.id": "https://diskominfotik.lampungprov.go.id/detail-post/{slug}"
+ },
+ "umpan_blogger": [
+  "www.pikiranlampung.com"
+ ],
+ "halaman_topik": [
+  "https://lampung.antaranews.com/search?q=BPS+Lampung&page={n}",
+  "https://rri.co.id/tag/bps-lampung?page={n}",
+  "https://rri.co.id/tag/bps-provinsi-lampung?page={n}",
+  "https://rri.co.id/tag/ntp-lampung?page={n}"
+ ]
+}

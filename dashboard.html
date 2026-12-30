@@ -4570,13 +4570,25 @@ tdTitle.appendChild(titleWrap);
             }
         }
 
+        // Server mengirim daftar sebagai satu teks: talking points dipisah ' | ', tautan dipisah baris baru.
+        function toIssueList_(value, separator) {
+            const parts = Array.isArray(value) ? value : String(value || '').split(separator);
+            return parts.map(part => String(part || '').trim()).filter(Boolean);
+        }
+
         function renderIssueClusters(clusters, updatedAt) {
             const container = document.getElementById('issueClustersContainer');
             const overallBadge = document.getElementById('issueRadarOverallBadge');
             const updatedEl = document.getElementById('issueRadarUpdatedAt');
             if (!container) return;
 
-            const list = Array.isArray(clusters) ? clusters.slice().sort((a, b) => (Number(b.skor_krisis) || 0) - (Number(a.skor_krisis) || 0)) : [];
+            const list = (Array.isArray(clusters) ? clusters : [])
+                .map(c => ({
+                    ...c,
+                    talking_points: toIssueList_(c.talking_points, ' | '),
+                    daftar_link: toIssueList_(c.daftar_link, '\n')
+                }))
+                .sort((a, b) => (Number(b.skor_krisis) || 0) - (Number(a.skor_krisis) || 0));
             cachedIssueClusters = list;
 
             if (updatedEl) {
