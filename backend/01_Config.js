@@ -300,6 +300,8 @@ const CONFIG = {
   MODEL: 'gemini-4-hydrogen',
   GEMINI_MODEL: 'gemini-4-hydrogen',
   GEMINI_FALLBACK_MODELS: ['gemini-4-hydrogen', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'],
+  // Penilaian berita: model ringan lebih dulu karena jumlahnya ratusan; berikutnya cadangan.
+  ANALYSIS_MODELS: ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'],
   AGENTIC: {
     BRS_SELF_REFLECTION_ENABLED: true,
     BRS_MAX_REFLECTION_PASSES: 1,

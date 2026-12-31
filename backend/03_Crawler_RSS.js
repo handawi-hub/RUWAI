@@ -308,22 +308,26 @@ function jalankanCrawler_(ss, startMs, opt) {
         (Date.now() - startMs) < CONFIG.MAX_RUNTIME_MS;
 
       if (boleh) {
-        percobaan++;
-        if (percobaan === 1 || percobaan % 5 === 0) {
-          updateAgentStatus('crawler', 'WORKING',
-            `Menganalisis (${percobaan}/${Math.min(CONFIG.MAX_ANALYSIS_PER_RUN, dipilih.length)}): ${c.title.substring(0, 50)}...`,
-            ss.getUrl());
+        // Tanpa waktu untuk membaca isi, berita dibiarkan mengantre daripada dinilai dari judulnya saja.
+        const bahan = siapkanBahanAnalisis_(stripMediaSuffix_(c.title, c.media), c.link, c.descPlain, startMs + BATAS_BACA_ARTIKEL_MS);
+        if (bahan) {
+          percobaan++;
+          if (percobaan === 1 || percobaan % 5 === 0) {
+            updateAgentStatus('crawler', 'WORKING',
+              `Menganalisis (${percobaan}/${Math.min(CONFIG.MAX_ANALYSIS_PER_RUN, dipilih.length)}): ${c.title.substring(0, 50)}...`,
+              ss.getUrl());
+          }
+          const r = analisisGemini_(c.title, bahan.isi, c.media, c.kanal, bahan.hanyaJudul, startMs + BATAS_BACA_ARTIKEL_MS);
+          if (r.ok) {
+            analisis = bahan.tanda + '\n' + r.text;
+            berhasil++;
+            gagalBeruntun = 0;
+          } else {
+            gagalBeruntun++;
+            Logger.log('⚠️ Analisis Gemini gagal: ' + r.error);
+          }
+          Utilities.sleep(CONFIG.SLEEP_BETWEEN_CALLS_MS);
         }
-        const r = analisisGemini_(c.title, c.descPlain, c.media, c.kanal);
-        if (r.ok) {
-          analisis = r.text;
-          berhasil++;
-          gagalBeruntun = 0;
-        } else {
-          gagalBeruntun++;
-          Logger.log('⚠️ Analisis Gemini gagal: ' + r.error);
-        }
-        Utilities.sleep(CONFIG.SLEEP_BETWEEN_CALLS_MS);
       }
 
       newRows.push({
@@ -395,7 +399,8 @@ function prosesAntreanAnalisis() {
     updateAgentStatus('crawler', 'WORKING', `Menganalisis antrean (${antre.length} berita)...`, ss.getUrl());
 
     const selesai = new Set();
-    let berhasil = 0, gagalBeruntun = 0, adaGagal = false;
+    const jawabanRusak = [];
+    let berhasil = 0, dikembalikan = 0, gagalBeruntun = 0;
 
     for (let k = 0; k < antre.length && k < CONFIG.MAX_ANALYSIS_PER_QUEUE_RUN; k++) {
       if (gagalBeruntun >= CONFIG.MAX_GEMINI_FAIL_BERUNTUN || Date.now() - startMs > CONFIG.MAX_RUNTIME_MS) break;
@@ -405,36 +410,49 @@ function prosesAntreanAnalisis() {
       const media = String(rows[idx][2] || '');
       const kanalAntre = ambilKanalDariAnalisis_(rows[idx][4]);
       const prefix = ambilPrefixAnalisis_(rows[idx][4], kanalAntre);
-      const r = analisisGemini_(stripMediaSuffix_(judul, media), judul, media, kanalAntre);
+      const judulBersih = stripMediaSuffix_(judul, media);
+      const bahan = siapkanBahanAnalisis_(judulBersih, rows[idx][3], '', startMs + BATAS_BACA_ARTIKEL_MS);
+      if (!bahan) {
+        if (Date.now() - startMs >= BATAS_BACA_ARTIKEL_MS) break; // sisanya dibaca pada putaran berikutnya
+        continue;
+      }
+      const r = analisisGemini_(judulBersih, bahan.isi, media, kanalAntre, bahan.hanyaJudul, startMs + BATAS_BACA_ARTIKEL_MS);
       if (r.ok) {
-        sheet.getRange(idx + 2, 5).setValue(prefix + r.text);
+        sheet.getRange(idx + 2, 5).setValue(prefix + bahan.tanda + '\n' + r.text);
         selesai.add(idx);
         berhasil++;
         gagalBeruntun = 0;
       } else {
         gagalBeruntun++;
-        adaGagal = true;
         Logger.log('⚠️ Antrean: analisis gagal (' + r.error + ') untuk: ' + judul);
+        if (r.semuaDitolak) {
+          Logger.log('⏸️ Semua model Gemini menolak. Sisa antrean dicoba lagi pada putaran berikutnya.');
+          break;
+        }
+        if (r.jawabanRusak) jawabanRusak.push(idx);
+        // Jawaban AI yang rusak pada baris antre ulang: kembalikan penilaian lama agar antrean tidak macet.
+        const lama = isAntreUlang_(rows[idx][4]) ? ambilBadanAnalisis_(rows[idx][4]) : '';
+        if (lama && r.jawabanRusak) {
+          sheet.getRange(idx + 2, 5).setValue(prefix + lama);
+          selesai.add(idx);
+          dikembalikan++;
+        }
       }
       Utilities.sleep(CONFIG.SLEEP_BETWEEN_CALLS_MS);
     }
 
     let template = 0;
-    if (adaGagal) {
-      const sekarang = new Date();
-      for (let k = 0; k < antre.length; k++) {
-        const idx = antre[k];
-        if (selesai.has(idx)) continue;
-        const umurHari = (sekarang - parseDateCustom(rows[idx][0])) / 86400000;
-        if (umurHari > CONFIG.FALLBACK_SETELAH_HARI) {
-          const kanalAntre = ambilKanalDariAnalisis_(rows[idx][4]);
-          const prefix = ambilPrefixAnalisis_(rows[idx][4], kanalAntre);
-          sheet.getRange(idx + 2, 5).setValue(prefix + fallbackAnalisis_(String(rows[idx][1] || ''), kanalAntre));
-          selesai.add(idx);
-          template++;
-        }
-      }
-    }
+    // Template hanya untuk berita yang sudah dicoba dan jawabannya rusak. Gangguan kuota atau
+    // server tidak menghapus berita dari antrean.
+    jawabanRusak.forEach(idx => {
+      if (selesai.has(idx) || isAntreUlang_(rows[idx][4])) return;
+      const umurHari = (Date.now() - parseDateCustom(rows[idx][0])) / 86400000;
+      if (umurHari <= CONFIG.FALLBACK_SETELAH_HARI) return;
+      const kanalAntre = ambilKanalDariAnalisis_(rows[idx][4]);
+      sheet.getRange(idx + 2, 5).setValue(ambilPrefixAnalisis_(rows[idx][4], kanalAntre) + fallbackAnalisis_(String(rows[idx][1] || ''), kanalAntre));
+      selesai.add(idx);
+      template++;
+    });
 
     // Autonomous Self-Cleaning pasca-analisis AI
     if (berhasil > 0) {
@@ -442,7 +460,7 @@ function prosesAntreanAnalisis() {
     }
 
     const sisa = antre.length - selesai.size;
-    Logger.log(`✅ Antrean | berhasil: ${berhasil} | template: ${template} | sisa: ${sisa}`);
+    Logger.log(`✅ Antrean | berhasil: ${berhasil} | template: ${template} | dikembalikan ke penilaian lama: ${dikembalikan} | sisa: ${sisa}`);
     updateAgentStatus('crawler', 'DONE',
       `Antrean analisis: ${berhasil} selesai${template ? `, ${template} template` : ''}, sisa ${sisa}.`, ss.getUrl());
     return berhasil;
@@ -471,8 +489,82 @@ function susunSelAnalisis_(analisis, relevansi, kanal, media, link) {
 function ambilPrefixAnalisis_(selAnalisis, kanalDefault) {
   const s = String(selAnalisis || '');
   const k = ambilKanalDariAnalisis_(s) || kanalDefault || KANAL_BPS;
-  const mRel = s.match(/^RELEVANSI:[^\n]*/m);
-  return '[KANAL: ' + k + ']\n' + (mRel ? mRel[0] + '\n' : '');
+  const mTier = s.match(/\[TIER:[^\]\n]*\]/i);
+  const mRel = s.match(/(?:^|\])[ \t]*(RELEVANSI:[^\n]*)/m);
+  return '[KANAL: ' + k + ']' + (mTier ? ' ' + mTier[0] : '') + '\n' + (mRel ? mRel[1] + '\n' : '');
+}
+
+function isAntreUlang_(selAnalisis) {
+  return String(selAnalisis || '').indexOf(TANDA_ANTRE_ULANG) !== -1;
+}
+
+// ---------- Antre ulang penilaian lama (manual) ----------
+const TANDA_ANTRE_ULANG = 'MENUNGGU ANALISIS (antre ulang)'; // wajib memuat PENDING_TAG
+
+/** Teks analisis tanpa tag KANAL/TIER, baris RELEVANSI, dan penanda antre ulang. */
+function ambilBadanAnalisis_(selAnalisis) {
+  return String(selAnalisis || '')
+    .replace(/^\s*(?:\[(?:KANAL|TIER):[^\]\n]*\]\s*)*/i, '')
+    .replace(/^RELEVANSI:[^\n]*(?:\n|$)/i, '')
+    .replace('\u23F3 ' + TANDA_ANTRE_ULANG, '')
+    .trim();
+}
+
+function alasanAntreUlang_(selAnalisis) {
+  const s = String(selAnalisis || '');
+  if (s.indexOf(PENDING_TAG) !== -1) return ''; // sudah mengantre
+  if (s.indexOf('[Template otomatis') !== -1) return 'template';
+  if (!/(?:^|\])\s*PERAN_BPS:\s*\[?\s*(?:Subjek|Rilis data|Sepintas)/im.test(s)) return 'tanpa PERAN_BPS';
+  // Penilaian versi lama hanya membaca judul dan belum mencatat dasar penilaiannya.
+  if (!/(?:^|\])\s*DASAR_PENILAIAN:/im.test(s)) return 'tanpa DASAR_PENILAIAN';
+  const aturan = s.match(/(?:^|\])\s*ATURAN_PENILAIAN:\s*(\d+)/im);
+  if (!aturan || Number(aturan[1]) < VERSI_ATURAN_PENILAIAN) return 'aturan lama';
+  return '';
+}
+
+/** Jalankan ini lebih dulu: hanya menampilkan daftar di log, sheet tidak diubah. */
+function pratinjauAntreUlang() { return antreUlangAnalisis_(true); }
+/** Mengantrekan ulang baris; penilaian lama tetap tersimpan di sel sampai penilaian baru berhasil. */
+function jalankanAntreUlang() { return antreUlangAnalisis_(false); }
+
+function antreUlangAnalisis_(dryRun) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    Logger.log('⏭️ Antre ulang dilewati: proses lain berjalan.');
+    return 0;
+  }
+  try {
+    const sheet = getTargetSheet(getTargetSpreadsheet_());
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return 0;
+
+    const rows = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
+    const kolom = rows.map(r => [r[4]]);
+    const jumlah = { 'template': 0, 'tanpa PERAN_BPS': 0, 'tanpa DASAR_PENILAIAN': 0, 'aturan lama': 0 };
+    let total = 0;
+
+    rows.forEach((r, i) => {
+      if (!String(r[1] || '').trim()) return;
+      const alasan = alasanAntreUlang_(r[4]);
+      if (!alasan) return;
+      jumlah[alasan]++;
+      total++;
+      if (dryRun) Logger.log(`   - baris ${i + 2} [${alasan}] ${r[1]} | ${r[2]}`);
+      const lama = ambilBadanAnalisis_(r[4]);
+      kolom[i][0] = ambilPrefixAnalisis_(r[4]) + '\u23F3 ' + TANDA_ANTRE_ULANG + (lama ? '\n' + lama : '');
+    });
+
+    if (!dryRun && total > 0) {
+      sheet.getRange(2, 5, kolom.length, 1).setValues(kolom);
+      SpreadsheetApp.flush();
+    }
+    Logger.log(`${dryRun ? '🔍 PRATINJAU (sheet tidak diubah)' : '🔁 ANTRE ULANG'}: ${total} dari ${rows.length} baris | ` +
+      `template: ${jumlah['template']} | tanpa PERAN_BPS: ${jumlah['tanpa PERAN_BPS']} | tanpa DASAR_PENILAIAN: ${jumlah['tanpa DASAR_PENILAIAN']} | aturan lama: ${jumlah['aturan lama']} | ` +
+      `perlu sedikitnya ${Math.ceil(total / CONFIG.MAX_ANALYSIS_PER_QUEUE_RUN)} putaran antrean.`);
+    return total;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ---------- Daftar sumber ----------
@@ -703,6 +795,252 @@ function parseItem_(item, mediaOverride) {
   };
 }
 
+// ---------- Pembacaan isi artikel (menghormati robots.txt) ----------
+const UA_RUWAI = 'Mozilla/5.0 (compatible; RUWAI-BPS-Lampung/7.3.0)';
+// Artikel tidak lagi dibuka setelah detik ke-200, agar sisa proses selesai sebelum batas 6 menit Apps Script.
+const BATAS_BACA_ARTIKEL_MS = 200000;
+const MAKS_ISI_ARTIKEL = 6000;
+const MIN_ISI_ARTIKEL = 300;
+// Aturan untuk umum (*), untuk RUWAI, dan untuk alat AI sama-sama dipatuhi karena isi berita dibaca Gemini.
+const AGEN_ROBOTS = ['*', 'ruwai', 'ruwai-bps-lampung', 'google-apps-script', 'google-extended', 'chatgpt-user', 'claude-user'];
+// Larangan tertulis di halaman, misalnya catatan kaki ANTARA ("Dilarang keras mengambil konten ... untuk AI").
+const POLA_LARANGAN_AI = /\b(?:dilarang|tidak\s+diizinkan|tidak\s+diperbolehkan)\b[^.]{0,120}\b(?:mengambil\s+konten|crawling|scraping|pengindeksan)\b[^.]{0,120}\b(?:AI|kecerdasan\s+(?:buatan|artifisial))\b/i;
+// Judul bagian setelah berita selesai; blok sesudahnya adalah berita lain atau kolom komentar.
+const POLA_AKHIR_ARTIKEL = /^(?:(?:berita|artikel|postingan|pos)\s+(?:terkait|lainnya|terkini|terbaru|populer)|related\b|you\s+may\s+also|tinggalkan\s+balasan|leave\s+a\s+(?:reply|comment)|kirimkan\s+ini\s+lewat|post\s+views|rekomendasi\s+(?:berita|untuk))/i;
+const ROBOTS_MEMORI_ = {};
+const AKSES_HOST_ = {};
+
+function parseRobots_(teks) {
+  const hasil = { aturan: [], jeda: 0 };
+  let agen = [], sebelumnya = '';
+  String(teks || '').split(/\r?\n/).forEach(baris => {
+    const m = baris.replace(/#.*$/, '').match(/^\s*([a-z-]+)\s*:\s*(.*?)\s*$/i);
+    if (!m) return;
+    const kunci = m[1].toLowerCase();
+    if (kunci === 'user-agent') {
+      if (sebelumnya !== 'user-agent') agen = [];
+      agen.push(m[2].toLowerCase());
+    } else if (kunci === 'allow' || kunci === 'disallow') {
+      if (m[2]) agen.filter(a => AGEN_ROBOTS.indexOf(a) !== -1).forEach(a => hasil.aturan.push([a, kunci === 'allow', m[2]]));
+    } else if (kunci === 'crawl-delay') {
+      if (agen.some(a => AGEN_ROBOTS.indexOf(a) !== -1)) hasil.jeda = Math.max(hasil.jeda, Number(m[2]) || 0);
+    } else {
+      return;
+    }
+    sebelumnya = kunci;
+  });
+  return hasil;
+}
+
+function cocokPolaRobots_(pola, jalur) {
+  const akhir = /\$$/.test(pola);
+  const re = (akhir ? pola.slice(0, -1) : pola)
+    .split(/\*+/).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+  return new RegExp('^' + re + (akhir ? '$' : '')).test(jalur);
+}
+
+/** Pola terpanjang menentukan; satu kelompok agen saja yang melarang sudah cukup untuk menolak. */
+function jalurDiizinkanRobots_(robots, jalur) {
+  return AGEN_ROBOTS.every(agen => {
+    let terbaik = null;
+    robots.aturan.forEach(r => {
+      if (r[0] !== agen || !cocokPolaRobots_(r[2], jalur)) return;
+      if (!terbaik || r[2].length > terbaik[2].length || (r[2].length === terbaik[2].length && r[1])) terbaik = r;
+    });
+    return !terbaik || terbaik[1];
+  });
+}
+
+/** Mengembalikan null bila aturan situs tidak bisa dipastikan; pemanggil wajib menganggapnya dilarang. */
+function ambilRobots_(asal) {
+  if (ROBOTS_MEMORI_[asal] !== undefined) return ROBOTS_MEMORI_[asal];
+  const kunci = 'robots:' + asal;
+  let cache = null;
+  try {
+    cache = CacheService.getScriptCache();
+    const simpanan = cache.get(kunci);
+    if (simpanan) return (ROBOTS_MEMORI_[asal] = JSON.parse(simpanan));
+  } catch (e) { /* cache hanya untuk menghemat permintaan */ }
+
+  let robots = null;
+  try {
+    const resp = UrlFetchApp.fetch(asal + '/robots.txt', {
+      muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': UA_RUWAI }
+    });
+    const code = resp.getResponseCode();
+    if (code === 200) {
+      const teks = resp.getContentText() || '';
+      robots = /<html|<!doctype/i.test(teks.substring(0, 800)) ? { aturan: [], jeda: 0 } : parseRobots_(teks);
+    } else if (code >= 400 && code < 500 && [401, 403, 429].indexOf(code) === -1) {
+      robots = { aturan: [], jeda: 0 }; // situs tidak memasang robots.txt
+    }
+  } catch (e) {
+    Logger.log('⚠️ robots.txt tidak terbaca: ' + asal);
+  }
+  ROBOTS_MEMORI_[asal] = robots;
+  if (robots && cache) {
+    try { cache.put(kunci, JSON.stringify(robots), 21600); } catch (e) { /* terlalu besar untuk cache */ }
+  }
+  return robots;
+}
+
+function dekodeEntitas_(s) {
+  const kode = (asli, n) => (n > 0 && n <= 0x10FFFF) ? String.fromCodePoint(n) : asli;
+  return String(s || '')
+    .replace(/&#x([0-9a-f]{1,6});/gi, (a, h) => kode(a, parseInt(h, 16)))
+    .replace(/&#(\d{1,7});/g, (a, d) => kode(a, Number(d)))
+    .replace(/&[lr]dquo;/gi, '"').replace(/&[lr]squo;/gi, "'").replace(/&[mn]dash;/gi, '-').replace(/&hellip;/gi, '...');
+}
+
+function judulHalamanCocok_(judul, judulHalaman) {
+  const kata = s => new Set(String(s || '').toLowerCase().match(/[a-z0-9]{3,}/g) || []);
+  const a = kata(judul), b = kata(judulHalaman);
+  const min = Math.min(a.size, b.size);
+  if (min === 0) return false;
+  let sama = 0;
+  a.forEach(w => { if (b.has(w)) sama++; });
+  return sama / min >= 0.5;
+}
+
+/** Mengambil teks berita dari HTML. Halaman berbayar dan halaman yang judulnya berbeda ditolak. */
+function ekstrakArtikel_(html, judul) {
+  const h = String(html || '').substring(0, 1500000);
+  if (/"isAccessibleForFree"\s*:\s*"?false/i.test(h)) return { ok: false, alasan: 'konten berbayar' };
+  if (POLA_LARANGAN_AI.test(stripHtml_(h)) || /<meta\b[^>]*\bnoai\b/i.test(h)) return { ok: false, alasan: 'situs melarang pengambilan untuk AI' };
+
+  const meta = (h.match(/<meta\b[^>]*>/gi) || []).find(t => /["']og:title["']/i.test(t)) || '';
+  const mIsi = meta.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const mTitle = h.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const judulHalaman = stripHtml_(dekodeEntitas_((mIsi && (mIsi[1] || mIsi[2])) || (mTitle && mTitle[1]) || ''));
+  if (!judulHalamanCocok_(judul, judulHalaman)) return { ok: false, alasan: 'judul halaman berbeda' };
+
+  // 1. Data terstruktur (JSON-LD) bila situs menyediakannya
+  let isi = '';
+  const cari = (o, dalam) => {
+    if (!o || typeof o !== 'object' || dalam > 6) return;
+    if (typeof o.articleBody === 'string' && o.articleBody.length > isi.length) isi = o.articleBody;
+    Object.keys(o).forEach(k => cari(o[k], dalam + 1));
+  };
+  const reLd = /<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = reLd.exec(h)) !== null) {
+    try { cari(JSON.parse(m[1]), 0); } catch (e) { /* JSON-LD rusak: pakai teks halaman */ }
+  }
+  isi = stripHtml_(dekodeEntitas_(isi));
+
+  // 2. Paragraf halaman: hanya blok panjang yang berupa kalimat, sehingga menu dan daftar tautan tidak ikut
+  if (isi.length < MIN_ISI_ARTIKEL) {
+    let badan = h.replace(/<!--[\s\S]*?-->/g, ' ');
+    ['script', 'style', 'noscript', 'nav', 'header', 'footer', 'aside'].forEach(t => {
+      badan = badan.replace(new RegExp('<' + t + '\\b[\\s\\S]*?<\\/' + t + '>', 'gi'), ' ');
+    });
+    const terlihat = new Set();
+    let panjang = 0, selesai = false;
+    isi = badan
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/<(?:br|\/?(?:p|div|li|ul|ol|h[1-6]|article|section|table|tr|td|blockquote|figure|figcaption))\b[^>]*>/gi, '\n')
+      .split('\n')
+      .map(b => stripHtml_(dekodeEntitas_(b)))
+      .filter(b => {
+        if (panjang >= MIN_ISI_ARTIKEL && POLA_AKHIR_ARTIKEL.test(b)) selesai = true;
+        if (selesai || b.length < 60 || !/[.!?]["'”’)]*(\s|$)/.test(b) || terlihat.has(b)) return false;
+        if (/(?:\.{3}|…|\[(?:\.{3}|…)\])$/.test(b)) return false; // cuplikan berita lain
+        terlihat.add(b);
+        panjang += b.length;
+        return true;
+      })
+      .join(' ');
+  }
+  if (isi.length < MIN_ISI_ARTIKEL) return { ok: false, alasan: 'teks berita tidak ditemukan' };
+  return { ok: true, isi: ringkasUntukAi_(isi) };
+}
+
+/** Awal berita, ditambah kalimat tentang BPS dari sisanya agar PERAN_BPS tidak salah dinilai. */
+function ringkasUntukAi_(isi) {
+  if (isi.length <= MAKS_ISI_ARTIKEL) return isi;
+  const sisa = isi.substring(MAKS_ISI_ARTIKEL).split(/(?<=[.!?])\s+/).filter(k => REGEX_ENTITAS_BPS.test(k)).join(' ');
+  return isi.substring(0, MAKS_ISI_ARTIKEL) + (sisa ? ' [...] ' + sisa.substring(0, 1500) : '');
+}
+
+/**
+ * Membuka satu tautan berita. Tidak pernah melempar error.
+ * habisWaktu=true berarti belum sempat dicoba, sehingga berita sebaiknya tetap mengantre.
+ */
+function ambilIsiArtikel_(link, judul, batasMs) {
+  const gagal = alasan => ({ ok: false, isi: '', alasan: alasan, habisWaktu: false });
+  let url = String(link || '').trim().replace(/#.*$/, '');
+  if (!url) return gagal('tautan kosong');
+
+  try {
+    for (let lompat = 0; lompat < 4; lompat++) {
+      const bagian = url.match(/^(https?:\/\/[^\/?#\s]+)([^\s]*)$/i);
+      if (!bagian) return gagal('tautan tidak valid');
+      const asal = bagian[1].toLowerCase();
+      // robots.txt Google News melarang alamat artikelnya; tautan aslinya tidak ditebak atau diakali.
+      if (/^https?:\/\/news\.google\./.test(asal)) return gagal('tautan Google News tidak boleh dibuka otomatis');
+
+      if (Date.now() >= batasMs) return { ok: false, isi: '', alasan: 'waktu habis', habisWaktu: true };
+      const robots = ambilRobots_(asal);
+      if (!robots) return gagal('robots.txt situs tidak dapat dipastikan');
+      const jalur = bagian[2].charAt(0) === '/' ? bagian[2] : '/' + bagian[2];
+      if (!jalurDiizinkanRobots_(robots, jalur)) return gagal('dilarang robots.txt');
+
+      const tunggu = AKSES_HOST_[asal] ? AKSES_HOST_[asal] + robots.jeda * 1000 - Date.now() : 0;
+      if (tunggu > 10000) return { ok: false, isi: '', alasan: 'menunggu jeda situs', habisWaktu: true };
+      if (tunggu > 0) Utilities.sleep(tunggu);
+      if (Date.now() >= batasMs) return { ok: false, isi: '', alasan: 'waktu habis', habisWaktu: true };
+
+      const resp = UrlFetchApp.fetch(url, {
+        muteHttpExceptions: true, followRedirects: false,
+        headers: { 'User-Agent': UA_RUWAI, 'Accept': 'text/html,application/xhtml+xml' }
+      });
+      AKSES_HOST_[asal] = Date.now();
+      const code = resp.getResponseCode();
+      const headers = resp.getHeaders() || {};
+      const header = nama => {
+        const k = Object.keys(headers).find(x => x.toLowerCase() === nama);
+        return k ? String(Array.isArray(headers[k]) ? headers[k][0] : headers[k]) : '';
+      };
+
+      if (code >= 300 && code < 400) {
+        // Pengalihan diikuti satu per satu supaya robots.txt situs tujuan juga diperiksa.
+        const tujuan = header('location').trim().replace(/#.*$/, '');
+        if (/^https?:\/\//i.test(tujuan)) url = tujuan;
+        else if (/^\/\//.test(tujuan)) url = asal.split('//')[0] + tujuan;
+        else if (/^\//.test(tujuan)) url = asal + tujuan;
+        else return gagal('pengalihan tidak dikenali');
+        continue;
+      }
+      if (code !== 200) return gagal('HTTP ' + code);
+      const jenis = header('content-type');
+      if (jenis && !/html/i.test(jenis)) return gagal('bukan halaman berita');
+
+      const artikel = ekstrakArtikel_(resp.getContentText(), judul);
+      return artikel.ok ? { ok: true, isi: artikel.isi, alasan: '', habisWaktu: false } : gagal(artikel.alasan);
+    }
+    return gagal('terlalu banyak pengalihan');
+  } catch (err) {
+    Logger.log('⚠️ Artikel tidak terbaca: ' + err.message);
+    return gagal('situs tidak merespons');
+  }
+}
+
+/**
+ * Menyiapkan bahan baca AI beserta tanda DASAR_PENILAIAN.
+ * Mengembalikan null bila waktu habis, artinya berita dibiarkan mengantre.
+ */
+function siapkanBahanAnalisis_(judul, link, cuplikan, batasMs) {
+  const isiUmpan = String(cuplikan || '').trim();
+  const tambahan = isiUmpan.length - String(judul || '').length;
+  if (tambahan >= 600) return { isi: isiUmpan, hanyaJudul: false, tanda: 'DASAR_PENILAIAN: Isi berita dari umpan media' };
+
+  const a = ambilIsiArtikel_(link, judul, batasMs);
+  if (a.ok) return { isi: a.isi, hanyaJudul: false, tanda: 'DASAR_PENILAIAN: Isi artikel' };
+  if (a.habisWaktu) return null;
+  if (tambahan >= 80) return { isi: isiUmpan, hanyaJudul: false, tanda: 'DASAR_PENILAIAN: Cuplikan umpan media (isi artikel tidak terbaca: ' + a.alasan + ')' };
+  return { isi: judul, hanyaJudul: true, tanda: 'DASAR_PENILAIAN: Judul saja (isi artikel tidak terbaca: ' + a.alasan + ')' };
+}
+
 function stripHtml_(s) {
   return String(s || '')
     .replace(/<[^>]*>/g, ' ')
@@ -757,8 +1095,13 @@ function isBeritaBpsLampung_(title, desc) {
     return false;
   }
 
+  const isSensusEkonomiLampung =
+    /\b(sensus\s*ekonomi|se\s*2026)\b/.test(plain) &&
+    REGEX_WILAYAH_LAMPUNG.test(plain);
+
   return (
     eksplisitLampung ||
+    isSensusEkonomiLampung ||
     /\bbps\b.{0,160}\blampung\b/.test(plain) ||
     /\blampung\b.{0,160}\bbps\b/.test(plain) ||
     /badan pusat statistik.{0,160}\blampung\b/.test(plain) ||
@@ -846,25 +1189,27 @@ function isBarisValidUntukMonitoring_(row) {
   // 2. Tolak berita luar wilayah Lampung jika judul tidak eksplisit menyebut BPS Lampung
   const rawLower = judulBersih.toLowerCase();
   if ((REGEX_WILAYAH_LAIN.test(rawLower) || REGEX_WILAYAH_LAIN_BEBAS.test(rawLower)) &&
-      !/bps\s*(provinsi\s*)?lampung|ahmadriswan|hermawan\s*prasetyo/i.test(rawLower)) {
+      !/bps\s*(provinsi\s*)?lampung|sensus\s*ekonomi|\bse\s*2026\b|ahmadriswan|hermawan\s*prasetyo/i.test(rawLower)) {
     return false;
   }
 
   // 3. Cek JUDUL terlebih dahulu tanpa mencampur teks Analisis AI
   if (isBeritaBpsLampung_(judulBersih, '')) return true;
 
-  // 4. Jika judul tidak menyebut BPS eksplisit, periksa bagian RINGKASAN saja (bukan REKOMENDASI)
+  // 4. Jika judul tidak menyebut BPS eksplisit, periksa bagian RINGKASAN saja (bukan REKOMENDASI).
+  //    Baris antre ulang masih menyimpan ringkasan lama, jadi statusnya tidak berubah selama menunggu.
   const analisis = String(row[4] || '');
-  if (analisis && analisis.indexOf(PENDING_TAG) === -1 && analisis.indexOf('[Template otomatis') === -1) {
-    const matchRingkasan = analisis.match(/RINGKASAN:\s*([\s\S]*?)(?=\nSENTIMEN:|$)/i);
+  if (analisis && (analisis.indexOf(PENDING_TAG) === -1 || isAntreUlang_(analisis)) && analisis.indexOf('[Template otomatis') === -1) {
+    const matchRingkasan = analisis.match(/RINGKASAN:\s*([\s\S]*?)(?=\n\s*(?:SENTIMEN|REKOMENDASI|PERAN(?:_BPS)?|FRAMING|SELARAS|TEMA|NARASUMBER|DASAR_PENILAIAN):|$)/i);
     const teksRingkasan = matchRingkasan ? matchRingkasan[1] : '';
     if (teksRingkasan && isBeritaBpsLampung_(judulBersih, teksRingkasan)) {
       return true;
     }
   }
 
-  // 5. Fallback terakhir: Judul memuat indikator statistik makro resmi + kata Lampung
-  if (/\blampung\b/i.test(judulBersih) && REGEX_INDIKATOR_MAKRO.test(judulBersih)) {
+  // 5. Fallback terakhir: Judul memuat indikator statistik makro resmi atau SE2026 + wilayah Lampung
+  if (REGEX_WILAYAH_LAMPUNG.test(judulBersih) &&
+      (REGEX_INDIKATOR_MAKRO.test(judulBersih) || /\b(sensus\s*ekonomi|se\s*2026)\b/i.test(judulBersih))) {
     return true;
   }
 
