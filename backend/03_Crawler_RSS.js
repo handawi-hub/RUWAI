@@ -393,7 +393,10 @@ function prosesAntreanAnalisis() {
     for (let i = 0; i < rows.length; i++) {
       if (String(rows[i][4] || '').indexOf(PENDING_TAG) !== -1) antre.push(i);
     }
-    if (antre.length === 0) return 0;
+    if (antre.length === 0) {
+      pantauAntreanSelesai_(0, 0, ss.getUrl());
+      return 0;
+    }
 
     antre.sort((a, b) => parseDateCustom(rows[b][0]) - parseDateCustom(rows[a][0]));
     updateAgentStatus('crawler', 'WORKING', `Menganalisis antrean (${antre.length} berita)...`, ss.getUrl());
@@ -463,6 +466,7 @@ function prosesAntreanAnalisis() {
     Logger.log(`✅ Antrean | berhasil: ${berhasil} | template: ${template} | dikembalikan ke penilaian lama: ${dikembalikan} | sisa: ${sisa}`);
     updateAgentStatus('crawler', 'DONE',
       `Antrean analisis: ${berhasil} selesai${template ? `, ${template} template` : ''}, sisa ${sisa}.`, ss.getUrl());
+    pantauAntreanSelesai_(antre.length, sisa, ss.getUrl());
     return berhasil;
   } finally {
     lock.releaseLock();

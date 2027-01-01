@@ -73,6 +73,63 @@ function kirimNotifTelegram_(newRows, sheetUrl) {
   });
 }
 
+// Antrean sebesar ini dianggap pekerjaan besar yang perlu dikabari saat selesai.
+const ANTREAN_BESAR_MIN = 100;
+// Beberapa berita baru atau yang jawaban AI-nya rusak bisa tersisa; jangan menahan kabar selesai.
+const ANTREAN_SELESAI_MAKS = 5;
+const ANTREAN_BESAR_PROPERTY = 'ANTREAN_BESAR_BERJALAN';
+
+/** Mengirim satu pesan Telegram saat antrean besar selesai. Gangguan di sini tidak menghentikan antrean. */
+function pantauAntreanSelesai_(jumlahAwal, sisa, sheetUrl) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const sedangBesar = props.getProperty(ANTREAN_BESAR_PROPERTY) === '1';
+    if (sisa > ANTREAN_SELESAI_MAKS) {
+      if (!sedangBesar && jumlahAwal >= ANTREAN_BESAR_MIN) props.setProperty(ANTREAN_BESAR_PROPERTY, '1');
+      return;
+    }
+    if (!sedangBesar) return;
+    // Tanda baru dihapus setelah pesan terkirim, sehingga kegagalan dicoba lagi pada putaran berikutnya.
+    if (kirimNotifAntreanSelesai_(sisa, sheetUrl)) props.deleteProperty(ANTREAN_BESAR_PROPERTY);
+  } catch (err) {
+    Logger.log('⚠️ Pemantauan antrean selesai gagal; antrean tetap berjalan.');
+  }
+}
+
+function kirimNotifAntreanSelesai_(sisa, sheetUrl) {
+  const props = PropertiesService.getScriptProperties();
+  const botToken = props.getProperty(CONFIG.TELEGRAM_TOKEN_PROPERTY);
+  const chatIds = String(props.getProperty(CONFIG.TELEGRAM_CHAT_ID_PROPERTY) || '').split(',').map(id => id.trim()).filter(Boolean);
+  if (!botToken || chatIds.length === 0) {
+    Logger.log('⚠️ TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diatur di Script Properties.');
+    return false;
+  }
+
+  const pesan =
+    '✅ <b>Antrean penilaian berita RUWAI selesai</b>\n' +
+    (sisa > 0 ? `Tersisa ${sisa} berita yang dinilai pada putaran berikutnya.\n` : 'Semua berita sudah diproses.\n') +
+    'Angka sentimen dashboard dan laporan sudah bisa diperiksa.\n\n' +
+    (sheetUrl ? `🔗 <a href="${escapeHtml_(sheetUrl)}">Buka Database Monitoring</a> | ` : '') +
+    '🏛️ <a href="https://handawi-hub.github.io/RUWAI/">Dashboard RUWAI</a>';
+
+  let terkirim = 0;
+  chatIds.forEach(chatId => {
+    try {
+      const res = UrlFetchApp.fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify({ chat_id: chatId, text: pesan, parse_mode: 'HTML', disable_web_page_preview: true }),
+        muteHttpExceptions: true
+      });
+      if (res.getResponseCode() === 200) terkirim++;
+      Logger.log(`📨 Telegram antrean selesai: HTTP ${res.getResponseCode()}`);
+    } catch (err) {
+      Logger.log('⚠️ Gagal mengirim kabar antrean selesai ke Telegram.');
+    }
+  });
+  return terkirim > 0;
+}
+
 function escapeHtml_(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
