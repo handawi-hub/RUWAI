@@ -110,6 +110,7 @@ function hitungIndeksReputasi_(stats) {
 // - Sentimen dihitung dari naskah unik yang SUDAH dinilai AI. Naskah yang masih
 //   mengantre atau memakai template cadangan tidak dianggap Netral.
 const LAPORAN_BELUM_DINILAI = 'Belum dinilai';
+const LAPORAN_MAKS_DIKELUARKAN = 300; // judul; menjaga waktu proses laporan setahun
 const LAPORAN_MIN_NASKAH = 10; // di bawah ini, persentase tidak cukup kuat untuk disimpulkan
 const LAPORAN_TIER = ['Tier 1', 'Tier 2', 'Tier 3', 'Kanal pemerintah'];
 const LAPORAN_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -203,6 +204,36 @@ function bacaKodeLaporan_(analisis) {
   };
 }
 
+// Judul yang pokoknya penilaian atau penghargaan dari BPS. "IPS" saja tidak cukup, karena bisa berarti mata pelajaran.
+const POLA_PENILAIAN_BPS = [
+  /\bindeks\s+pembangunan\s+statistik\b/i,
+  /\bpenghargaan\b.{0,30}\b(?:BPS|Badan\s+Pusat\s+Statistik)\b/i,
+  /\bIPS\b(?=.*(?:\b20\d\d\b|\d,\d|\b(?:[Pp]redikat|[Ss]kor|[Ii]ndeks|BPS|[Ss]tatistik)\b))/,
+  /\b(?:[Pp]redikat|[Ss]kor|[Ii]ndeks|[Tt]arget|BPS)\b.*\bIPS\b/
+];
+
+/** Berita IPS dan penghargaan BPS selalu dihitung, agar pemuatan berita yang sama tidak diperlakukan berbeda. */
+function koreksiPeranLaporan_(kode, judul) {
+  if (kode.peran !== 'Sepintas' || !POLA_PENILAIAN_BPS.some(p => p.test(judul))) return kode;
+  return Object.assign({}, kode, { peran: 'Subjek', dikoreksi: true });
+}
+
+/** Perlu dikawal: bernada negatif, atau bertema isu kritis walaupun nadanya netral. */
+function isIsuKritisLaporan_(n) {
+  return n.sentimen === 'Negatif' || n.kode.tema === 'Isu kritis';
+}
+
+/** Menyatukan judul yang persis sama agar semua berita yang dikeluarkan muat di lampiran. */
+function ringkasDikeluarkan_(daftar) {
+  const grup = new Map();
+  daftar.forEach(n => {
+    const kunci = n.judul.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!grup.has(kunci)) grup.set(kunci, { judul: n.judul, link: n.link, tgl: n.tgl, media: [] });
+    grup.get(kunci).media.push(n.media);
+  });
+  return Array.from(grup.values());
+}
+
 function wilayahLaporan_(judul, ringkasan) {
   const diJudul = LAPORAN_WILAYAH.filter(w => w[1].test(judul)).map(w => w[0]);
   if (diJudul.length) return diJudul.length === 1 ? diJudul[0] : '';
@@ -288,6 +319,7 @@ function hitungMetrikLaporan_(rows) {
   return {
     publikasi, naskah, dinilai,
     sepintas: rows.length - publikasi.length,
+    dikoreksi: publikasi.filter(p => p.kode.dikoreksi).length,
     dikeluarkan: rows.filter(r => r.kode.peran === 'Sepintas').sort((a, b) => b.tgl - a.tgl),
     sedikit: dinilai.length > 0 && dinilai.length < LAPORAN_MIN_NASKAH,
     belumDinilai: naskah.length - dinilai.length,
@@ -448,7 +480,7 @@ function narasiCadanganLaporan_(M) {
       { judul: 'Jangkauan.', isi: `Sebanyak ${a.pct_muat_ulang} publikasi adalah pemuatan ulang naskah yang sama.` },
       { judul: 'Media teraktif.', isi: `${a.media_teratas} memuat ${a.publikasi_media_teratas} publikasi.` }
     ],
-    tindakan: M.sentimen.Negatif
+    tindakan: M.dinilai.some(isIsuKritisLaporan_)
       ? 'periksa naskah pada bagian Isu kritis dan siapkan tanggapan resmi bila diperlukan.'
       : (M.belumDinilai ? 'selesaikan penilaian naskah yang masih mengantre sebelum laporan diedarkan.' : 'lanjutkan pemantauan rutin.'),
     berita_pilihan: [],
@@ -469,8 +501,8 @@ function narasiCadanganLaporan_(M) {
 function susunNarasiLaporan_(M, judulLaporan, rentang) {
   const cadangan = narasiCadanganLaporan_(M);
   const angka = angkaNarasiLaporan_(M);
-  const kritis = M.dinilai.filter(n => n.sentimen === 'Negatif');
-  const lain = M.dinilai.filter(n => n.sentimen !== 'Negatif');
+  const kritis = M.dinilai.filter(isIsuKritisLaporan_);
+  const lain = M.dinilai.filter(n => !isIsuKritisLaporan_(n));
   const masalah = lain.filter(n => /Masalah|Konflik/.test(n.kode.framing));
   const sisa = lain.filter(n => masalah.indexOf(n) === -1);
   // Contoh diambil merata sepanjang periode, bukan hanya yang teratas di sheet.
@@ -508,7 +540,7 @@ function susunNarasiLaporan_(M, judulLaporan, rentang) {
     '{"ringkasan":"2-3 kalimat","temuan":[{"judul":"Judul temuan.","isi":"1-2 kalimat"}],"tindakan":"satu kalimat tindakan paling mendesak, diawali huruf kecil",' +
     '"berita_pilihan":[{"no":1,"alasan":"singkat"}],"isu_kritis":[{"no":1,"inti":"singkat","tanggapan":"singkat"}],' +
     '"kesimpulan":"2-3 kalimat","rekomendasi":[{"waktu":"","tindakan":"","alasan":"","ukuran":"ukuran berhasil"}]}\n' +
-    `Isi ${M.sedikit ? '1-2 temuan, 1-3 berita_pilihan, 1-2 rekomendasi' : '3-5 temuan, 4-6 berita_pilihan, 3-5 rekomendasi'}, dan isu_kritis untuk setiap naskah Negatif (${kritis.length} naskah).`;
+    `Isi ${M.sedikit ? '1-2 temuan, 1-3 berita_pilihan, 1-2 rekomendasi' : '3-5 temuan, 4-6 berita_pilihan, 3-5 rekomendasi'}, dan isu_kritis ${kritis.length ? `untuk setiap naskah nomor 1 sampai ${kritis.length} (bernada negatif atau bertema isu kritis)` : 'berupa larik kosong'}.`;
 
   const res = geminiGenerateMultimodalWithFallback_([{ text: prompt }], { jsonMode: true, temperature: 0.2 });
   if (!res.ok) { Logger.log('⚠️ Narasi AI gagal, memakai teks cadangan: ' + res.error); return cadangan; }
@@ -578,13 +610,14 @@ function handleGenerateExecutiveReport_(data, user) {
     if (filterKanal !== 'SEMUA' && ambilKanalDariAnalisis_(analisis) !== filterKanal) return;
     if (topik && !`${rawJudul} ${analisis}`.toLowerCase().includes(topik.toLowerCase())) return;
 
-    const kode = bacaKodeLaporan_(analisis);
+    const judul = bersihkanJudulGnews_(rawJudul, rawMedia);
+    const kode = koreksiPeranLaporan_(bacaKodeLaporan_(analisis), judul);
     if (filterSentimen !== 'semua' && kode.sentimen.toLowerCase() !== filterSentimen) return;
 
     const identitas = identitasMediaLaporan_(rawMedia, link, analisis);
     terpilih.push({
       tgl, tanggal: Utilities.formatDate(tgl, CONFIG.TIMEZONE, 'dd/MM/yyyy'),
-      judul: bersihkanJudulGnews_(rawJudul, rawMedia),
+      judul,
       media: identitas.nama, tier: identitas.tier, link, kode,
       ringkasan: kode.sentimen === LAPORAN_BELUM_DINILAI ? '' : ekstrakRingkasanSingkat_(analisis)
     });
@@ -668,6 +701,11 @@ function judulBagianLaporan_(body, teks) {
   });
 }
 
+/** Memakai gaya HEADING3 karena Google Docs menahannya satu halaman dengan isi di bawahnya. */
+function subjudulLaporan_(body, teks, atas) {
+  return paragrafLaporan_(body, teks, { ukuran: 9, tebal: true, atas: atas || 0, bawah: 2, heading: DocumentApp.ParagraphHeading.HEADING3 });
+}
+
 function catatanLaporan_(body, teks) {
   return paragrafLaporan_(body, teks, { ukuran: 8, warna: LAPORAN_WARNA.redup });
 }
@@ -695,7 +733,7 @@ function tautkanSelLaporan_(tabel, r, c, link) {
 
 /** Menyisipkan grafik; bila layanan grafik gagal, datanya tetap tampil sebagai tabel. */
 function grafikLaporan_(body, judul, jenis, kepala, baris, warna, tinggi, opsi) {
-  paragrafLaporan_(body, judul, { ukuran: 9, tebal: true, bawah: 2 });
+  subjudulLaporan_(body, judul);
   try {
     const dt = Charts.newDataTable().addColumn(Charts.ColumnType.STRING, kepala[0]);
     kepala.slice(1).forEach(k => dt.addColumn(Charts.ColumnType.NUMBER, k));
@@ -859,11 +897,11 @@ function isiLaporan_(body, L) {
   tabelLaporan_(body, ['Tier', 'Jumlah media', 'Publikasi', 'Porsi', 'Naskah unik'],
     M.tier.map(t => [t.nama, t.media, t.publikasi, P(t.publikasi, nPub), t.naskah]), [32, 17, 17, 17, 17]);
   C('Tier 1: berjangkauan nasional, termasuk kanal Lampung. Tier 2: berjaringan nasional atau koran/televisi daerah. Tier 3: media daring lokal lainnya. Dasarnya jangkauan dan afiliasi, bukan data trafik. Naskah dihitung pada media pemuat pertama.');
-  paragrafLaporan_(body, 'Media dengan publikasi terbanyak', { ukuran: 9, tebal: true, bawah: 2 });
+  subjudulLaporan_(body, 'Media dengan publikasi terbanyak');
   tabelLaporan_(body, ['Media', 'Tier', 'Publikasi', 'Porsi', 'Naskah berbeda'],
     M.media.slice(0, 12).map(m => [m.nama, m.tier, m.publikasi, P(m.publikasi, nPub), m.naskah.size]), [36, 20, 14, 13, 17]);
   if (M.muatUlang.length) {
-    paragrafLaporan_(body, 'Naskah yang paling banyak dimuat ulang', { ukuran: 9, tebal: true, bawah: 2 });
+    subjudulLaporan_(body, 'Naskah yang paling banyak dimuat ulang');
     const t = tabelLaporan_(body, ['Terbit pertama', 'Judul pemuatan pertama', 'Dimuat'],
       M.muatUlang.map(n => [tanggalPendekLaporan_(n.tgl), n.judul, n.muatan.length]), [15, 74, 11]);
     M.muatUlang.forEach((n, i) => tautkanSelLaporan_(t, i + 1, 1, n.link));
@@ -889,12 +927,13 @@ function isiLaporan_(body, L) {
 
   // 6. Wilayah
   H('6. Wilayah');
-  if (M.tingkatProvinsi < nNas) {
+  const adaWilayah = M.wilayah.filter(w => w.n);
+  if (adaWilayah.length) {
     grafikLaporan_(body, 'Naskah unik yang berfokus pada satu kabupaten/kota', 'batang', ['Wilayah', 'Naskah'],
-      M.wilayah.map(w => [w.nama, w.n]), [W.biru], 230, { hAxis: { minValue: 0, format: '0' } });
+      adaWilayah.map(w => [w.nama, w.n]), [W.biru], 40 + adaWilayah.length * 22, { hAxis: { minValue: 0, format: '0' } });
   }
   p(`Sebanyak ${M.tingkatProvinsi} naskah (${P(M.tingkatProvinsi, nNas)}) berada di tingkat provinsi atau mencakup beberapa daerah.`);
-  C('Wilayah dibaca otomatis dari judul dan ringkasan. Nol berarti tidak ditemukan dalam pemantauan ini, bukan berarti tidak ada kegiatan.');
+  C('Wilayah dibaca otomatis dari judul dan ringkasan. Daerah yang tidak tercantum berarti tidak ditemukan dalam pemantauan ini, bukan berarti tidak ada kegiatan.');
 
   // 7. Berita pilihan
   H('7. Berita pilihan');
@@ -906,11 +945,12 @@ function isiLaporan_(body, L) {
     C(`Berita pilihan tidak tersedia${nar.otomatis ? ` karena ${nar.alasanCadangan}` : ''}.`);
   }
 
-  // 8. Isu kritis: setiap naskah negatif selalu tampil, walaupun AI melewatkannya
+  // 8. Isu kritis: naskah negatif dan naskah bertema isu kritis selalu tampil, walaupun AI melewatkannya
   H('8. Isu kritis yang perlu dikawal');
-  const negatif = M.dinilai.filter(n => n.sentimen === 'Negatif');
-  const isu = negatif.concat(nar.isu_kritis.map(x => x.naskah).filter((n, i, a) => negatif.indexOf(n) === -1 && a.indexOf(n) === i));
+  const wajib = M.dinilai.filter(isIsuKritisLaporan_);
+  const isu = wajib.concat(nar.isu_kritis.map(x => x.naskah).filter((n, i, a) => wajib.indexOf(n) === -1 && a.indexOf(n) === i));
   if (isu.length) {
+    if (!s.Negatif) p('Tidak ada naskah bernada negatif. Naskah berikut tetap perlu dikawal karena isinya sensitif.');
     p('Tabel ini merangkum pemberitaan, bukan fakta yang sudah terbukti. Asas praduga tak bersalah tetap berlaku.');
     const t = tabelLaporan_(body, ['Tanggal', 'Media', 'Judul', 'Inti isu', 'Sentimen', 'Tanggapan'],
       isu.map(n => {
@@ -919,7 +959,7 @@ function isiLaporan_(body, L) {
       }), [9, 14, 27, 25, 10, 15], 8);
     isu.forEach((n, i) => tautkanSelLaporan_(t, i + 1, 2, n.link));
   } else {
-    p(s.n ? 'Tidak ada naskah bernada negatif di antara naskah yang sudah dinilai.' : 'Belum dapat disimpulkan karena belum ada naskah yang dinilai.');
+    p(s.n ? 'Tidak ada naskah bernada negatif atau bertema isu kritis di antara naskah yang sudah dinilai.' : 'Belum dapat disimpulkan karena belum ada naskah yang dinilai.');
   }
 
   // 9-11
@@ -937,7 +977,8 @@ function isiLaporan_(body, L) {
     ['Penilaian', 'Peran BPS, sentimen, framing, keselarasan, tema, dan narasumber dinilai AI dengan acuan Pedoman Komdigi 2025. Sebagian penilaian hanya memakai judul atau cuplikan, sehingga narasumber dan isu kritis dapat terlewat. Hasilnya perlu divalidasi petugas.'],
     ['Belum dinilai', `${M.belumDinilai} naskah masih mengantre atau memakai teks cadangan. Naskah ini tidak dihitung sebagai netral.`],
     ['Penilaian berbeda', `${M.bedaNilai} naskah dinilai berbeda antar-pemuatan. Yang dipakai adalah penilaian terbanyak; bila seri, yang paling kritis.`],
-    ['Dikeluarkan', `${M.sepintas} publikasi dinilai AI hanya menyebut BPS sepintas.` + (M.sepintas ? ' Daftarnya ada di akhir lampiran agar dapat diperiksa.' : '')],
+    ['Dikeluarkan', `${M.sepintas} publikasi dinilai AI hanya menyebut BPS sepintas.` + (M.sepintas ? ' Daftarnya ada di akhir lampiran agar dapat diperiksa.' : '') +
+      (M.dikoreksi ? ` Sebaliknya, ${M.dikoreksi} publikasi tentang IPS atau penghargaan BPS tetap dihitung walaupun AI menilainya sepintas.` : '')],
     ['Indeks Reputasi PR', '(Positif × 10 + Netral × 7,5 + Negatif × 2) ÷ naskah yang dinilai. Ini ukuran internal; karena berita netral diberi bobot 7,5, skornya cenderung tinggi.'],
     ['Narasi', nar.otomatis ? `Memakai teks cadangan karena ${nar.alasanCadangan}.` : 'Ditulis AI dari angka yang dihitung sistem. Kalimat dengan angka di luar data ditolak otomatis.']
   ], [20, 80]);
@@ -956,12 +997,39 @@ function isiLaporan_(body, L) {
   });
 
   if (M.dikeluarkan.length) {
-    const tampil = M.dikeluarkan.slice(0, 60);
-    paragrafLaporan_(body, `Publikasi yang dikeluarkan (${M.dikeluarkan.length})`, { ukuran: 9, tebal: true, atas: 8, bawah: 2 });
-    C('AI menilai berita ini hanya menyebut BPS sepintas. Bila ada yang keliru, ubah PERAN_BPS di kolom Analisis pada sheet Monitoring, lalu buat ulang laporan.' +
-      (tampil.length < M.dikeluarkan.length ? ` Yang ditampilkan ${tampil.length} terbaru.` : ''));
-    const x = tabelLaporan_(body, ['Tanggal', 'Media', 'Judul'], tampil.map(n => [tanggalPendekLaporan_(n.tgl), n.media, n.judul]), [10, 24, 66], 7.5);
+    const grup = ringkasDikeluarkan_(M.dikeluarkan);
+    const tampil = grup.slice(0, LAPORAN_MAKS_DIKELUARKAN);
+    subjudulLaporan_(body, `Publikasi yang dikeluarkan (${M.dikeluarkan.length} publikasi, ${grup.length} judul)`, 8);
+    C('AI menilai berita ini hanya menyebut BPS sepintas. Bila ada yang keliru, ubah PERAN_BPS di kolom Analisis pada sheet Monitoring, lalu buat ulang laporan. Judul yang persis sama ditulis sekali; +n berarti dimuat n publikasi lain.' +
+      (tampil.length < grup.length ? ` Yang ditampilkan ${tampil.length} judul terbaru.` : ''));
+    const x = tabelLaporan_(body, ['Tanggal', 'Media', 'Judul'], tampil.map(n => [tanggalPendekLaporan_(n.tgl), n.media[0], n.judul + (n.media.length > 1 ? ` (+${n.media.length - 1})` : '')]), [10, 24, 66], 7.5);
     tampil.forEach((n, i) => tautkanSelLaporan_(x, i + 1, 2, n.link));
+  }
+}
+
+/**
+ * Mengulang kepala tabel di tiap halaman dan mencegah satu baris terbelah dua halaman.
+ * DocumentApp tidak punya pengaturan ini. Bila layanan Docs gagal, laporan tetap dibuat seperti biasa.
+ */
+function rapikanTabelLaporan_(docId) {
+  try {
+    const isi = Docs.Documents.get(docId).body.content;
+    const kepala = LAPORAN_WARNA.kepala.match(/[0-9A-F]{2}/gi).map(x => parseInt(x, 16) / 255);
+    const requests = [];
+    isi.filter(e => e.table).forEach(e => {
+      const sel = e.table.tableRows[0].tableCells[0];
+      const warna = ((((sel.tableCellStyle || {}).backgroundColor || {}).color || {}).rgbColor) || {};
+      const cocok = [warna.red, warna.green, warna.blue].every((v, i) => Math.abs((v || 0) - kepala[i]) < 0.01);
+      if (!cocok) return; // kop, garis, dan kartu angka tidak punya kepala tabel
+      const tableStartLocation = { index: e.startIndex };
+      requests.push({ pinTableHeaderRows: { tableStartLocation, pinnedHeaderRowsCount: 1 } });
+      requests.push({ updateTableRowStyle: { tableStartLocation, tableRowStyle: { preventOverflow: true }, fields: 'preventOverflow' } });
+    });
+    if (requests.length) Docs.Documents.batchUpdate({ requests }, docId);
+    return requests.length / 2;
+  } catch (e) {
+    Logger.log('⚠️ Tabel laporan tidak dirapikan: ' + e.message);
+    return 0;
   }
 }
 
@@ -980,6 +1048,7 @@ function buildExecutiveDocAndExport_(folder, baseTitle, L, targetExt) {
 
   doc.saveAndClose();
   const docId = doc.getId();
+  rapikanTabelLaporan_(docId);
   const docFile = DriveApp.getFileById(docId);
   docFile.moveTo(folder);
 

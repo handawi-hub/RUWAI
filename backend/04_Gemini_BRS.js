@@ -71,7 +71,10 @@ function eksekusiFetchGemini(promptText) {
 }
 
 // Naikkan nomor ini setiap aturan penilaian berubah, agar hasil aturan lama dapat dikenali di sheet.
-const VERSI_ATURAN_PENILAIAN = 2;
+const VERSI_ATURAN_PENILAIAN = 3;
+// Hasil aturan di bawah nomor ini diantrekan ulang. Aturan 3 hanya memperjelas berita IPS dan
+// penghargaan BPS, yang pada hasil aturan 2 sudah dikoreksi saat laporan dibuat.
+const ATURAN_PENILAIAN_MINIMAL = 2;
 
 function analisisGemini_(judul, isi, media, kanal, hanyaJudul, batasMs) {
   const isPemprov = (kanal === 'PEMPROV');
@@ -87,9 +90,9 @@ function analisisGemini_(judul, isi, media, kanal, hanyaJudul, batasMs) {
     (hanyaJudul ? 'PENTING: Hanya judul yang tersedia. Nilai hanya dari judul, jangan menebak isi berita, dan isi NARASUMBER dengan - kecuali judul jelas mengutip pihak tertentu.\n' : '') + '\n' +
     'Nilai berita ini secara ketat berdasarkan Pedoman Monitoring Media Komdigi 2025:\n\n' +
     '1. PERAN_BPS (pilih satu, tentukan ini lebih dulu):\n' +
-    '   - Subjek: BPS, pejabatnya, kegiatannya, atau programnya adalah pokok berita.\n' +
+    '   - Subjek: BPS, pejabatnya, kegiatannya, atau programnya adalah pokok berita. Termasuk berita yang pokoknya penilaian atau penghargaan dari BPS, misalnya Indeks Pembangunan Statistik (IPS), walaupun yang ditonjolkan adalah pemda penerimanya.\n' +
     '   - Rilis data: Pokok berita adalah angka statistik yang dirilis BPS, walaupun pembicaranya pihak lain.\n' +
-    '   - Sepintas: BPS hanya disebut sebagai sumber satu angka pendukung, tamu undangan, atau penerima penghargaan dalam satu baris. (Uji cepat: jika kalimat BPS dihapus dan berita tetap utuh, maka Sepintas).\n\n' +
+    '   - Sepintas: BPS hanya disebut sebagai sumber satu angka pendukung, tamu undangan, atau pemberi/penerima penghargaan yang hanya disinggung dalam satu baris. (Uji cepat: jika kalimat BPS dihapus dan berita tetap utuh, maka Sepintas).\n\n' +
     '2. SENTIMEN (nada pemberitaan terhadap BPS, BUKAN baik-buruknya angka statistik; "Inflasi naik" dan "NTP rekor" sama-sama Netral):\n' +
     '   - Positif: Ada pujian, dukungan, atau ajakan menyukseskan yang jelas untuk BPS atau programnya, atau keberhasilan BPS sendiri yang disebut jelas.\n' +
     '   - Netral: Fakta tanpa dukungan atau kritik terhadap BPS. Berita yang hanya melaporkan kegiatan, rapat, koordinasi, kerja sama, kunjungan, pelatihan, atau pelantikan adalah Netral, walaupun bahasanya ramah.\n' +

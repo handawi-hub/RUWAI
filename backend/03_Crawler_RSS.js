@@ -522,7 +522,7 @@ function alasanAntreUlang_(selAnalisis) {
   // Penilaian versi lama hanya membaca judul dan belum mencatat dasar penilaiannya.
   if (!/(?:^|\])\s*DASAR_PENILAIAN:/im.test(s)) return 'tanpa DASAR_PENILAIAN';
   const aturan = s.match(/(?:^|\])\s*ATURAN_PENILAIAN:\s*(\d+)/im);
-  if (!aturan || Number(aturan[1]) < VERSI_ATURAN_PENILAIAN) return 'aturan lama';
+  if (!aturan || Number(aturan[1]) < ATURAN_PENILAIAN_MINIMAL) return 'aturan lama';
   return '';
 }
 
