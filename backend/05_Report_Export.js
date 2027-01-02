@@ -448,6 +448,12 @@ function rapikanNarasiLaporan_(teks) {
     .trim();
 }
 
+/** Menutup kalimat dengan titik bila AI lupa menulisnya. */
+function beriTitik_(teks) {
+  const t = String(teks || '').trim().replace(/[\s:;,]+$/, '');
+  return !t || /[.!?]$/.test(t) ? t : t + '.';
+}
+
 /** Angka yang boleh dipakai AI. AI menulis {nama}; sistem yang mengisi nilainya. */
 function angkaNarasiLaporan_(M) {
   const s = M.sentimen;
@@ -567,14 +573,14 @@ function susunNarasiLaporan_(M, judulLaporan, rentang) {
   const larik = x => (Array.isArray(x) ? x : []).filter(y => y && typeof y === 'object');
   const pilih = x => daftar[Number(x.no) - 1];
 
-  const temuan = larik(j.temuan).map(t => ({ judul: isi(t.judul), isi: isi(t.isi) })).filter(t => t.judul && t.isi).slice(0, M.sedikit ? 2 : 5);
+  const temuan = larik(j.temuan).map(t => ({ judul: beriTitik_(isi(t.judul)), isi: beriTitik_(isi(t.isi)) })).filter(t => t.judul && t.isi).slice(0, M.sedikit ? 2 : 5);
   const rekomendasi = larik(j.rekomendasi)
     .map(r => ({ waktu: isi(r.waktu, true), tindakan: isi(r.tindakan, true), alasan: isi(r.alasan), ukuran: isi(r.ukuran, true) }))
     .filter(r => r.tindakan).slice(0, 5);
   return {
     ringkasan: isi(j.ringkasan) || cadangan.ringkasan,
     temuan: temuan.length ? temuan : cadangan.temuan,
-    tindakan: isi(j.tindakan) || cadangan.tindakan,
+    tindakan: beriTitik_(isi(j.tindakan)) || cadangan.tindakan,
     berita_pilihan: larik(j.berita_pilihan).filter(pilih).map(x => ({ naskah: pilih(x), alasan: isi(x.alasan) || '-' })).slice(0, 6),
     isu_kritis: larik(j.isu_kritis).filter(pilih).map(x => ({ naskah: pilih(x), inti: isi(x.inti), tanggapan: isi(x.tanggapan) })),
     kesimpulan: isi(j.kesimpulan) || cadangan.kesimpulan,
@@ -1008,7 +1014,8 @@ function isiLaporan_(body, L) {
 }
 
 /**
- * Mengulang kepala tabel di tiap halaman dan mencegah satu baris terbelah dua halaman.
+ * Mengulang kepala tabel di tiap halaman, mencegah satu baris terbelah dua halaman, dan menahan
+ * teks tepat di atas tabel agar sehalaman dengan tabelnya.
  * DocumentApp tidak punya pengaturan ini. Bila layanan Docs gagal, laporan tetap dibuat seperti biasa.
  */
 function rapikanTabelLaporan_(docId) {
@@ -1016,7 +1023,9 @@ function rapikanTabelLaporan_(docId) {
     const isi = Docs.Documents.get(docId).body.content;
     const kepala = LAPORAN_WARNA.kepala.match(/[0-9A-F]{2}/gi).map(x => parseInt(x, 16) / 255);
     const requests = [];
-    isi.filter(e => e.table).forEach(e => {
+    let tabel = 0;
+    isi.forEach((e, i) => {
+      if (!e.table) return;
       const sel = e.table.tableRows[0].tableCells[0];
       const warna = ((((sel.tableCellStyle || {}).backgroundColor || {}).color || {}).rgbColor) || {};
       const cocok = [warna.red, warna.green, warna.blue].every((v, i) => Math.abs((v || 0) - kepala[i]) < 0.01);
@@ -1024,9 +1033,15 @@ function rapikanTabelLaporan_(docId) {
       const tableStartLocation = { index: e.startIndex };
       requests.push({ pinTableHeaderRows: { tableStartLocation, pinnedHeaderRowsCount: 1 } });
       requests.push({ updateTableRowStyle: { tableStartLocation, tableRowStyle: { preventOverflow: true }, fields: 'preventOverflow' } });
+      tabel++;
+      const atas = isi[i - 1];
+      const teksAtas = atas && atas.paragraph ? (atas.paragraph.elements || []).map(x => (x.textRun || {}).content || '').join('').trim() : '';
+      if (teksAtas) {
+        requests.push({ updateParagraphStyle: { range: { startIndex: atas.startIndex, endIndex: atas.endIndex }, paragraphStyle: { keepWithNext: true }, fields: 'keepWithNext' } });
+      }
     });
     if (requests.length) Docs.Documents.batchUpdate({ requests }, docId);
-    return requests.length / 2;
+    return tabel;
   } catch (e) {
     Logger.log('⚠️ Tabel laporan tidak dirapikan: ' + e.message);
     return 0;
